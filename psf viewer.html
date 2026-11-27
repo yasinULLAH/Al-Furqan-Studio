@@ -1,8 +1,9 @@
 <!DOCTYPE html>
+
 <html>
 <head>
-    <title>Optimized Single-File PDF/Image Viewer</title>
-    <style>
+<title>Optimized Single-File PDF/Image Viewer</title>
+<style>
         body {
             margin: 0;
             font-family: sans-serif;
@@ -113,34 +114,30 @@
             100% { transform: rotate(360deg); }
         }
     </style>
-</head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
-
-    <div id="toolbar">
-        <label for="pdfFileInput">Load Document</label>
-        <input type="file" id="pdfFileInput" accept=".pdf,image/*" multiple webkitdirectory>
-
-        <button id="prevPage">Prev</button>
-        <input type="number" id="pageNumberInput" value="1" min="1">
-        <span>/ <span id="numPagesSpan">0</span></span>
-        <button id="nextPage">Next</button>
-        <select id="zoomSelect">
-            <option value="0.5">50%</option>
-            <option value="1" selected>100%</option>
-            <option value="1.5">150%</option>
-            <option value="2">200%</option>
-            <option value="auto">Fit Width</option>
-        </select>
-        <button id="printDoc">Print</button>
-        <button id="downloadDoc">Download</button>
-    </div>
-
-    <div id="viewerContainer">
-        <div id="loadingOverlay" class="hidden">Loading Document...</div>
-        <!-- Pages will be dynamically added here -->
-    </div>
-
-    <script>
+<div id="toolbar">
+<label for="pdfFileInput">Load Document</label>
+<input accept=".pdf,image/*" id="pdfFileInput" multiple="" type="file" webkitdirectory=""/>
+<button id="prevPage">Prev</button>
+<input id="pageNumberInput" min="1" type="number" value="1"/>
+<span>/ <span id="numPagesSpan">0</span></span>
+<button id="nextPage">Next</button>
+<select id="zoomSelect">
+<option value="0.5">50%</option>
+<option selected="" value="1">100%</option>
+<option value="1.5">150%</option>
+<option value="2">200%</option>
+<option value="auto">Fit Width</option>
+</select>
+<button id="printDoc">Print</button>
+<button id="downloadDoc">Download</button>
+</div>
+<div id="viewerContainer">
+<div class="hidden" id="loadingOverlay">Loading Document...</div>
+<!-- Pages will be dynamically added here -->
+</div>
+<script>
         // --- IndexedDB Configuration ---
         const DB_NAME = 'PdfViewerCacheDB';
         const STORE_NAME = 'files';
@@ -728,5 +725,5 @@
         // For demo purposes, you can manually load libraries
         loadPdfJsLibraries();
     </script>
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

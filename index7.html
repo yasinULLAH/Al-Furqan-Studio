@@ -1,16 +1,17 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quran App</title>
-  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.22.9/babel.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/idb-keyval@6.2.0/dist/umd.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Quran App</title>
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.22.9/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/idb-keyval@6.2.0/dist/umd.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
     @import url('https://fonts.googleapis.com/css2?family=Scheherazade:wght@400;700&display=swap');
     .uthmani { font-family: 'Scheherazade', serif; }
     .tooltip-container { position: relative; display: inline-block; }
@@ -80,10 +81,10 @@
       color: white;
     }
   </style>
-</head>
-<body className="bg-gray-900 text-white">
-  <div id="root"></div>
-  <script type="text/babel">
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
+<body classname="bg-gray-900 text-white">
+<div id="root"></div>
+<script type="text/babel">
     const { useState, useEffect, useRef } = React;
 
     const getT1 = (s, a) => { // getTransliteration
@@ -615,5 +616,5 @@
     };
     ReactDOM.render(<App />, document.getElementById("root"));
   </script>
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

@@ -1,9 +1,10 @@
 <!DOCTYPE html>
+
 <html>
 <head>
-    <title>Vis.js Node Popups</title>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vis-network@latest/dist/vis-network.min.js"></script>
-    <style type="text/css">
+<title>Vis.js Node Popups</title>
+<script src="https://cdn.jsdelivr.net/npm/vis-network@latest/dist/vis-network.min.js" type="text/javascript"></script>
+<style type="text/css">
         #mynetwork {
             width: 800px;
             height: 600px;
@@ -22,12 +23,10 @@
             word-wrap: break-word; /* Ensure long words wrap */
         }
     </style>
-</head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
-
 <div id="mynetwork"></div>
-<div id="nodeDetailsPopup" class="custom-popup"></div>
-
+<div class="custom-popup" id="nodeDetailsPopup"></div>
 <script type="text/javascript">
     // create an array with nodes
     var nodes = new vis.DataSet([
@@ -137,6 +136,5 @@
     });
 
 </script>
-
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

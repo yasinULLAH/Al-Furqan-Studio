@@ -1,14 +1,15 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Examination & Result System</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin Examination &amp; Result System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
         :root {
             --primary-color: #007bff;
             --secondary-color: #6c757d;
@@ -281,245 +282,233 @@
         #resultCard .status-incorrect { color: var(--danger-color); }
         #resultCard .status-unanswered { color: var(--secondary-color); }
     </style>
-</head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body data-theme="light">
-
-    <div class="container" id="app-container">
-        
-        <div id="adminLoginScreen" class="module active">
-            <h2>Admin Login</h2>
-            <form id="adminLoginForm">
-                <label for="adminPassword">Password</label>
-                <input type="password" id="adminPassword" required>
-                <button type="submit">Login</button>
-            </form>
-        </div>
-
-        <div id="mainApp" style="display: none;">
-            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background-color: var(--surface-color); border-radius: 8px;">
-                <h1 style="border: none; margin: 0; font-size: 1.5em;">Exam System Dashboard</h1>
-                <button class="secondary" onclick="logout()">Logout</button>
-            </header>
-            <nav id="mainNav"></nav>
-            <main>
-                <div id="dashboard" class="module">
-                    <h2>Dashboard</h2>
-                    <div class="form-grid">
-                        <div class="chart-container"><strong>Students Registered:</strong> <span id="statTotalStudents">0</span></div>
-                        <div class="chart-container"><strong>Exams Created:</strong> <span id="statTotalExams">0</span></div>
-                        <div class="chart-container"><strong>Total Results Logged:</strong> <span id="statTotalResults">0</span></div>
-                    </div>
-                     <div class="chart-container">
-                        <h3>Overall Performance</h3>
-                        <canvas id="performanceTrendChart"></canvas>
-                    </div>
-                </div>
-
-                <div id="students" class="module">
-                    <h2>Student Management</h2>
-                    <form id="studentForm">
-                        <input type="hidden" id="studentId">
-                        <h3>Add / Edit Student</h3>
-                        <div class="form-grid">
-                             <div>
-                                <label for="studentName">Name</label>
-                                <input type="text" id="studentName" required>
-                            </div>
-                            <div>
-                                <label for="studentClass">Class</label>
-                                <input type="text" id="studentClass">
-                            </div>
-                            <div>
-                                <label for="studentRollNo">Roll No.</label>
-                                <input type="text" id="studentRollNo">
-                            </div>
-                            <div style="align-self: flex-end;">
-                                <button type="submit">Save Student</button>
-                            </div>
-                        </div>
-                    </form>
-                    <hr style="margin: 25px 0;">
-                    <h3>Student List</h3>
-                    <table id="studentsTable">
-                        <thead><tr><th>Name</th><th>Class</th><th>Roll No.</th><th>Actions</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-
-                <div id="subjects" class="module">
-                    <h2>Subjects</h2>
-                    <form id="subjectForm">
-                        <input type="hidden" id="subjectId">
-                        <div class="form-grid">
-                            <div>
-                                <label for="subjectName">Subject Name</label>
-                                <input type="text" id="subjectName" required>
-                            </div>
-                            <div style="align-self: end;">
-                                <button type="submit">Save Subject</button>
-                                <button type="button" class="secondary" onclick="syncWithSource('subjects')">Sync Subjects from Source</button>
-                            </div>
-                        </div>
-                    </form>
-                    <table id="subjectsTable">
-                        <thead><tr><th>Subject Name</th><th>Actions</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-
-                <div id="exams" class="module">
-                    <h2>Exams</h2>
-                    <form id="examForm">
-                        <input type="hidden" id="examId">
-                        <div class="form-grid">
-                            <div><label for="examName">Exam Name</label><input type="text" id="examName" required></div>
-                            <div><label for="examSubject">Subject</label><select id="examSubject" required></select></div>
-                            <div><label for="examDuration">Duration (Minutes)</label><input type="number" id="examDuration" value="30" required></div>
-                             <div><label for="examPassPercentage">Pass Percentage (%)</label><input type="number" id="examPassPercentage" value="50" required></div>
-                        </div>
-                        <button type="submit">Save Exam</button>
-                    </form>
-                    <table id="examsTable">
-                        <thead><tr><th>Exam Name</th><th>Subject</th><th>Questions</th><th>Actions</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                
-                <div id="examQuestions" class="module">
-                    <h2 id="examQuestionsTitle"></h2>
-                    <button class="secondary" onclick="showModule('exams')">Back to Exams</button>
-                    <hr style="margin: 20px 0;">
-                    <form id="questionForm">
-                        <input type="hidden" id="questionId">
-                        <h3>Add / Edit Question</h3>
-                        <div class="form-grid">
-                            <div>
-                                <label for="questionType">Question Type</label>
-                                <select id="questionType" onchange="toggleQuestionTypeFields()">
-                                    <option value="mcq">Multiple Choice (MCQ)</option>
-                                    <option value="subjective">Subjective</option>
-                                </select>
-                            </div>
-                            <div><label for="questionMarks">Marks</label><input type="number" id="questionMarks" value="5" required></div>
-                        </div>
-                        <div class="full-width">
-                            <label for="questionTextCRUD">Question Text</label>
-                            <textarea id="questionTextCRUD" rows="3" required></textarea>
-                        </div>
-                        <div id="mcqOptionsContainer">
-                            <h4>MCQ Options (Check the correct answer)</h4>
-                            <div class="form-grid">
-                                <label><input type="radio" name="correctAnswer" value="A" checked> A: <input type="text" id="optionA"></label>
-                                <label><input type="radio" name="correctAnswer" value="B"> B: <input type="text" id="optionB"></label>
-                                <label><input type="radio" name="correctAnswer" value="C"> C: <input type="text" id="optionC"></label>
-                                <label><input type="radio" name="correctAnswer" value="D"> D: <input type="text" id="optionD"></label>
-                            </div>
-                        </div>
-                        <button type="submit">Save Question</button>
-                        <button type="button" class="secondary" onclick="document.getElementById('questionForm').reset(); toggleQuestionTypeFields();">Clear Form</button>
-                    </form>
-                    <hr style="margin: 25px 0;">
-                    <h3>Question List</h3>
-                    <button class="success" onclick="loadQuestionsForExam()">Load Questions from Source DB</button>
-                    <div id="questionsList"></div>
-                </div>
-
-                <div id="takeExam" class="module">
-                    <h2>Launch Exam for Student</h2>
-                    <div id="examLaunchContainer" class="form-grid">
-                        <div>
-                            <label for="examToTake">Select Exam</label>
-                            <select id="examToTake"></select>
-                        </div>
-                        <div>
-                            <label for="studentToTakeExam">Select Student</label>
-                            <select id="studentToTakeExam"></select>
-                        </div>
-                        <div class="full-width">
-                             <button class="success" style="font-size: 1.2em;" onclick="startExamForStudent()">Start Exam for Student</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="results" class="module">
-                    <h2>Results & Reports</h2>
-                    <nav id="resultsNav">
-                        <button class="active" onclick="showResultsTab('batch')">All Student Results</button>
-                    </nav>
-                    <div id="batchResultsTab" class="results-tab active">
-                        <h3>All Student Results</h3>
-                        <div class="form-grid">
-                            <div><label for="reportExamFilter">Filter by Exam</label><select id="reportExamFilter" onchange="generateBatchReport()"></select></div>
-                            <div><label for="reportStudentFilter">Filter by Student</label><select id="reportStudentFilter" onchange="generateBatchReport()"></select></div>
-                        </div>
-                        <button onclick="exportBatchReport('csv')">Export as CSV</button>
-                        <table id="batchReportTable">
-                            <thead><tr><th>Student</th><th>Exam</th><th>Score (%)</th><th>Status</th><th>Actions</th></tr></thead>
-                            <tbody></tbody>
-                        </table>
-                        <div id="resultCardContainer" style="display:none; margin-top: 20px;">
-                            <div id="resultCard"></div>
-                            <button onclick="exportResultCard('png')">Export as PNG</button>
-                            <button onclick="exportResultCard('pdf')">Export as PDF</button>
-                        </div>
-                        <div class="chart-container">
-                            <h3>Subject-wise Average Score</h3>
-                            <canvas id="subjectAverageChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="settings" class="module">
-                    <h2>Settings</h2>
-                    <div class="form-grid">
-                        <div>
-                            <h3>Theme</h3>
-                            <select id="themeSelector" onchange="changeTheme(this.value)">
-                                <option value="light">Light</option>
-                                <option value="dark">Dark</option>
-                            </select>
-                        </div>
-                        <div>
-                            <h3>Admin Password</h3>
-                            <input type="password" id="adminPasswordSettings" placeholder="Enter new password">
-                            <button onclick="setAdminPassword()">Set Password</button>
-                        </div>
-                        <div>
-                            <h3>Data Management</h3>
-                            <button onclick="backupData()">Backup All Data (JSON)</button>
-                            <br><br>
-                            <label for="importFile">Import Data (JSON)</label>
-                            <input type="file" id="importFile" accept=".json" onchange="importData(event)">
-                        </div>
-                    </div>
-                </div>
-            </main>
-        </div>
-    </div>
-    
-    <div id="examInProgressContainer" class="kiosk-mode" style="display: none;">
-         <button id="adminExitButton" class="danger" onclick="adminExitExam()">Admin Exit Exam</button>
-        <div class="exam-interface">
-            <div class="question-panel">
-                <div class="question-content">
-                    <h3 id="questionTitle"></h3>
-                    <div id="questionText"></div>
-                    <div id="answerArea"></div>
-                </div>
-                <div style="margin-top: 20px; display: flex; justify-content: space-between;">
-                    <button onclick="prevQuestion()" id="prevBtn">Previous</button>
-                    <button onclick="nextQuestion()" id="nextBtn">Next</button>
-                </div>
-            </div>
-            <div class="exam-sidebar">
-                <div id="timer"></div>
-                <h3>Question Navigation</h3>
-                <div id="questionNavGrid" class="question-nav-grid"></div>
-                <button class="danger" style="width: 100%; margin-top: auto;" onclick="submitExam()">Submit Exam</button>
-            </div>
-        </div>
-    </div>
-
+<div class="container" id="app-container">
+<div class="module active" id="adminLoginScreen">
+<h2>Admin Login</h2>
+<form id="adminLoginForm">
+<label for="adminPassword">Password</label>
+<input id="adminPassword" required="" type="password"/>
+<button type="submit">Login</button>
+</form>
+</div>
+<div id="mainApp" style="display: none;">
+<header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background-color: var(--surface-color); border-radius: 8px;">
+<h1 style="border: none; margin: 0; font-size: 1.5em;">Exam System Dashboard</h1>
+<button class="secondary" onclick="logout()">Logout</button>
+</header>
+<nav id="mainNav"></nav>
+<main>
+<div class="module" id="dashboard">
+<h2>Dashboard</h2>
+<div class="form-grid">
+<div class="chart-container"><strong>Students Registered:</strong> <span id="statTotalStudents">0</span></div>
+<div class="chart-container"><strong>Exams Created:</strong> <span id="statTotalExams">0</span></div>
+<div class="chart-container"><strong>Total Results Logged:</strong> <span id="statTotalResults">0</span></div>
+</div>
+<div class="chart-container">
+<h3>Overall Performance</h3>
+<canvas id="performanceTrendChart"></canvas>
+</div>
+</div>
+<div class="module" id="students">
+<h2>Student Management</h2>
+<form id="studentForm">
+<input id="studentId" type="hidden"/>
+<h3>Add / Edit Student</h3>
+<div class="form-grid">
+<div>
+<label for="studentName">Name</label>
+<input id="studentName" required="" type="text"/>
+</div>
+<div>
+<label for="studentClass">Class</label>
+<input id="studentClass" type="text"/>
+</div>
+<div>
+<label for="studentRollNo">Roll No.</label>
+<input id="studentRollNo" type="text"/>
+</div>
+<div style="align-self: flex-end;">
+<button type="submit">Save Student</button>
+</div>
+</div>
+</form>
+<hr style="margin: 25px 0;"/>
+<h3>Student List</h3>
+<table id="studentsTable">
+<thead><tr><th>Name</th><th>Class</th><th>Roll No.</th><th>Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="module" id="subjects">
+<h2>Subjects</h2>
+<form id="subjectForm">
+<input id="subjectId" type="hidden"/>
+<div class="form-grid">
+<div>
+<label for="subjectName">Subject Name</label>
+<input id="subjectName" required="" type="text"/>
+</div>
+<div style="align-self: end;">
+<button type="submit">Save Subject</button>
+<button class="secondary" onclick="syncWithSource('subjects')" type="button">Sync Subjects from Source</button>
+</div>
+</div>
+</form>
+<table id="subjectsTable">
+<thead><tr><th>Subject Name</th><th>Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="module" id="exams">
+<h2>Exams</h2>
+<form id="examForm">
+<input id="examId" type="hidden"/>
+<div class="form-grid">
+<div><label for="examName">Exam Name</label><input id="examName" required="" type="text"/></div>
+<div><label for="examSubject">Subject</label><select id="examSubject" required=""></select></div>
+<div><label for="examDuration">Duration (Minutes)</label><input id="examDuration" required="" type="number" value="30"/></div>
+<div><label for="examPassPercentage">Pass Percentage (%)</label><input id="examPassPercentage" required="" type="number" value="50"/></div>
+</div>
+<button type="submit">Save Exam</button>
+</form>
+<table id="examsTable">
+<thead><tr><th>Exam Name</th><th>Subject</th><th>Questions</th><th>Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="module" id="examQuestions">
+<h2 id="examQuestionsTitle"></h2>
+<button class="secondary" onclick="showModule('exams')">Back to Exams</button>
+<hr style="margin: 20px 0;"/>
+<form id="questionForm">
+<input id="questionId" type="hidden"/>
+<h3>Add / Edit Question</h3>
+<div class="form-grid">
+<div>
+<label for="questionType">Question Type</label>
+<select id="questionType" onchange="toggleQuestionTypeFields()">
+<option value="mcq">Multiple Choice (MCQ)</option>
+<option value="subjective">Subjective</option>
+</select>
+</div>
+<div><label for="questionMarks">Marks</label><input id="questionMarks" required="" type="number" value="5"/></div>
+</div>
+<div class="full-width">
+<label for="questionTextCRUD">Question Text</label>
+<textarea id="questionTextCRUD" required="" rows="3"></textarea>
+</div>
+<div id="mcqOptionsContainer">
+<h4>MCQ Options (Check the correct answer)</h4>
+<div class="form-grid">
+<label><input checked="" name="correctAnswer" type="radio" value="A"/> A: <input id="optionA" type="text"/></label>
+<label><input name="correctAnswer" type="radio" value="B"/> B: <input id="optionB" type="text"/></label>
+<label><input name="correctAnswer" type="radio" value="C"/> C: <input id="optionC" type="text"/></label>
+<label><input name="correctAnswer" type="radio" value="D"/> D: <input id="optionD" type="text"/></label>
+</div>
+</div>
+<button type="submit">Save Question</button>
+<button class="secondary" onclick="document.getElementById('questionForm').reset(); toggleQuestionTypeFields();" type="button">Clear Form</button>
+</form>
+<hr style="margin: 25px 0;"/>
+<h3>Question List</h3>
+<button class="success" onclick="loadQuestionsForExam()">Load Questions from Source DB</button>
+<div id="questionsList"></div>
+</div>
+<div class="module" id="takeExam">
+<h2>Launch Exam for Student</h2>
+<div class="form-grid" id="examLaunchContainer">
+<div>
+<label for="examToTake">Select Exam</label>
+<select id="examToTake"></select>
+</div>
+<div>
+<label for="studentToTakeExam">Select Student</label>
+<select id="studentToTakeExam"></select>
+</div>
+<div class="full-width">
+<button class="success" onclick="startExamForStudent()" style="font-size: 1.2em;">Start Exam for Student</button>
+</div>
+</div>
+</div>
+<div class="module" id="results">
+<h2>Results &amp; Reports</h2>
+<nav id="resultsNav">
+<button class="active" onclick="showResultsTab('batch')">All Student Results</button>
+</nav>
+<div class="results-tab active" id="batchResultsTab">
+<h3>All Student Results</h3>
+<div class="form-grid">
+<div><label for="reportExamFilter">Filter by Exam</label><select id="reportExamFilter" onchange="generateBatchReport()"></select></div>
+<div><label for="reportStudentFilter">Filter by Student</label><select id="reportStudentFilter" onchange="generateBatchReport()"></select></div>
+</div>
+<button onclick="exportBatchReport('csv')">Export as CSV</button>
+<table id="batchReportTable">
+<thead><tr><th>Student</th><th>Exam</th><th>Score (%)</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+<div id="resultCardContainer" style="display:none; margin-top: 20px;">
+<div id="resultCard"></div>
+<button onclick="exportResultCard('png')">Export as PNG</button>
+<button onclick="exportResultCard('pdf')">Export as PDF</button>
+</div>
+<div class="chart-container">
+<h3>Subject-wise Average Score</h3>
+<canvas id="subjectAverageChart"></canvas>
+</div>
+</div>
+</div>
+<div class="module" id="settings">
+<h2>Settings</h2>
+<div class="form-grid">
+<div>
+<h3>Theme</h3>
+<select id="themeSelector" onchange="changeTheme(this.value)">
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+</select>
+</div>
+<div>
+<h3>Admin Password</h3>
+<input id="adminPasswordSettings" placeholder="Enter new password" type="password"/>
+<button onclick="setAdminPassword()">Set Password</button>
+</div>
+<div>
+<h3>Data Management</h3>
+<button onclick="backupData()">Backup All Data (JSON)</button>
+<br/><br/>
+<label for="importFile">Import Data (JSON)</label>
+<input accept=".json" id="importFile" onchange="importData(event)" type="file"/>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+<div class="kiosk-mode" id="examInProgressContainer" style="display: none;">
+<button class="danger" id="adminExitButton" onclick="adminExitExam()">Admin Exit Exam</button>
+<div class="exam-interface">
+<div class="question-panel">
+<div class="question-content">
+<h3 id="questionTitle"></h3>
+<div id="questionText"></div>
+<div id="answerArea"></div>
+</div>
+<div style="margin-top: 20px; display: flex; justify-content: space-between;">
+<button id="prevBtn" onclick="prevQuestion()">Previous</button>
+<button id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+</div>
+<div class="exam-sidebar">
+<div id="timer"></div>
+<h3>Question Navigation</h3>
+<div class="question-nav-grid" id="questionNavGrid"></div>
+<button class="danger" onclick="submitExam()" style="width: 100%; margin-top: auto;">Submit Exam</button>
+</div>
+</div>
+</div>
 <script>
 const DB_NAME = 'AdminExamSystemDB';
 const DB_VERSION = 2;
@@ -1358,5 +1347,5 @@ window.onload = async () => {
 
 const surahAyahCounts = [0,7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 </script>
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

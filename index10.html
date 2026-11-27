@@ -1,11 +1,12 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quran App by Yasin Ullah</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Quran App by Yasin Ullah</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<style>
         body { font-family: 'Arial', sans-serif; direction: ltr; }
         .rtl { direction: rtl; text-align: right; font-family: 'Noto Naskh Arabic', 'Arial', sans-serif; }
         .arabic-text { font-size: 1.8rem; line-height: 2.5; }
@@ -28,187 +29,178 @@
         .custom-select { display: inline-block; width: auto; }
         .sticky-top { z-index: 1020; } /* Ensure navbar is above most content but below modals/panels */
     </style>
-</head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
-
-    <div id="loadingScreen">
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
-        </div>
-        <p class="mt-2">Loading Quran Data...</p>
-        <p id="loadingMessage"></p>
-    </div>
-
-    <div id="appContainer" style="display: none;">
-        <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top p-2">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#">Quran App</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="surahDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Surah</a>
-                            <ul class="dropdown-menu" aria-labelledby="surahDropdown" id="surahSelectList" style="max-height: 300px; overflow-y: auto;"></ul>
-                        </li>
-                        <li class="nav-item"><input type="number" id="ayahInput" class="form-control form-control-sm custom-select mx-1" placeholder="Ayah" min="1"></li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="juzDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Juz</a>
-                            <ul class="dropdown-menu" aria-labelledby="juzDropdown" id="juzSelectList" style="max-height: 300px; overflow-y: auto;"></ul>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="pageDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Page</a>
-                            <ul class="dropdown-menu" aria-labelledby="pageDropdown" id="pageSelectList" style="max-height: 300px; overflow-y: auto;"></ul>
-                        </li>
-                         <li class="nav-item"><button id="goToButton" class="btn btn-primary btn-sm mx-1">Go</button></li>
-                        <li class="nav-item"><button id="lastReadButton" class="btn btn-info btn-sm mx-1">Last Read</button></li>
-                    </ul>
-                    <form class="d-flex me-2" onsubmit="event.preventDefault(); App.performSearch();">
-                        <input id="searchInput" class="form-control form-control-sm me-2" type="search" placeholder="Search (min 3 chars)" aria-label="Search">
-                        <button class="btn btn-outline-success btn-sm" type="submit">Search</button>
-                    </form>
-                    <div class="form-check form-switch me-2">
-                        <input class="form-check-input" type="checkbox" id="toggleUrdu" checked>
-                        <label class="form-check-label" for="toggleUrdu">Urdu</label>
-                    </div>
-                    <div class="form-check form-switch me-2">
-                        <input class="form-check-input" type="checkbox" id="toggleEnglish" checked>
-                        <label class="form-check-label" for="toggleEnglish">English</label>
-                    </div>
-                    <div class="form-check form-switch me-2">
-                        <input class="form-check-input" type="checkbox" id="toggleTransliteration">
-                        <label class="form-check-label" for="toggleTransliteration">Translit</label>
-                    </div>
-                     <div class="form-check form-switch me-2">
-                        <input class="form-check-input" type="checkbox" id="toggleWordByWord">
-                        <label class="form-check-label" for="toggleWordByWord">WordByWord</label>
-                    </div>
-                    <button id="mushafModeButton" class="btn btn-secondary btn-sm me-2">Mushaf Mode</button>
-                    <button id="bookmarksNotesButton" class="btn btn-warning btn-sm me-2">Bookmarks/Notes</button>
-                    <button class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal">Settings</button>
-                </div>
-            </div>
-        </nav>
-
-        <div class="container mt-3">
-            <div id="quranContent" class="mb-5">
-                <!-- Ayahs will be rendered here -->
-            </div>
-            <div id="searchResults" class="mb-5" style="display:none;">
-                <h3>Search Results</h3>
-                <div id="searchResultsContent"></div>
-            </div>
-        </div>
-
-        <!-- Mushaf Mode Container -->
-        <div id="mushafModeContainer" class="mushaf-mode" style="display:none;">
-            <div id="mushafContent"></div>
-            <div class="mushaf-nav">
-                <button id="mushafPrevAyah" class="btn btn-primary">Previous Ayah</button>
-                <button id="mushafNextAyah" class="btn btn-primary">Next Ayah</button>
-                <button id="exitMushafMode" class="btn btn-danger">Exit Mushaf Mode</button>
-            </div>
-        </div>
-
-        <!-- Bookmarks and Notes Panel -->
-        <div id="bookmarksNotesPanel">
-            <button type="button" class="btn-close float-end" aria-label="Close" onclick="App.toggleBookmarksNotesPanel()"></button>
-            <h4>Bookmarks & Notes</h4>
-            <hr>
-            <ul class="nav nav-tabs mb-3" id="bnTab" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="bookmarks-tab" data-bs-toggle="tab" data-bs-target="#bookmarksContent" type="button" role="tab" aria-controls="bookmarksContent" aria-selected="true">Bookmarks</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="notes-tab" data-bs-toggle="tab" data-bs-target="#notesContent" type="button" role="tab" aria-controls="notesContent" aria-selected="false">Notes</button>
-                </li>
-            </ul>
-            <div class="tab-content" id="bnTabContent">
-                <div class="tab-pane fade show active" id="bookmarksContent" role="tabpanel" aria-labelledby="bookmarks-tab">
-                    <ul id="bookmarksList" class="list-group"></ul>
-                </div>
-                <div class="tab-pane fade" id="notesContent" role="tabpanel" aria-labelledby="notes-tab">
-                    <ul id="notesList" class="list-group"></ul>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Note Modal -->
-        <div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="noteModalLabel">Add/Edit Note</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <input type="hidden" id="noteAyahId">
-                        <textarea id="noteText" class="form-control note-textarea" placeholder="Enter your note..."></textarea>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="button" class="btn btn-primary" onclick="App.saveNote()">Save Note</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Settings Modal -->
-        <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="settingsModalLabel">Settings</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <h6>Display Settings</h6>
-                        <div class="mb-3">
-                            <label for="fontSizeArabic" class="form-label">Arabic Font Size (rem):</label>
-                            <input type="number" class="form-control" id="fontSizeArabic" step="0.1" value="1.8">
-                        </div>
-                        <div class="mb-3">
-                            <label for="fontSizeTranslation" class="form-label">Translation Font Size (rem):</label>
-                            <input type="number" class="form-control" id="fontSizeTranslation" step="0.1" value="1">
-                        </div>
-                        <hr>
-                        <h6>Backup & Restore</h6>
-                        <button class="btn btn-success me-2" onclick="App.backupData()">Backup User Data (JSON)</button>
-                        <label class="btn btn-info">
-                            Import User Data (JSON) <input type="file" id="importFile" accept=".json" onchange="App.importData(event)" style="display: none;">
-                        </label>
-                        <hr>
-                        <h6>Import Additional Data</h6>
-                        <p>You can import additional ayah-based translations or transliterations. The file must be a JSON array of objects, where each object has `surah` (string, e.g., "001"), `ayah` (string, e.g., "001"), and `text` (string) fields.</p>
-                        <p>Example: `[{"surah": "001", "ayah": "001", "text": "Custom text for 1:1"}, ...]`</p>
-                        <div class="input-group mb-3">
-                             <input type="text" id="customDataName" class="form-control" placeholder="Name for this data (e.g., EngSahih)">
-                             <select id="customDataType" class="form-select">
-                                <option value="translation">Translation</option>
-                                <option value="transliteration">Transliteration</option>
-                            </select>
-                            <input type="file" class="form-control" id="importCustomDataFile" accept=".json">
-                        </div>
-                        <button class="btn btn-primary" onclick="App.importCustomData()">Import Custom Data</button>
-                        <div id="customDataManagement" class="mt-3">
-                            <h6>Manage Custom Data</h6>
-                            <!-- List of imported custom data with options to activate/delete -->
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-primary" onclick="App.applySettings()" data-bs-dismiss="modal">Apply & Close</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-
-    <script type="module">
+<div id="loadingScreen">
+<div class="spinner-border text-primary" role="status">
+<span class="visually-hidden">Loading...</span>
+</div>
+<p class="mt-2">Loading Quran Data...</p>
+<p id="loadingMessage"></p>
+</div>
+<div id="appContainer" style="display: none;">
+<nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top p-2">
+<div class="container-fluid">
+<a class="navbar-brand" href="#">Quran App</a>
+<button aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbarNav" data-bs-toggle="collapse" type="button">
+<span class="navbar-toggler-icon"></span>
+</button>
+<div class="collapse navbar-collapse" id="navbarNav">
+<ul class="navbar-nav me-auto mb-2 mb-lg-0">
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" id="surahDropdown" role="button">Surah</a>
+<ul aria-labelledby="surahDropdown" class="dropdown-menu" id="surahSelectList" style="max-height: 300px; overflow-y: auto;"></ul>
+</li>
+<li class="nav-item"><input class="form-control form-control-sm custom-select mx-1" id="ayahInput" min="1" placeholder="Ayah" type="number"/></li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" id="juzDropdown" role="button">Juz</a>
+<ul aria-labelledby="juzDropdown" class="dropdown-menu" id="juzSelectList" style="max-height: 300px; overflow-y: auto;"></ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" id="pageDropdown" role="button">Page</a>
+<ul aria-labelledby="pageDropdown" class="dropdown-menu" id="pageSelectList" style="max-height: 300px; overflow-y: auto;"></ul>
+</li>
+<li class="nav-item"><button class="btn btn-primary btn-sm mx-1" id="goToButton">Go</button></li>
+<li class="nav-item"><button class="btn btn-info btn-sm mx-1" id="lastReadButton">Last Read</button></li>
+</ul>
+<form class="d-flex me-2" onsubmit="event.preventDefault(); App.performSearch();">
+<input aria-label="Search" class="form-control form-control-sm me-2" id="searchInput" placeholder="Search (min 3 chars)" type="search"/>
+<button class="btn btn-outline-success btn-sm" type="submit">Search</button>
+</form>
+<div class="form-check form-switch me-2">
+<input checked="" class="form-check-input" id="toggleUrdu" type="checkbox"/>
+<label class="form-check-label" for="toggleUrdu">Urdu</label>
+</div>
+<div class="form-check form-switch me-2">
+<input checked="" class="form-check-input" id="toggleEnglish" type="checkbox"/>
+<label class="form-check-label" for="toggleEnglish">English</label>
+</div>
+<div class="form-check form-switch me-2">
+<input class="form-check-input" id="toggleTransliteration" type="checkbox"/>
+<label class="form-check-label" for="toggleTransliteration">Translit</label>
+</div>
+<div class="form-check form-switch me-2">
+<input class="form-check-input" id="toggleWordByWord" type="checkbox"/>
+<label class="form-check-label" for="toggleWordByWord">WordByWord</label>
+</div>
+<button class="btn btn-secondary btn-sm me-2" id="mushafModeButton">Mushaf Mode</button>
+<button class="btn btn-warning btn-sm me-2" id="bookmarksNotesButton">Bookmarks/Notes</button>
+<button class="btn btn-dark btn-sm" data-bs-target="#settingsModal" data-bs-toggle="modal">Settings</button>
+</div>
+</div>
+</nav>
+<div class="container mt-3">
+<div class="mb-5" id="quranContent">
+<!-- Ayahs will be rendered here -->
+</div>
+<div class="mb-5" id="searchResults" style="display:none;">
+<h3>Search Results</h3>
+<div id="searchResultsContent"></div>
+</div>
+</div>
+<!-- Mushaf Mode Container -->
+<div class="mushaf-mode" id="mushafModeContainer" style="display:none;">
+<div id="mushafContent"></div>
+<div class="mushaf-nav">
+<button class="btn btn-primary" id="mushafPrevAyah">Previous Ayah</button>
+<button class="btn btn-primary" id="mushafNextAyah">Next Ayah</button>
+<button class="btn btn-danger" id="exitMushafMode">Exit Mushaf Mode</button>
+</div>
+</div>
+<!-- Bookmarks and Notes Panel -->
+<div id="bookmarksNotesPanel">
+<button aria-label="Close" class="btn-close float-end" onclick="App.toggleBookmarksNotesPanel()" type="button"></button>
+<h4>Bookmarks &amp; Notes</h4>
+<hr/>
+<ul class="nav nav-tabs mb-3" id="bnTab" role="tablist">
+<li class="nav-item" role="presentation">
+<button aria-controls="bookmarksContent" aria-selected="true" class="nav-link active" data-bs-target="#bookmarksContent" data-bs-toggle="tab" id="bookmarks-tab" role="tab" type="button">Bookmarks</button>
+</li>
+<li class="nav-item" role="presentation">
+<button aria-controls="notesContent" aria-selected="false" class="nav-link" data-bs-target="#notesContent" data-bs-toggle="tab" id="notes-tab" role="tab" type="button">Notes</button>
+</li>
+</ul>
+<div class="tab-content" id="bnTabContent">
+<div aria-labelledby="bookmarks-tab" class="tab-pane fade show active" id="bookmarksContent" role="tabpanel">
+<ul class="list-group" id="bookmarksList"></ul>
+</div>
+<div aria-labelledby="notes-tab" class="tab-pane fade" id="notesContent" role="tabpanel">
+<ul class="list-group" id="notesList"></ul>
+</div>
+</div>
+</div>
+<!-- Note Modal -->
+<div aria-hidden="true" aria-labelledby="noteModalLabel" class="modal fade" id="noteModal" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title" id="noteModalLabel">Add/Edit Note</h5>
+<button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<input id="noteAyahId" type="hidden"/>
+<textarea class="form-control note-textarea" id="noteText" placeholder="Enter your note..."></textarea>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" data-bs-dismiss="modal" type="button">Close</button>
+<button class="btn btn-primary" onclick="App.saveNote()" type="button">Save Note</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Settings Modal -->
+<div aria-hidden="true" aria-labelledby="settingsModalLabel" class="modal fade" id="settingsModal" tabindex="-1">
+<div class="modal-dialog modal-lg">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title" id="settingsModalLabel">Settings</h5>
+<button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<h6>Display Settings</h6>
+<div class="mb-3">
+<label class="form-label" for="fontSizeArabic">Arabic Font Size (rem):</label>
+<input class="form-control" id="fontSizeArabic" step="0.1" type="number" value="1.8"/>
+</div>
+<div class="mb-3">
+<label class="form-label" for="fontSizeTranslation">Translation Font Size (rem):</label>
+<input class="form-control" id="fontSizeTranslation" step="0.1" type="number" value="1"/>
+</div>
+<hr/>
+<h6>Backup &amp; Restore</h6>
+<button class="btn btn-success me-2" onclick="App.backupData()">Backup User Data (JSON)</button>
+<label class="btn btn-info">
+                            Import User Data (JSON) <input accept=".json" id="importFile" onchange="App.importData(event)" style="display: none;" type="file"/>
+</label>
+<hr/>
+<h6>Import Additional Data</h6>
+<p>You can import additional ayah-based translations or transliterations. The file must be a JSON array of objects, where each object has `surah` (string, e.g., "001"), `ayah` (string, e.g., "001"), and `text` (string) fields.</p>
+<p>Example: `[{"surah": "001", "ayah": "001", "text": "Custom text for 1:1"}, ...]`</p>
+<div class="input-group mb-3">
+<input class="form-control" id="customDataName" placeholder="Name for this data (e.g., EngSahih)" type="text"/>
+<select class="form-select" id="customDataType">
+<option value="translation">Translation</option>
+<option value="transliteration">Transliteration</option>
+</select>
+<input accept=".json" class="form-control" id="importCustomDataFile" type="file"/>
+</div>
+<button class="btn btn-primary" onclick="App.importCustomData()">Import Custom Data</button>
+<div class="mt-3" id="customDataManagement">
+<h6>Manage Custom Data</h6>
+<!-- List of imported custom data with options to activate/delete -->
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-primary" data-bs-dismiss="modal" onclick="App.applySettings()" type="button">Apply &amp; Close</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+<script type="module">
         import { get, set, del, keys as idbKeys, clear as idbClear } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm';
 
         // --- START OF DATA URLS (USER MUST REPLACE THESE) ---
@@ -1596,5 +1588,5 @@
         document.addEventListener('DOMContentLoaded', App.initialize);
 
     </script>
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

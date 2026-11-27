@@ -1,14 +1,15 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Examination & Result System</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Examination &amp; Result System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
         :root {
             --primary-color: #007bff;
             --secondary-color: #6c757d;
@@ -315,242 +316,229 @@
     color: var(--secondary-color);
 }
     </style>
-</head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body data-theme="light">
-
-    <div class="container" id="app-container">
-        
-        <div id="userLoginScreen" class="module active">
-            <h2 data-lang-key="login_title">Select User Profile</h2>
-            <div id="userList" class="form-grid"></div>
-            <hr style="margin: 20px 0;">
-            <h3 data-lang-key="create_profile_title">Create New Profile</h3>
-            <form id="newUserForm" class="form-grid">
-                <div>
-                    <label for="newUserName" data-lang-key="name">Name</label>
-                    <input type="text" id="newUserName" required>
-                </div>
-                <div>
-                    <label for="newUserClass" data-lang-key="class">Class</label>
-                    <input type="text" id="newUserClass">
-                </div>
-                <div>
-                    <label for="newUserRollNo" data-lang-key="roll_no">Roll No.</label>
-                    <input type="text" id="newUserRollNo">
-                </div>
-                <div class="full-width">
-                    <button type="submit" data-lang-key="create_user">Create & Login</button>
-                </div>
-            </form>
-        </div>
-
-        <div id="pinScreen" class="module">
-            <h2 data-lang-key="enter_pin">Enter PIN</h2>
-            <div id="pin-container">
-                <input type="password" maxlength="1" class="pin-input">
-                <input type="password" maxlength="1" class="pin-input">
-                <input type="password" maxlength="1" class="pin-input">
-                <input type="password" maxlength="1" class="pin-input">
-            </div>
-            <p id="pinError" style="color:var(--danger-color); margin-top: 10px;"></p>
-            <button onclick="checkPin()" data-lang-key="login">Login</button>
-            <button class="secondary" onclick="showModule('userLoginScreen')" data-lang-key="back">Back</button>
-        </div>
-
-        <div id="mainApp" style="display: none;">
-            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background-color: var(--surface-color); border-radius: 8px;">
-                <h1 style="border: none; margin: 0; font-size: 1.5em;"><span data-lang-key="welcome">Welcome</span>, <span id="currentUserName"></span></h1>
-                <div style="display: flex; gap: 10px;">
-                    <button class="secondary" onclick="logout()" data-lang-key="logout">Logout</button>
-                </div>
-            </header>
-            <nav id="mainNav"></nav>
-            <main>
-                <div id="dashboard" class="module">
-                    <h2 data-lang-key="dashboard">Dashboard</h2>
-                    <div class="form-grid">
-                        <div class="chart-container"><strong><span data-lang-key="exams_taken">Exams Taken:</span></strong> <span id="statExamsTaken">0</span></div>
-                        <div class="chart-container"><strong><span data-lang-key="avg_score">Average Score:</span></strong> <span id="statAvgScore">0</span>%</div>
-                        <div class="chart-container"><strong><span data-lang-key="subjects_mastered">Subjects Mastered:</span></strong> <span id="statSubjects">0</span></div>
-                    </div>
-                    <div class="chart-container">
-                        <h3 data-lang-key="performance_trend">Performance Trend</h3>
-                        <canvas id="performanceTrendChart"></canvas>
-                    </div>
-                </div>
-
-                <div id="subjects" class="module">
-                    <h2 data-lang-key="subjects">Subjects</h2>
-                    <form id="subjectForm">
-                        <input type="hidden" id="subjectId">
-                        <div class="form-grid">
-                            <div>
-                                <label for="subjectName" data-lang-key="subject_name">Subject Name</label>
-                                <input type="text" id="subjectName" required>
-                            </div>
-                            <div style="align-self: end;">
-                                <button type="submit" data-lang-key="save_subject">Save Subject</button>
-                                <button type="button" class="secondary" onclick="syncWithSource('subjects')" data-lang-key="sync_subjects">Sync Subjects</button>
-                            </div>
-                        </div>
-                    </form>
-                    <table id="subjectsTable">
-                        <thead><tr><th data-lang-key="subject_name">Subject Name</th><th data-lang-key="actions">Actions</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-
-                <div id="exams" class="module">
-                    <h2 data-lang-key="exams">Exams</h2>
-                    <form id="examForm">
-                        <input type="hidden" id="examId">
-                        <div class="form-grid">
-                            <div>
-                                <label for="examName" data-lang-key="exam_name">Exam Name</label>
-                                <input type="text" id="examName" required>
-                            </div>
-                            <div>
-                                <label for="examSubject" data-lang-key="subject">Subject</label>
-                                <select id="examSubject" required></select>
-                            </div>
-                            <div>
-                                <label for="examDuration" data-lang-key="duration_minutes">Duration (Minutes)</label>
-                                <input type="number" id="examDuration" value="30" required>
-                            </div>
-                             <div>
-                                <label for="examPassPercentage" data-lang-key="pass_percentage">Pass Percentage (%)</label>
-                                <input type="number" id="examPassPercentage" value="50" required>
-                            </div>
-                        </div>
-                        <button type="submit" data-lang-key="save_exam">Save Exam</button>
-                    </form>
-                    <table id="examsTable">
-                        <thead>
-                            <tr>
-                                <th data-lang-key="exam_name">Exam Name</th>
-                                <th data-lang-key="subject">Subject</th>
-                                <th data-lang-key="questions">Questions</th>
-                                <th data-lang-key="actions">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                
-                <div id="examQuestions" class="module">
-                    <h2 id="examQuestionsTitle"></h2>
-                    <button class="secondary" onclick="showModule('exams')" data-lang-key="back_to_exams">Back to Exams</button>
-                    <button class="success" onclick="loadQuestionsForExam()" data-lang-key="load_questions">Load Questions from Source</button>
-                    <div id="questionsList"></div>
-                </div>
-
-                <div id="takeExam" class="module">
-                    <h2 data-lang-key="take_exam">Take Exam</h2>
-                    <div id="examSelectionContainer">
-                        <label for="examToTake" data-lang-key="select_exam">Select Exam</label>
-                        <select id="examToTake"></select>
-                        <button onclick="startExam()" data-lang-key="start_exam">Start Exam</button>
-                    </div>
-                    <div id="examInProgressContainer" style="display: none;">
-                        <div class="exam-interface">
-                            <div class="question-panel">
-                                <h3 id="questionTitle"></h3>
-                                <div id="questionText"></div>
-                                <div id="answerArea"></div>
-                                <div style="margin-top: 20px; display: flex; justify-content: space-between;">
-                                    <button onclick="prevQuestion()" id="prevBtn" data-lang-key="previous">Previous</button>
-                                    <button onclick="nextQuestion()" id="nextBtn" data-lang-key="next">Next</button>
-                                </div>
-                            </div>
-                            <div class="exam-sidebar">
-                                <div id="timer"></div>
-                                <h3 data-lang-key="question_nav">Question Navigation</h3>
-                                <div id="questionNavGrid" class="question-nav-grid"></div>
-                                <button class="danger" style="width: 100%; margin-top: 20px;" onclick="submitExam()" data-lang-key="submit_exam">Submit Exam</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="results" class="module">
-                    <h2 data-lang-key="results_reports">Results & Reports</h2>
-                    <nav id="resultsNav">
-                        <button class="active" onclick="showResultsTab('individual')" data-lang-key="my_results">My Results</button>
-                        <button onclick="showResultsTab('batch')" data-lang-key="batch_reports">Batch Reports</button>
-                    </nav>
-
-                    <div id="individualResultsTab" class="results-tab active">
-                        <h3><span data-lang-key="my_exam_results">My Exam Results</span></h3>
-                        <table id="myResultsTable">
-                             <thead><tr><th data-lang-key="exam_name">Exam Name</th><th data-lang-key="score">Score</th><th data-lang-key="status">Status</th><th data-lang-key="date_taken">Date Taken</th><th data-lang-key="actions">Actions</th></tr></thead>
-                             <tbody></tbody>
-                        </table>
-                        <div id="resultCardContainer" style="display:none; margin-top: 20px;">
-                            <div id="resultCard"></div>
-                            <button onclick="exportResultCard('png')" data-lang-key="export_png">Export as PNG</button>
-                            <button onclick="exportResultCard('pdf')" data-lang-key="export_pdf">Export as PDF</button>
-                        </div>
-                    </div>
-
-                    <div id="batchResultsTab" class="results-tab" style="display:none;">
-                        <h3><span data-lang-key="all_student_reports">All Student Reports</span></h3>
-                        <div class="form-grid">
-                            <div>
-                                <label for="reportExamFilter" data-lang-key="filter_by_exam">Filter by Exam</label>
-                                <select id="reportExamFilter" onchange="generateBatchReport()"></select>
-                            </div>
-                            <div>
-                                <label for="reportClassFilter" data-lang-key="filter_by_class">Filter by Class</label>
-                                <select id="reportClassFilter" onchange="generateBatchReport()"></select>
-                            </div>
-                        </div>
-                        <button onclick="exportBatchReport('csv')" data-lang-key="export_csv">Export as CSV</button>
-                        <table id="batchReportTable">
-                            <thead><tr><th data-lang-key="student">Student</th><th data-lang-key="class">Class</th><th data-lang-key="score">Score (%)</th><th data-lang-key="status">Status</th></tr></thead>
-                            <tbody></tbody>
-                        </table>
-                        <div class="chart-container">
-                            <h3 data-lang-key="subject_wise_average">Subject-wise Average Score</h3>
-                            <canvas id="subjectAverageChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="settings" class="module">
-                    <h2 data-lang-key="settings">Settings</h2>
-                    <div class="form-grid">
-                        <div>
-                            <h3 data-lang-key="theme">Theme</h3>
-                            <select id="themeSelector" onchange="changeTheme(this.value)">
-                                <option value="light" data-lang-key="light">Light</option>
-                                <option value="dark" data-lang-key="dark">Dark</option>
-                            </select>
-                        </div>
-                        <div>
-                            <h3 data-lang-key="language">Language</h3>
-                            <select id="languageSelector" onchange="changeLanguage(this.value)">
-                                <option value="en">English</option>
-                                <option value="ur">اردو</option>
-                            </select>
-                        </div>
-                        <div>
-                            <h3 data-lang-key="admin_lock_pin">Admin Lock PIN</h3>
-                            <input type="password" id="adminPin" placeholder="Enter 4-digit PIN">
-                            <button onclick="setAdminPin()" data-lang-key="set_pin">Set PIN</button>
-                        </div>
-                        <div>
-                            <h3 data-lang-key="data_management">Data Management</h3>
-                            <button onclick="backupData()" data-lang-key="backup_data">Backup All Data (JSON)</button>
-                            <br><br>
-                            <label for="importFile" data-lang-key="import_data">Import Data (JSON)</label>
-                            <input type="file" id="importFile" accept=".json" onchange="importData(event)">
-                        </div>
-                    </div>
-                </div>
-            </main>
-        </div>
-    </div>
-
+<div class="container" id="app-container">
+<div class="module active" id="userLoginScreen">
+<h2 data-lang-key="login_title">Select User Profile</h2>
+<div class="form-grid" id="userList"></div>
+<hr style="margin: 20px 0;"/>
+<h3 data-lang-key="create_profile_title">Create New Profile</h3>
+<form class="form-grid" id="newUserForm">
+<div>
+<label data-lang-key="name" for="newUserName">Name</label>
+<input id="newUserName" required="" type="text"/>
+</div>
+<div>
+<label data-lang-key="class" for="newUserClass">Class</label>
+<input id="newUserClass" type="text"/>
+</div>
+<div>
+<label data-lang-key="roll_no" for="newUserRollNo">Roll No.</label>
+<input id="newUserRollNo" type="text"/>
+</div>
+<div class="full-width">
+<button data-lang-key="create_user" type="submit">Create &amp; Login</button>
+</div>
+</form>
+</div>
+<div class="module" id="pinScreen">
+<h2 data-lang-key="enter_pin">Enter PIN</h2>
+<div id="pin-container">
+<input class="pin-input" maxlength="1" type="password"/>
+<input class="pin-input" maxlength="1" type="password"/>
+<input class="pin-input" maxlength="1" type="password"/>
+<input class="pin-input" maxlength="1" type="password"/>
+</div>
+<p id="pinError" style="color:var(--danger-color); margin-top: 10px;"></p>
+<button data-lang-key="login" onclick="checkPin()">Login</button>
+<button class="secondary" data-lang-key="back" onclick="showModule('userLoginScreen')">Back</button>
+</div>
+<div id="mainApp" style="display: none;">
+<header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background-color: var(--surface-color); border-radius: 8px;">
+<h1 style="border: none; margin: 0; font-size: 1.5em;"><span data-lang-key="welcome">Welcome</span>, <span id="currentUserName"></span></h1>
+<div style="display: flex; gap: 10px;">
+<button class="secondary" data-lang-key="logout" onclick="logout()">Logout</button>
+</div>
+</header>
+<nav id="mainNav"></nav>
+<main>
+<div class="module" id="dashboard">
+<h2 data-lang-key="dashboard">Dashboard</h2>
+<div class="form-grid">
+<div class="chart-container"><strong><span data-lang-key="exams_taken">Exams Taken:</span></strong> <span id="statExamsTaken">0</span></div>
+<div class="chart-container"><strong><span data-lang-key="avg_score">Average Score:</span></strong> <span id="statAvgScore">0</span>%</div>
+<div class="chart-container"><strong><span data-lang-key="subjects_mastered">Subjects Mastered:</span></strong> <span id="statSubjects">0</span></div>
+</div>
+<div class="chart-container">
+<h3 data-lang-key="performance_trend">Performance Trend</h3>
+<canvas id="performanceTrendChart"></canvas>
+</div>
+</div>
+<div class="module" id="subjects">
+<h2 data-lang-key="subjects">Subjects</h2>
+<form id="subjectForm">
+<input id="subjectId" type="hidden"/>
+<div class="form-grid">
+<div>
+<label data-lang-key="subject_name" for="subjectName">Subject Name</label>
+<input id="subjectName" required="" type="text"/>
+</div>
+<div style="align-self: end;">
+<button data-lang-key="save_subject" type="submit">Save Subject</button>
+<button class="secondary" data-lang-key="sync_subjects" onclick="syncWithSource('subjects')" type="button">Sync Subjects</button>
+</div>
+</div>
+</form>
+<table id="subjectsTable">
+<thead><tr><th data-lang-key="subject_name">Subject Name</th><th data-lang-key="actions">Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="module" id="exams">
+<h2 data-lang-key="exams">Exams</h2>
+<form id="examForm">
+<input id="examId" type="hidden"/>
+<div class="form-grid">
+<div>
+<label data-lang-key="exam_name" for="examName">Exam Name</label>
+<input id="examName" required="" type="text"/>
+</div>
+<div>
+<label data-lang-key="subject" for="examSubject">Subject</label>
+<select id="examSubject" required=""></select>
+</div>
+<div>
+<label data-lang-key="duration_minutes" for="examDuration">Duration (Minutes)</label>
+<input id="examDuration" required="" type="number" value="30"/>
+</div>
+<div>
+<label data-lang-key="pass_percentage" for="examPassPercentage">Pass Percentage (%)</label>
+<input id="examPassPercentage" required="" type="number" value="50"/>
+</div>
+</div>
+<button data-lang-key="save_exam" type="submit">Save Exam</button>
+</form>
+<table id="examsTable">
+<thead>
+<tr>
+<th data-lang-key="exam_name">Exam Name</th>
+<th data-lang-key="subject">Subject</th>
+<th data-lang-key="questions">Questions</th>
+<th data-lang-key="actions">Actions</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="module" id="examQuestions">
+<h2 id="examQuestionsTitle"></h2>
+<button class="secondary" data-lang-key="back_to_exams" onclick="showModule('exams')">Back to Exams</button>
+<button class="success" data-lang-key="load_questions" onclick="loadQuestionsForExam()">Load Questions from Source</button>
+<div id="questionsList"></div>
+</div>
+<div class="module" id="takeExam">
+<h2 data-lang-key="take_exam">Take Exam</h2>
+<div id="examSelectionContainer">
+<label data-lang-key="select_exam" for="examToTake">Select Exam</label>
+<select id="examToTake"></select>
+<button data-lang-key="start_exam" onclick="startExam()">Start Exam</button>
+</div>
+<div id="examInProgressContainer" style="display: none;">
+<div class="exam-interface">
+<div class="question-panel">
+<h3 id="questionTitle"></h3>
+<div id="questionText"></div>
+<div id="answerArea"></div>
+<div style="margin-top: 20px; display: flex; justify-content: space-between;">
+<button data-lang-key="previous" id="prevBtn" onclick="prevQuestion()">Previous</button>
+<button data-lang-key="next" id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+</div>
+<div class="exam-sidebar">
+<div id="timer"></div>
+<h3 data-lang-key="question_nav">Question Navigation</h3>
+<div class="question-nav-grid" id="questionNavGrid"></div>
+<button class="danger" data-lang-key="submit_exam" onclick="submitExam()" style="width: 100%; margin-top: 20px;">Submit Exam</button>
+</div>
+</div>
+</div>
+</div>
+<div class="module" id="results">
+<h2 data-lang-key="results_reports">Results &amp; Reports</h2>
+<nav id="resultsNav">
+<button class="active" data-lang-key="my_results" onclick="showResultsTab('individual')">My Results</button>
+<button data-lang-key="batch_reports" onclick="showResultsTab('batch')">Batch Reports</button>
+</nav>
+<div class="results-tab active" id="individualResultsTab">
+<h3><span data-lang-key="my_exam_results">My Exam Results</span></h3>
+<table id="myResultsTable">
+<thead><tr><th data-lang-key="exam_name">Exam Name</th><th data-lang-key="score">Score</th><th data-lang-key="status">Status</th><th data-lang-key="date_taken">Date Taken</th><th data-lang-key="actions">Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+<div id="resultCardContainer" style="display:none; margin-top: 20px;">
+<div id="resultCard"></div>
+<button data-lang-key="export_png" onclick="exportResultCard('png')">Export as PNG</button>
+<button data-lang-key="export_pdf" onclick="exportResultCard('pdf')">Export as PDF</button>
+</div>
+</div>
+<div class="results-tab" id="batchResultsTab" style="display:none;">
+<h3><span data-lang-key="all_student_reports">All Student Reports</span></h3>
+<div class="form-grid">
+<div>
+<label data-lang-key="filter_by_exam" for="reportExamFilter">Filter by Exam</label>
+<select id="reportExamFilter" onchange="generateBatchReport()"></select>
+</div>
+<div>
+<label data-lang-key="filter_by_class" for="reportClassFilter">Filter by Class</label>
+<select id="reportClassFilter" onchange="generateBatchReport()"></select>
+</div>
+</div>
+<button data-lang-key="export_csv" onclick="exportBatchReport('csv')">Export as CSV</button>
+<table id="batchReportTable">
+<thead><tr><th data-lang-key="student">Student</th><th data-lang-key="class">Class</th><th data-lang-key="score">Score (%)</th><th data-lang-key="status">Status</th></tr></thead>
+<tbody></tbody>
+</table>
+<div class="chart-container">
+<h3 data-lang-key="subject_wise_average">Subject-wise Average Score</h3>
+<canvas id="subjectAverageChart"></canvas>
+</div>
+</div>
+</div>
+<div class="module" id="settings">
+<h2 data-lang-key="settings">Settings</h2>
+<div class="form-grid">
+<div>
+<h3 data-lang-key="theme">Theme</h3>
+<select id="themeSelector" onchange="changeTheme(this.value)">
+<option data-lang-key="light" value="light">Light</option>
+<option data-lang-key="dark" value="dark">Dark</option>
+</select>
+</div>
+<div>
+<h3 data-lang-key="language">Language</h3>
+<select id="languageSelector" onchange="changeLanguage(this.value)">
+<option value="en">English</option>
+<option value="ur">اردو</option>
+</select>
+</div>
+<div>
+<h3 data-lang-key="admin_lock_pin">Admin Lock PIN</h3>
+<input id="adminPin" placeholder="Enter 4-digit PIN" type="password"/>
+<button data-lang-key="set_pin" onclick="setAdminPin()">Set PIN</button>
+</div>
+<div>
+<h3 data-lang-key="data_management">Data Management</h3>
+<button data-lang-key="backup_data" onclick="backupData()">Backup All Data (JSON)</button>
+<br/><br/>
+<label data-lang-key="import_data" for="importFile">Import Data (JSON)</label>
+<input accept=".json" id="importFile" onchange="importData(event)" type="file"/>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
 <script>
 const DB_NAME = 'ExamSystemDB';
 const DB_VERSION = 1;
@@ -1818,5 +1806,5 @@ window.onload = async () => {
 };
 
 </script>
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

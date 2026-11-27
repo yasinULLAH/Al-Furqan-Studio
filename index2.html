@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ar">
 
+<html lang="ar">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nur Al-Quran Studio Offline</title>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nur Al-Quran Studio Offline</title>
+<style>
         :root {
             --primary: #2a5f78;
             --accent: #e4b54a;
@@ -772,362 +772,342 @@
             font-display: swap;
         }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans&display=swap" rel="stylesheet">
-</head>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans&amp;display=swap" rel="stylesheet"/>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
 <div class="loading" id="loading">
 <div class="spinner"></div>
 <div class="loading-text">جاري تحميل القرآن الكريم...</div>
 </div>
-
-    <button class="menu-btn" id="menuBtn">☰</button>
-    <button class="theme-toggle" id="themeToggle">🌓</button>
-    
-    <div class="container">
-        <div class="sidebar" id="sidebar">
-            <header>
-                <h1 class="app-title">نور القرآن</h1>
-                <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
-            </header>
-    
-            <div class="search-box">
-                <input type="text" id="search" placeholder="بحث في القرآن...">
-                <button id="searchBtn">🔍</button>
-            </div>
-    
-            <div class="nav-section">
-                <h3 class="nav-title">السور</h3>
-                <div class="surah-list" id="surahList"></div>
-            </div>
-    
-            <div class="nav-section">
-                <h3 class="nav-title">الأقسام</h3>
-                <ul class="nav-list">
-                    <li class="nav-item"><a href="#quran" class="nav-link active">القرآن الكريم</a></li>
-                    <li class="nav-item"><a href="#tafsir" class="nav-link">التفسير الشخصي</a></li>
-                    <li class="nav-item"><a href="#themes" class="nav-link">المواضيع</a></li>
-                    <li class="nav-item"><a href="#roots" class="nav-link">تحليل الجذور</a></li>
-                    <li class="nav-item"><a href="#recitations" class="nav-link">القراءات</a></li>
-                    <li class="nav-item"><a href="#memorization" class="nav-link">الحفظ</a></li>
-                </ul>
-            </div>
-    
-            <div class="nav-section">
-                <h3 class="nav-title">الإعدادات</h3>
-                <div class="theme-selector">
-                    <div class="theme-option theme-manuscript" title="مخطوطة قديمة" data-theme="manuscript"></div>
-                    <div class="theme-option theme-futuristic active" title="مستقبلي" data-theme="futuristic"></div>
-                    <div class="theme-option theme-mosque" title="مسجد رقمي" data-theme="mosque"></div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">خط القرآن</label>
-                    <select class="form-control" id="fontSelector">
-                        <option value="Amiri">أميري</option>
-                        <option value="Scheherazade">شهرزاد</option>
-                        <option value="KFGQPC Uthmanic Script">عثماني</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">حجم الخط</label>
-                    <select class="form-control" id="fontSizeSelector">
-                        <option value="1.2">صغير</option>
-                        <option value="1.6" selected>متوسط</option>
-                        <option value="2">كبير</option>
-                        <option value="2.4">كبير جداً</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <button class="btn btn-ghost" id="exportBtn">تصدير البيانات</button>
-                </div>
-            </div>
-        </div>
-    
-        <div class="content" id="mainContent">
-            <div class="main-content">
-                <div id="quranView" class="tab-content active">
-                    <div class="surah-header" id="surahHeader"></div>
-                    <div class="quran-container" id="quranContainer"></div>
-                </div>
-    
-                <div id="tafsirView" class="tab-content">
-                    <h2>التفسير الشخصي</h2>
-                    <div class="stats">
-                        <div class="stat-card">
-                            <div class="stat-value" id="tafsirCount">0</div>
-                            <div class="stat-label">تفسير</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="tafsirWordCount">0</div>
-                            <div class="stat-label">كلمة</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="tafsirSurahCount">0</div>
-                            <div class="stat-label">سورة</div>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <h3>آخر التفاسير</h3>
-                        <div id="recentTafsir"></div>
-                    </div>
-                </div>
-    
-                <div id="themesView" class="tab-content">
-                    <h2>المواضيع القرآنية</h2>
-                    <div class="card">
-                        <div class="form-group">
-                            <label class="form-label">إضافة موضوع جديد</label>
-                            <div class="search-box">
-                                <input type="text" id="newThemeInput" placeholder="اسم الموضوع...">
-                                <button id="addThemeBtn">+</button>
-                            </div>
-                        </div>
-                        <div id="themeTree" class="theme-list"></div>
-                    </div>
-                </div>
-    
-                <div id="rootsView" class="tab-content">
-                    <h2>تحليل الجذور</h2>
-                    <div class="card">
-                        <div class="form-group">
-                            <label class="form-label">بحث عن جذر</label>
-                            <div class="search-box">
-                                <input type="text" id="rootSearchInput" placeholder="جذر الكلمة...">
-                                <button id="searchRootBtn">بحث</button>
-                            </div>
-                        </div>
-                        <div id="rootResults"></div>
-                    </div>
-                </div>
-    
-                <div id="recitationsView" class="tab-content">
-                    <h2>سجل القراءات</h2>
-                    <div class="card">
-                        <div class="form-group">
-                            <label class="form-label">إضافة قراءة جديدة</label>
-                            <button class="btn" id="addRecitationBtn">إضافة قراءة</button>
-                        </div>
-                        <div id="recitationList"></div>
-                    </div>
-                </div>
-    
-                <div id="memorizationView" class="tab-content">
-                    <h2>مركز الحفظ</h2>
-                    <div class="stats">
-                        <div class="stat-card">
-                            <div class="stat-value" id="memorizedCount">0</div>
-                            <div class="stat-label">آيات محفوظة</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="memorizedPercentage">0%</div>
-                            <div class="stat-label">من القرآن</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" id="reviewDue">0</div>
-                            <div class="stat-label">مراجعة اليوم</div>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <h3>تقدم الحفظ</h3>
-                        <div class="memorization-progress">
-                            <div class="progress-bar" id="memorizationProgressBar"></div>
-                        </div>
-                        <div id="memorizationDetails"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="tafsirModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">إضافة تفسير شخصي</h3>
-                <button class="modal-close" id="closeTafsirModal">×</button>
-            </div>
-            <div class="modal-body">
-                <div class="ayah-container">
-                    <div class="ayah-text" id="modalAyahText"></div>
-                    <div class="ayah-translation" id="modalAyahTranslation"></div>
-                </div>
-                <form class="tafsir-form" id="tafsirForm">
-                    <input type="hidden" id="tafsirAyahId">
-                    <div class="form-group">
-                        <label class="form-label">التفسير الشخصي</label>
-                        <textarea class="form-control" id="tafsirText" placeholder="اكتب تفسيرك وتأملاتك..."></textarea>
-                    </div>
-                    <div class="form-actions">
-                        <button type="button" class="btn btn-ghost" id="cancelTafsirBtn">إلغاء</button>
-                        <button type="submit" class="btn">حفظ</button>
-                    </div>
-                </form>
-                <div id="existingTafsir"></div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="themeModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">ربط الآية بالمواضيع</h3>
-                <button class="modal-close" id="closeThemeModal">×</button>
-            </div>
-            <div class="modal-body">
-                <div class="ayah-container">
-                    <div class="ayah-text" id="themeModalAyahText"></div>
-                    <div class="ayah-translation" id="themeModalAyahTranslation"></div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">المواضيع المتاحة</label>
-                    <div id="themeCheckboxes"></div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">إضافة موضوع جديد</label>
-                    <div class="search-box">
-                        <input type="text" id="modalNewThemeInput" placeholder="اسم الموضوع...">
-                        <button id="modalAddThemeBtn">إضافة</button>
-                    </div>
-                </div>
-                <div class="form-actions">
-                    <button class="btn" id="saveThemeLinksBtn">حفظ</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="recitationModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">تسجيل قراءة</h3>
-                <button class="modal-close" id="closeRecitationModal">×</button>
-            </div>
-            <div class="modal-body">
-                <form id="recitationForm">
-                    <div class="form-group">
-                        <label class="form-label">اسم القارئ</label>
-                        <input type="text" class="form-control" id="qariName" placeholder="مثال: عبد الباسط عبد الصمد">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">السورة</label>
-                        <select class="form-control" id="recitationSurah"></select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">من آية</label>
-                        <input type="number" class="form-control" id="recitationFromAyah" min="1" value="1">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">إلى آية</label>
-                        <input type="number" class="form-control" id="recitationToAyah" min="1">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">ملاحظات عن التجويد والأداء</label>
-                        <textarea class="form-control" id="recitationNotes" placeholder="ملاحظات حول القراءة، التجويد، التأثير العاطفي..."></textarea>
-                    </div>
-                    <div class="form-actions">
-                        <button type="button" class="btn btn-ghost" id="cancelRecitationBtn">إلغاء</button>
-                        <button type="submit" class="btn">حفظ</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="memorizationModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">تسجيل الحفظ</h3>
-                <button class="modal-close" id="closeMemorizationModal">×</button>
-            </div>
-            <div class="modal-body">
-                <div class="ayah-container">
-                    <div class="ayah-text" id="memorizationModalAyahText"></div>
-                </div>
-                <form id="memorizationForm">
-                    <input type="hidden" id="memorizationAyahId">
-                    <div class="form-group">
-                        <label class="form-label">حالة الحفظ</label>
-                        <select class="form-control" id="memorizationStatus">
-                            <option value="memorized">محفوظة</option>
-                            <option value="learning">قيد الحفظ</option>
-                            <option value="not_started">لم يبدأ</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">مستوى الإتقان (1-5)</label>
-                        <select class="form-control" id="memorizationLevel">
-                            <option value="1">1 - مبتدئ</option>
-                            <option value="2">2</option>
-                            <option value="3" selected>3 - متوسط</option>
-                            <option value="4">4</option>
-                            <option value="5">5 - متقن</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">ملاحظات</label>
-                        <textarea class="form-control" id="memorizationNotes" placeholder="ملاحظات حول الحفظ..."></textarea>
-                    </div>
-                    <div class="form-actions">
-                        <button type="button" class="btn btn-ghost" id="cancelMemorizationBtn">إلغاء</button>
-                        <button type="submit" class="btn">حفظ</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="rootModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">تحليل الجذر</h3>
-                <button class="modal-close" id="closeRootModal">×</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label class="form-label">الجذر</label>
-                    <input type="text" class="form-control" id="rootWord" readonly>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">المعنى</label>
-                    <textarea class="form-control" id="rootMeaning" placeholder="معنى الجذر وملاحظاتك..."></textarea>
-                </div>
-                <div id="rootOccurrences"></div>
-                <div class="form-actions">
-                    <button class="btn" id="saveRootBtn">حفظ</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="modal" id="searchModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">نتائج البحث</h3>
-                <button class="modal-close" id="closeSearchModal">×</button>
-            </div>
-            <div class="modal-body">
-                <div class="search-box">
-                    <input type="text" id="advancedSearch" placeholder="بحث متقدم...">
-                    <button id="advancedSearchBtn">🔍</button>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">خيارات البحث</label>
-                    <div class="search-options">
-                        <label><input type="checkbox" id="searchQuran" checked> القرآن</label>
-                        <label><input type="checkbox" id="searchTafsir" checked> التفسير</label>
-                        <label><input type="checkbox" id="searchThemes" checked> المواضيع</label>
-                        <label><input type="checkbox" id="searchRoots" checked> الجذور</label>
-                    </div>
-                </div>
-                <div id="searchResults"></div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="notifications" id="notifications"></div>
-    
-    <script>
+<button class="menu-btn" id="menuBtn">☰</button>
+<button class="theme-toggle" id="themeToggle">🌓</button>
+<div class="container">
+<div class="sidebar" id="sidebar">
+<header>
+<h1 class="app-title">نور القرآن</h1>
+<div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+</header>
+<div class="search-box">
+<input id="search" placeholder="بحث في القرآن..." type="text"/>
+<button id="searchBtn">🔍</button>
+</div>
+<div class="nav-section">
+<h3 class="nav-title">السور</h3>
+<div class="surah-list" id="surahList"></div>
+</div>
+<div class="nav-section">
+<h3 class="nav-title">الأقسام</h3>
+<ul class="nav-list">
+<li class="nav-item"><a class="nav-link active" href="#quran">القرآن الكريم</a></li>
+<li class="nav-item"><a class="nav-link" href="#tafsir">التفسير الشخصي</a></li>
+<li class="nav-item"><a class="nav-link" href="#themes">المواضيع</a></li>
+<li class="nav-item"><a class="nav-link" href="#roots">تحليل الجذور</a></li>
+<li class="nav-item"><a class="nav-link" href="#recitations">القراءات</a></li>
+<li class="nav-item"><a class="nav-link" href="#memorization">الحفظ</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<h3 class="nav-title">الإعدادات</h3>
+<div class="theme-selector">
+<div class="theme-option theme-manuscript" data-theme="manuscript" title="مخطوطة قديمة"></div>
+<div class="theme-option theme-futuristic active" data-theme="futuristic" title="مستقبلي"></div>
+<div class="theme-option theme-mosque" data-theme="mosque" title="مسجد رقمي"></div>
+</div>
+<div class="form-group">
+<label class="form-label">خط القرآن</label>
+<select class="form-control" id="fontSelector">
+<option value="Amiri">أميري</option>
+<option value="Scheherazade">شهرزاد</option>
+<option value="KFGQPC Uthmanic Script">عثماني</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">حجم الخط</label>
+<select class="form-control" id="fontSizeSelector">
+<option value="1.2">صغير</option>
+<option selected="" value="1.6">متوسط</option>
+<option value="2">كبير</option>
+<option value="2.4">كبير جداً</option>
+</select>
+</div>
+<div class="form-group">
+<button class="btn btn-ghost" id="exportBtn">تصدير البيانات</button>
+</div>
+</div>
+</div>
+<div class="content" id="mainContent">
+<div class="main-content">
+<div class="tab-content active" id="quranView">
+<div class="surah-header" id="surahHeader"></div>
+<div class="quran-container" id="quranContainer"></div>
+</div>
+<div class="tab-content" id="tafsirView">
+<h2>التفسير الشخصي</h2>
+<div class="stats">
+<div class="stat-card">
+<div class="stat-value" id="tafsirCount">0</div>
+<div class="stat-label">تفسير</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="tafsirWordCount">0</div>
+<div class="stat-label">كلمة</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="tafsirSurahCount">0</div>
+<div class="stat-label">سورة</div>
+</div>
+</div>
+<div class="card">
+<h3>آخر التفاسير</h3>
+<div id="recentTafsir"></div>
+</div>
+</div>
+<div class="tab-content" id="themesView">
+<h2>المواضيع القرآنية</h2>
+<div class="card">
+<div class="form-group">
+<label class="form-label">إضافة موضوع جديد</label>
+<div class="search-box">
+<input id="newThemeInput" placeholder="اسم الموضوع..." type="text"/>
+<button id="addThemeBtn">+</button>
+</div>
+</div>
+<div class="theme-list" id="themeTree"></div>
+</div>
+</div>
+<div class="tab-content" id="rootsView">
+<h2>تحليل الجذور</h2>
+<div class="card">
+<div class="form-group">
+<label class="form-label">بحث عن جذر</label>
+<div class="search-box">
+<input id="rootSearchInput" placeholder="جذر الكلمة..." type="text"/>
+<button id="searchRootBtn">بحث</button>
+</div>
+</div>
+<div id="rootResults"></div>
+</div>
+</div>
+<div class="tab-content" id="recitationsView">
+<h2>سجل القراءات</h2>
+<div class="card">
+<div class="form-group">
+<label class="form-label">إضافة قراءة جديدة</label>
+<button class="btn" id="addRecitationBtn">إضافة قراءة</button>
+</div>
+<div id="recitationList"></div>
+</div>
+</div>
+<div class="tab-content" id="memorizationView">
+<h2>مركز الحفظ</h2>
+<div class="stats">
+<div class="stat-card">
+<div class="stat-value" id="memorizedCount">0</div>
+<div class="stat-label">آيات محفوظة</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="memorizedPercentage">0%</div>
+<div class="stat-label">من القرآن</div>
+</div>
+<div class="stat-card">
+<div class="stat-value" id="reviewDue">0</div>
+<div class="stat-label">مراجعة اليوم</div>
+</div>
+</div>
+<div class="card">
+<h3>تقدم الحفظ</h3>
+<div class="memorization-progress">
+<div class="progress-bar" id="memorizationProgressBar"></div>
+</div>
+<div id="memorizationDetails"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="modal" id="tafsirModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 class="modal-title">إضافة تفسير شخصي</h3>
+<button class="modal-close" id="closeTafsirModal">×</button>
+</div>
+<div class="modal-body">
+<div class="ayah-container">
+<div class="ayah-text" id="modalAyahText"></div>
+<div class="ayah-translation" id="modalAyahTranslation"></div>
+</div>
+<form class="tafsir-form" id="tafsirForm">
+<input id="tafsirAyahId" type="hidden"/>
+<div class="form-group">
+<label class="form-label">التفسير الشخصي</label>
+<textarea class="form-control" id="tafsirText" placeholder="اكتب تفسيرك وتأملاتك..."></textarea>
+</div>
+<div class="form-actions">
+<button class="btn btn-ghost" id="cancelTafsirBtn" type="button">إلغاء</button>
+<button class="btn" type="submit">حفظ</button>
+</div>
+</form>
+<div id="existingTafsir"></div>
+</div>
+</div>
+</div>
+<div class="modal" id="themeModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 class="modal-title">ربط الآية بالمواضيع</h3>
+<button class="modal-close" id="closeThemeModal">×</button>
+</div>
+<div class="modal-body">
+<div class="ayah-container">
+<div class="ayah-text" id="themeModalAyahText"></div>
+<div class="ayah-translation" id="themeModalAyahTranslation"></div>
+</div>
+<div class="form-group">
+<label class="form-label">المواضيع المتاحة</label>
+<div id="themeCheckboxes"></div>
+</div>
+<div class="form-group">
+<label class="form-label">إضافة موضوع جديد</label>
+<div class="search-box">
+<input id="modalNewThemeInput" placeholder="اسم الموضوع..." type="text"/>
+<button id="modalAddThemeBtn">إضافة</button>
+</div>
+</div>
+<div class="form-actions">
+<button class="btn" id="saveThemeLinksBtn">حفظ</button>
+</div>
+</div>
+</div>
+</div>
+<div class="modal" id="recitationModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 class="modal-title">تسجيل قراءة</h3>
+<button class="modal-close" id="closeRecitationModal">×</button>
+</div>
+<div class="modal-body">
+<form id="recitationForm">
+<div class="form-group">
+<label class="form-label">اسم القارئ</label>
+<input class="form-control" id="qariName" placeholder="مثال: عبد الباسط عبد الصمد" type="text"/>
+</div>
+<div class="form-group">
+<label class="form-label">السورة</label>
+<select class="form-control" id="recitationSurah"></select>
+</div>
+<div class="form-group">
+<label class="form-label">من آية</label>
+<input class="form-control" id="recitationFromAyah" min="1" type="number" value="1"/>
+</div>
+<div class="form-group">
+<label class="form-label">إلى آية</label>
+<input class="form-control" id="recitationToAyah" min="1" type="number"/>
+</div>
+<div class="form-group">
+<label class="form-label">ملاحظات عن التجويد والأداء</label>
+<textarea class="form-control" id="recitationNotes" placeholder="ملاحظات حول القراءة، التجويد، التأثير العاطفي..."></textarea>
+</div>
+<div class="form-actions">
+<button class="btn btn-ghost" id="cancelRecitationBtn" type="button">إلغاء</button>
+<button class="btn" type="submit">حفظ</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+<div class="modal" id="memorizationModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 class="modal-title">تسجيل الحفظ</h3>
+<button class="modal-close" id="closeMemorizationModal">×</button>
+</div>
+<div class="modal-body">
+<div class="ayah-container">
+<div class="ayah-text" id="memorizationModalAyahText"></div>
+</div>
+<form id="memorizationForm">
+<input id="memorizationAyahId" type="hidden"/>
+<div class="form-group">
+<label class="form-label">حالة الحفظ</label>
+<select class="form-control" id="memorizationStatus">
+<option value="memorized">محفوظة</option>
+<option value="learning">قيد الحفظ</option>
+<option value="not_started">لم يبدأ</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">مستوى الإتقان (1-5)</label>
+<select class="form-control" id="memorizationLevel">
+<option value="1">1 - مبتدئ</option>
+<option value="2">2</option>
+<option selected="" value="3">3 - متوسط</option>
+<option value="4">4</option>
+<option value="5">5 - متقن</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">ملاحظات</label>
+<textarea class="form-control" id="memorizationNotes" placeholder="ملاحظات حول الحفظ..."></textarea>
+</div>
+<div class="form-actions">
+<button class="btn btn-ghost" id="cancelMemorizationBtn" type="button">إلغاء</button>
+<button class="btn" type="submit">حفظ</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+<div class="modal" id="rootModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 class="modal-title">تحليل الجذر</h3>
+<button class="modal-close" id="closeRootModal">×</button>
+</div>
+<div class="modal-body">
+<div class="form-group">
+<label class="form-label">الجذر</label>
+<input class="form-control" id="rootWord" readonly="" type="text"/>
+</div>
+<div class="form-group">
+<label class="form-label">المعنى</label>
+<textarea class="form-control" id="rootMeaning" placeholder="معنى الجذر وملاحظاتك..."></textarea>
+</div>
+<div id="rootOccurrences"></div>
+<div class="form-actions">
+<button class="btn" id="saveRootBtn">حفظ</button>
+</div>
+</div>
+</div>
+</div>
+<div class="modal" id="searchModal">
+<div class="modal-content">
+<div class="modal-header">
+<h3 class="modal-title">نتائج البحث</h3>
+<button class="modal-close" id="closeSearchModal">×</button>
+</div>
+<div class="modal-body">
+<div class="search-box">
+<input id="advancedSearch" placeholder="بحث متقدم..." type="text"/>
+<button id="advancedSearchBtn">🔍</button>
+</div>
+<div class="form-group">
+<label class="form-label">خيارات البحث</label>
+<div class="search-options">
+<label><input checked="" id="searchQuran" type="checkbox"/> القرآن</label>
+<label><input checked="" id="searchTafsir" type="checkbox"/> التفسير</label>
+<label><input checked="" id="searchThemes" type="checkbox"/> المواضيع</label>
+<label><input checked="" id="searchRoots" type="checkbox"/> الجذور</label>
+</div>
+</div>
+<div id="searchResults"></div>
+</div>
+</div>
+</div>
+<div class="notifications" id="notifications"></div>
+<script>
         // Main App Class
         class NurAlQuranApp {
             constructor() {
@@ -2969,5 +2949,5 @@ const roots = await this.getAllFromDB('roots');
 
         
     </script>
-    </body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

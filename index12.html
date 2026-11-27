@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+
+<html data-bs-theme="dark" lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quran App</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Quran App</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; direction: ltr; }
         .arabic-text, .arabic-word { font-family: 'KFGQPC Uthman Taha Naskh', 'Traditional Arabic', 'Al Mushaf', serif; font-size: 1.8rem; direction: rtl; line-height: 1.8; }
         .urdu-text, .urdu-word { font-family: 'Noto Nastaliq Urdu', 'Arial', sans-serif; font-size: 1.4rem; direction: rtl; line-height: 1.8;}
@@ -42,154 +43,146 @@
         }
 
     </style>
-</head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
-    <div id="alertPlaceholder" class="alertPlaceholderClass"></div>
-    <div id="loadingIndicator">
-        <div class="spinner-border text-light" role="status">
-            <span class="visually-hidden">Loading...</span>
-        </div>
-        <p class="mt-2 mb-0">Loading initial data... Please wait.</p>
-        <p><small>This may take a few moments on the first visit.</small></p>
-    </div>
-    <div id="progressIndicator">
-        <p id="progressText" class="mb-1">Processing...</p>
-        <div class="progress" style="height: 20px;">
-            <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
-        </div>
-    </div>
-
-    <div class="container-fluid mt-2">
-        <header class="d-flex justify-content-between align-items-center mb-3 p-2 bg-dark text-white rounded">
-            <h4 class="mb-0">Quran App</h4>
-            <div class="d-flex align-items-center">
-                <button id="toggleThemeBtn" class="btn btn-sm btn-outline-light me-2">Toggle Theme</button>
-                <span id="currentSuraAyahDisplay" class="me-2"></span>
-                <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#settingsOffcanvas" aria-controls="settingsOffcanvas">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16"><path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413-1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.858 2.929 2.929 0 0 1 0 5.858z"/></svg>
-                </button>
-            </div>
-        </header>
-
-        <ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
-            <li class="nav-item" role="presentation"><button class="nav-link active" id="ayah-view-tab" data-bs-toggle="tab" data-bs-target="#ayahViewPage" type="button" role="tab">Ayah View</button></li>
-            <li class="nav-item" role="presentation"><button class="nav-link" id="mushaf-view-tab" data-bs-toggle="tab" data-bs-target="#mushafViewPage" type="button" role="tab">Mushaf View</button></li>
-            <li class="nav-item" role="presentation"><button class="nav-link" id="search-tab" data-bs-toggle="tab" data-bs-target="#searchPage" type="button" role="tab">Search</button></li>
-            <li class="nav-item" role="presentation"><button class="nav-link" id="bookmarks-tab" data-bs-toggle="tab" data-bs-target="#bookmarksPage" type="button" role="tab">Bookmarks</button></li>
-        </ul>
-
-        <div class="tab-content" id="mainTabContent">
-            <div class="tab-pane fade show active page-content" id="ayahViewPage" role="tabpanel">
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <label for="surahSelect" class="form-label">Surah:</label>
-                        <select id="surahSelect" class="form-select"></select>
-                    </div>
-                    <div class="col-md-3">
-                        <label for="ayahSelect" class="form-label">Ayah:</label>
-                        <select id="ayahSelect" class="form-select"></select>
-                    </div>
-                    <div class="col-md-5 d-flex align-items-end">
-                        <button id="prevAyahBtn" class="btn btn-secondary me-1">Prev</button>
-                        <button id="nextAyahBtn" class="btn btn-secondary me-2">Next</button>
-                         <button id="playAudioBtn" class="btn btn-info me-1">Play Audio</button>
-                        <button id="bookmarkBtn" class="btn btn-warning me-1">Bookmark</button>
-                        <button id="exportAyahBtn" class="btn btn-success">Export Ayah</button>
-                    </div>
-                </div>
-                <div id="audioPlayerContainer" class="mb-2">
-                    <audio id="audioPlayer" controls class="w-100"></audio>
-                </div>
-                <div id="wordByWordView" class="mb-3">
-                    <h5>Word by Word:</h5>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover word-table">
-                            <thead><tr><th>Arabic</th><th>Urdu Meaning</th><th>English Meaning</th></tr></thead>
-                            <tbody id="wordTableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-                <div id="ayahTranslationView" class="mb-3">
-                    <h5>Ayah Translations:</h5>
-                    <div class="card mb-2">
-                        <div class="card-header">English Translation</div>
-                        <div class="card-body english-text" id="englishTranslation"></div>
-                    </div>
-                    <div class="card">
-                        <div class="card-header urdu-text text-end">اردو ترجمہ</div>
-                        <div class="card-body urdu-text text-end" id="urduTranslation"></div>
-                    </div>
-                </div>
-                 <div id="notesView" class="mb-3">
-                    <h5>Notes for <span id="noteAyahIdentifier"></span>:</h5>
-                    <textarea id="noteText" class="form-control mb-2" placeholder="Take notes for this ayah..."></textarea>
-                    <button id="saveNoteBtn" class="btn btn-primary">Save Note</button>
-                </div>
-                <div id="statsView" class="mt-3">
-                    <h5>Statistics:</h5>
-                    <p id="surahStats"></p>
-                </div>
-            </div>
-
-            <div class="tab-pane fade page-content" id="mushafViewPage" role="tabpanel">
-                <div class="row mb-3 align-items-center">
-                    <div class="col-md-4">
-                        <label for="mushafSurahSelect" class="form-label">Select Surah:</label>
-                        <select id="mushafSurahSelect" class="form-select"></select>
-                    </div>
-                    <div class="col-md-8">
-                        <h4 id="mushafSurahName" class="text-center surah-title-arabic mb-0"></h4>
-                    </div>
-                </div>
-                 <div id="quranFullView" class="arabic-text">
+<div class="alertPlaceholderClass" id="alertPlaceholder"></div>
+<div id="loadingIndicator">
+<div class="spinner-border text-light" role="status">
+<span class="visually-hidden">Loading...</span>
+</div>
+<p class="mt-2 mb-0">Loading initial data... Please wait.</p>
+<p><small>This may take a few moments on the first visit.</small></p>
+</div>
+<div id="progressIndicator">
+<p class="mb-1" id="progressText">Processing...</p>
+<div class="progress" style="height: 20px;">
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" role="progressbar" style="width: 0%;">0%</div>
+</div>
+</div>
+<div class="container-fluid mt-2">
+<header class="d-flex justify-content-between align-items-center mb-3 p-2 bg-dark text-white rounded">
+<h4 class="mb-0">Quran App</h4>
+<div class="d-flex align-items-center">
+<button class="btn btn-sm btn-outline-light me-2" id="toggleThemeBtn">Toggle Theme</button>
+<span class="me-2" id="currentSuraAyahDisplay"></span>
+<button aria-controls="settingsOffcanvas" class="btn btn-sm btn-outline-light" data-bs-target="#settingsOffcanvas" data-bs-toggle="offcanvas" type="button">
+<svg class="bi bi-gear-fill" fill="currentColor" height="16" viewbox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413-1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.858 2.929 2.929 0 0 1 0 5.858z"></path></svg>
+</button>
+</div>
+</header>
+<ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
+<li class="nav-item" role="presentation"><button class="nav-link active" data-bs-target="#ayahViewPage" data-bs-toggle="tab" id="ayah-view-tab" role="tab" type="button">Ayah View</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#mushafViewPage" data-bs-toggle="tab" id="mushaf-view-tab" role="tab" type="button">Mushaf View</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#searchPage" data-bs-toggle="tab" id="search-tab" role="tab" type="button">Search</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#bookmarksPage" data-bs-toggle="tab" id="bookmarks-tab" role="tab" type="button">Bookmarks</button></li>
+</ul>
+<div class="tab-content" id="mainTabContent">
+<div class="tab-pane fade show active page-content" id="ayahViewPage" role="tabpanel">
+<div class="row mb-3">
+<div class="col-md-4">
+<label class="form-label" for="surahSelect">Surah:</label>
+<select class="form-select" id="surahSelect"></select>
+</div>
+<div class="col-md-3">
+<label class="form-label" for="ayahSelect">Ayah:</label>
+<select class="form-select" id="ayahSelect"></select>
+</div>
+<div class="col-md-5 d-flex align-items-end">
+<button class="btn btn-secondary me-1" id="prevAyahBtn">Prev</button>
+<button class="btn btn-secondary me-2" id="nextAyahBtn">Next</button>
+<button class="btn btn-info me-1" id="playAudioBtn">Play Audio</button>
+<button class="btn btn-warning me-1" id="bookmarkBtn">Bookmark</button>
+<button class="btn btn-success" id="exportAyahBtn">Export Ayah</button>
+</div>
+</div>
+<div class="mb-2" id="audioPlayerContainer">
+<audio class="w-100" controls="" id="audioPlayer"></audio>
+</div>
+<div class="mb-3" id="wordByWordView">
+<h5>Word by Word:</h5>
+<div class="table-responsive">
+<table class="table table-bordered table-hover word-table">
+<thead><tr><th>Arabic</th><th>Urdu Meaning</th><th>English Meaning</th></tr></thead>
+<tbody id="wordTableBody"></tbody>
+</table>
+</div>
+</div>
+<div class="mb-3" id="ayahTranslationView">
+<h5>Ayah Translations:</h5>
+<div class="card mb-2">
+<div class="card-header">English Translation</div>
+<div class="card-body english-text" id="englishTranslation"></div>
+</div>
+<div class="card">
+<div class="card-header urdu-text text-end">اردو ترجمہ</div>
+<div class="card-body urdu-text text-end" id="urduTranslation"></div>
+</div>
+</div>
+<div class="mb-3" id="notesView">
+<h5>Notes for <span id="noteAyahIdentifier"></span>:</h5>
+<textarea class="form-control mb-2" id="noteText" placeholder="Take notes for this ayah..."></textarea>
+<button class="btn btn-primary" id="saveNoteBtn">Save Note</button>
+</div>
+<div class="mt-3" id="statsView">
+<h5>Statistics:</h5>
+<p id="surahStats"></p>
+</div>
+</div>
+<div class="tab-pane fade page-content" id="mushafViewPage" role="tabpanel">
+<div class="row mb-3 align-items-center">
+<div class="col-md-4">
+<label class="form-label" for="mushafSurahSelect">Select Surah:</label>
+<select class="form-select" id="mushafSurahSelect"></select>
+</div>
+<div class="col-md-8">
+<h4 class="text-center surah-title-arabic mb-0" id="mushafSurahName"></h4>
+</div>
+</div>
+<div class="arabic-text" id="quranFullView">
                     Select a Surah to display.
                 </div>
-            </div>
-
-            <div class="tab-pane fade page-content" id="searchPage" role="tabpanel">
-                <div class="input-group mb-3">
-                    <input type="text" id="searchInput" class="form-control" placeholder="Search Arabic, Urdu, English text or Surah:Ayah (e.g., 1:1)">
-                    <button id="searchBtn" class="btn btn-primary">Search</button>
-                </div>
-                <div id="searchResultsSpinner" class="text-center" style="display: none;">
-                    <div class="spinner-border" role="status"><span class="visually-hidden">Searching...</span></div>
-                </div>
-                <div id="searchResultsInfo" class="mb-2"></div>
-                <ul id="searchResultsList" class="list-group"></ul>
-            </div>
-
-            <div class="tab-pane fade page-content" id="bookmarksPage" role="tabpanel">
-                <h4>Bookmarked Ayahs</h4>
-                <ul id="bookmarksList" class="list-group"></ul>
-            </div>
-        </div>
-    </div>
-
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="settingsOffcanvas" aria-labelledby="settingsOffcanvasLabel">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title" id="settingsOffcanvasLabel">Settings</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-        <div class="offcanvas-body">
-            <div class="mb-3">
-                <label for="mushafFontSizeRange" class="form-label">Mushaf Font Size: <span id="mushafFontSizeValue">24</span>px</label>
-                <input type="range" class="form-range" min="16" max="48" step="1" id="mushafFontSizeRange" value="24">
-            </div>
-            <div class="mb-3 form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch" id="showWordByWordToggle" checked>
-                <label class="form-check-label" for="showWordByWordToggle">Show Word-by-Word Table in Ayah View</label>
-            </div>
-            <div class="mb-3 form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch" id="showAyahTranslationToggle" checked>
-                <label class="form-check-label" for="showAyahTranslationToggle">Show Ayah Translations in Ayah View</label>
-            </div>
-            <button id="clearAllDataBtn" class="btn btn-danger mt-3">Clear All Local Data & Reload</button>
-             <p class="mt-2"><small>Clearing data will remove words, bookmarks, and notes. Data will be re-fetched on reload.</small></p>
-        </div>
-    </div>
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
+</div>
+<div class="tab-pane fade page-content" id="searchPage" role="tabpanel">
+<div class="input-group mb-3">
+<input class="form-control" id="searchInput" placeholder="Search Arabic, Urdu, English text or Surah:Ayah (e.g., 1:1)" type="text"/>
+<button class="btn btn-primary" id="searchBtn">Search</button>
+</div>
+<div class="text-center" id="searchResultsSpinner" style="display: none;">
+<div class="spinner-border" role="status"><span class="visually-hidden">Searching...</span></div>
+</div>
+<div class="mb-2" id="searchResultsInfo"></div>
+<ul class="list-group" id="searchResultsList"></ul>
+</div>
+<div class="tab-pane fade page-content" id="bookmarksPage" role="tabpanel">
+<h4>Bookmarked Ayahs</h4>
+<ul class="list-group" id="bookmarksList"></ul>
+</div>
+</div>
+</div>
+<div aria-labelledby="settingsOffcanvasLabel" class="offcanvas offcanvas-end" id="settingsOffcanvas" tabindex="-1">
+<div class="offcanvas-header">
+<h5 class="offcanvas-title" id="settingsOffcanvasLabel">Settings</h5>
+<button aria-label="Close" class="btn-close" data-bs-dismiss="offcanvas" type="button"></button>
+</div>
+<div class="offcanvas-body">
+<div class="mb-3">
+<label class="form-label" for="mushafFontSizeRange">Mushaf Font Size: <span id="mushafFontSizeValue">24</span>px</label>
+<input class="form-range" id="mushafFontSizeRange" max="48" min="16" step="1" type="range" value="24"/>
+</div>
+<div class="mb-3 form-check form-switch">
+<input checked="" class="form-check-input" id="showWordByWordToggle" role="switch" type="checkbox"/>
+<label class="form-check-label" for="showWordByWordToggle">Show Word-by-Word Table in Ayah View</label>
+</div>
+<div class="mb-3 form-check form-switch">
+<input checked="" class="form-check-input" id="showAyahTranslationToggle" role="switch" type="checkbox"/>
+<label class="form-check-label" for="showAyahTranslationToggle">Show Ayah Translations in Ayah View</label>
+</div>
+<button class="btn btn-danger mt-3" id="clearAllDataBtn">Clear All Local Data &amp; Reload</button>
+<p class="mt-2"><small>Clearing data will remove words, bookmarks, and notes. Data will be re-fetched on reload.</small></p>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
         // --- Constants and Global Variables ---
         const DB_NAME = 'QuranAppDB_v2';
         const DB_VERSION = 1; // Increment if schema changes
@@ -1081,5 +1074,5 @@
         };
 
     </script>
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

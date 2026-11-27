@@ -38,12 +38,13 @@
         return gk_fileData[filename] || "";
         }
         </script><!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clear All Storage</title>
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Clear All Storage</title>
+<style>
     body {
       font-family: Arial, sans-serif;
       display: flex;
@@ -72,12 +73,11 @@
       color: #333;
     }
   </style>
-</head>
+<link href="manifest.json" rel="manifest"/><link href="favicon.ico" rel="icon" type="image/x-icon"/></head>
 <body>
-  <button onclick="clearAllStorage()">Clear All Storage</button>
-  <div id="message"></div>
-
-  <script>
+<button onclick="clearAllStorage()">Clear All Storage</button>
+<div id="message"></div>
+<script>
     async function clearAllStorage() {
       try {
         // Clear LocalStorage
@@ -107,5 +107,5 @@
       }
     }
   </script>
-</body>
+<script src="./pwa-register.js" type="module"></script></body>
 </html>

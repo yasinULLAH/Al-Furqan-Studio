@@ -1,21 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
 
+<html dir="ltr" lang="en">
 <head>
-    <meta charset="UTF-8">
-    <link rel="manifest" href="manifest.json">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="favicon.png" type="image/png">
-    <title>Nur-Ul-Quran Offline - By Yasin Ullah</title>
-    <meta name="author" content="Yasin Ullah, Pakistani">
-    <meta name="description"
-        content="An offline-first, client-side Quranic study environment with personal Tafsir, thematic linking, root analysis, Hifz tracking, and advanced search.">
-    <script type="text/javascript"
-        src="https://cdn.jsdelivr.net/npm/vis-network@latest/dist/vis-network.min.js"></script>
-    <script type="text/javascript"
-        src="https://cdnjs.cloudflare.com/ajax/libs/diff_match_patch/20121119/diff_match_patch.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <style>
+<meta charset="utf-8"/>
+<link href="manifest.json" rel="manifest"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="favicon.png" rel="icon" type="image/png"/>
+<title>Nur-Ul-Quran Offline - By Yasin Ullah</title>
+<meta content="Yasin Ullah, Pakistani" name="author"/>
+<meta content="An offline-first, client-side Quranic study environment with personal Tafsir, thematic linking, root analysis, Hifz tracking, and advanced search." name="description"/>
+<script src="https://cdn.jsdelivr.net/npm/vis-network@latest/dist/vis-network.min.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/diff_match_patch/20121119/diff_match_patch.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
         :root {
             --color-bg-primary: #e8f5e9;
             --color-bg-secondary: #c8e6c9;
@@ -1332,464 +1329,452 @@
             opacity: 1;
         }
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <style>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<style>
         @import url('https://fonts.googleapis.com/css2?family=Mirza:wght@700&display=swap');
     </style>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lateef&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Lateef&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&amp;display=swap" rel="stylesheet"/>
 </head>
-
 <body dir="ltr">
-    <div id="sidebar-overlay"></div>
-    <div id="loading-overlay">
-        <div class="loading-content">
-            <div id="loading-message-primary">Loading Quran data...</div>
-            <div id="loading-message-secondary">Initializing...</div>
-            <div id="loading-progress-bar-container">
-                <div id="loading-progress-bar" style="width: 0%;"></div>
-            </div>
-            <div id="loading-percentage">0%</div>
-            <div id="loading-first-time-notice" style="font-size: 0.9em; margin-top: 10px;">
+<div id="sidebar-overlay"></div>
+<div id="loading-overlay">
+<div class="loading-content">
+<div id="loading-message-primary">Loading Quran data...</div>
+<div id="loading-message-secondary">Initializing...</div>
+<div id="loading-progress-bar-container">
+<div id="loading-progress-bar" style="width: 0%;"></div>
+</div>
+<div id="loading-percentage">0%</div>
+<div id="loading-first-time-notice" style="font-size: 0.9em; margin-top: 10px;">
                 (Loads slow first time or after update. After that, it opens quickly.)
-                <br />
-                <span dir="rtl">
+                <br/>
+<span dir="rtl">
                     (پہلی بار یا اپ ڈیٹ کے بعد ایپ تھوڑا وقت لے گا، اگلی بار فوراً کھلے گا۔)
                 </span>
-            </div>
-        </div>
-    </div>
-    <header>
-        <button id="hamburger-btn" aria-label="Open menu"><span></span><span></span><span></span></button>
-        <h1>Nur-Ul-Quran Offline</h1>
-        <div class="header-controls">
-            <label for="theme-switcher" class="sr-only">Choose Theme</label>
-            <select id="theme-switcher" aria-label="Choose Theme">
-                <option value="serene">Serene Digital Mosque</option>
-                <option value="manuscript">Ancient Illuminated Manuscript</option>
-                <option value="holo">Futuristic Holo-Quran</option>
-            </select>
-        </div>
-    </header>
-    <div class="container">
-        <aside class="sidebar">
-            <nav>
-                <ul>
-                    <li><a href="#quran" class="nav-link active" data-section="quran">Quran Viewer</a></li>
-                    <li><a href="#tafsir" class="nav-link" data-section="tafsir">Personal Tafsir</a></li>
-                    <li><a href="#themes" class="nav-link" data-section="themes">Thematic Linker</a></li>
-                    <li><a href="#roots" class="nav-link" data-section="roots">Root Word Analyzer</a></li>
-                    <li><a href="#recitation" class="nav-link" data-section="recitation">Recitation Log</a></li>
-                    <li><a href="#hifz" class="nav-link" data-section="hifz">Memorization Hub</a></li>
-                    <li><a href="#search" class="nav-link" data-section="search">Advanced Search</a></li>
-                    <li><a href="#data" class="nav-link" data-section="data">Data Management</a></li>
-                </ul>
-            </nav>
-        </aside>
-        <main class="main-content">
-            <section id="quran" class="section active" role="region" aria-labelledby="quran-heading">
-                <h2 id="quran-heading">Quran Viewer</h2>
-                <div class="quran-controls flex-group mb-20">
-                    <label for="surah-select" class="sr-only">Select Surah</label>
-                    <select id="surah-select" aria-label="Select Surah"></select>
-                    <label for="ayah-select" class="sr-only">Select Ayah</label>
-                    <select id="ayah-select" aria-label="Select Ayah"></select>
-                </div>
-                <div class="quran-controls flex-group mb-20">
-                    <label>View Mode:</label>
-                    <label><input type="radio" name="quran-view-mode" value="single" checked> Single Ayah</label>
-                    <label><input type="radio" name="quran-view-mode" value="continuous"> Continuous</label>
-                </div>
-                <div class="quran-controls flex-group mb-20">
-                    <label for="translation-select" class="sr-only">Select Translation</label>
-                    <select id="translation-select" aria-label="Select Translation">
-                        <option value="urdu">Urdu (Included)</option>
-                        <option value="english">English (Included)</option>
-                        <option value="Bangali">Bangali (Included)</option>
-                        <option value="pashto">Pashto (Included)</option>
-                    </select>
-                </div>
-                <div id="quran-display" class="quran-viewer" lang="ar" dir="rtl">
-                    <p class="text-center">Select a Surah and Ayah to start.</p>
-                </div>
-                <div id="quran-continuous-display" class="quran-viewer" style="display:none;" lang="ar" dir="rtl"></div>
-                <div id="word-translation-area" class="mt-20">
-                    <p class="text-center">Click on an Arabic word to see its translation.</p>
-                </div>
-            </section>
-            <section id="tafsir" class="section" role="region" aria-labelledby="tafsir-heading">
-                <h2 id="tafsir-heading">Personal Tafsir Builder</h2>
-                <p>Write your notes and reflections for the current Ayah.</p>
-                <div id="current-ayah-tafsir" class="ayah mb-20">
-                    <p class="text-center">Navigate to an Ayah in the Quran Viewer to add Tafsir.</p>
-                </div>
-                <div class="tafsir-editor">
-                    <label for="tafsir-notes">Your Tafsir Notes:</label>
-                    <textarea id="tafsir-notes"
-                        placeholder="Enter your personal notes, interpretations, and reflections here..."></textarea>
-                    <button id="save-tafsir-btn">Save Tafsir</button>
-                    <p id="tafsir-status" aria-live="polite"></p>
-                </div>
-            </section>
-            <section id="themes" class="section" role="region" aria-labelledby="themes-heading">
-                <h2 id="themes-heading">Thematic Linker Pro</h2>
-                <div class="view-switcher mb-10 flex-group" style="justify-content: flex-start;">
-                    <label style="margin-bottom:0;">View Mode: </label>
-                    <div>
-                        <input type="radio" id="theme-view-form" name="theme-view-mode" value="form" checked>
-                        <label for="theme-view-form" style="margin-right: 10px; font-weight:normal;">Forms &
+</div>
+</div>
+</div>
+<header>
+<button aria-label="Open menu" id="hamburger-btn"><span></span><span></span><span></span></button>
+<h1>Nur-Ul-Quran Offline</h1>
+<div class="header-controls">
+<label class="sr-only" for="theme-switcher">Choose Theme</label>
+<select aria-label="Choose Theme" id="theme-switcher">
+<option value="serene">Serene Digital Mosque</option>
+<option value="manuscript">Ancient Illuminated Manuscript</option>
+<option value="holo">Futuristic Holo-Quran</option>
+</select>
+</div>
+</header>
+<div class="container">
+<aside class="sidebar">
+<nav>
+<ul>
+<li><a class="nav-link active" data-section="quran" href="#quran">Quran Viewer</a></li>
+<li><a class="nav-link" data-section="tafsir" href="#tafsir">Personal Tafsir</a></li>
+<li><a class="nav-link" data-section="themes" href="#themes">Thematic Linker</a></li>
+<li><a class="nav-link" data-section="roots" href="#roots">Root Word Analyzer</a></li>
+<li><a class="nav-link" data-section="recitation" href="#recitation">Recitation Log</a></li>
+<li><a class="nav-link" data-section="hifz" href="#hifz">Memorization Hub</a></li>
+<li><a class="nav-link" data-section="search" href="#search">Advanced Search</a></li>
+<li><a class="nav-link" data-section="data" href="#data">Data Management</a></li>
+</ul>
+</nav>
+</aside>
+<main class="main-content">
+<section aria-labelledby="quran-heading" class="section active" id="quran" role="region">
+<h2 id="quran-heading">Quran Viewer</h2>
+<div class="quran-controls flex-group mb-20">
+<label class="sr-only" for="surah-select">Select Surah</label>
+<select aria-label="Select Surah" id="surah-select"></select>
+<label class="sr-only" for="ayah-select">Select Ayah</label>
+<select aria-label="Select Ayah" id="ayah-select"></select>
+</div>
+<div class="quran-controls flex-group mb-20">
+<label>View Mode:</label>
+<label><input checked="" name="quran-view-mode" type="radio" value="single"/> Single Ayah</label>
+<label><input name="quran-view-mode" type="radio" value="continuous"/> Continuous</label>
+</div>
+<div class="quran-controls flex-group mb-20">
+<label class="sr-only" for="translation-select">Select Translation</label>
+<select aria-label="Select Translation" id="translation-select">
+<option value="urdu">Urdu (Included)</option>
+<option value="english">English (Included)</option>
+<option value="Bangali">Bangali (Included)</option>
+<option value="pashto">Pashto (Included)</option>
+</select>
+</div>
+<div class="quran-viewer" dir="rtl" id="quran-display" lang="ar">
+<p class="text-center">Select a Surah and Ayah to start.</p>
+</div>
+<div class="quran-viewer" dir="rtl" id="quran-continuous-display" lang="ar" style="display:none;"></div>
+<div class="mt-20" id="word-translation-area">
+<p class="text-center">Click on an Arabic word to see its translation.</p>
+</div>
+</section>
+<section aria-labelledby="tafsir-heading" class="section" id="tafsir" role="region">
+<h2 id="tafsir-heading">Personal Tafsir Builder</h2>
+<p>Write your notes and reflections for the current Ayah.</p>
+<div class="ayah mb-20" id="current-ayah-tafsir">
+<p class="text-center">Navigate to an Ayah in the Quran Viewer to add Tafsir.</p>
+</div>
+<div class="tafsir-editor">
+<label for="tafsir-notes">Your Tafsir Notes:</label>
+<textarea id="tafsir-notes" placeholder="Enter your personal notes, interpretations, and reflections here..."></textarea>
+<button id="save-tafsir-btn">Save Tafsir</button>
+<p aria-live="polite" id="tafsir-status"></p>
+</div>
+</section>
+<section aria-labelledby="themes-heading" class="section" id="themes" role="region">
+<h2 id="themes-heading">Thematic Linker Pro</h2>
+<div class="view-switcher mb-10 flex-group" style="justify-content: flex-start;">
+<label style="margin-bottom:0;">View Mode: </label>
+<div>
+<input checked="" id="theme-view-form" name="theme-view-mode" type="radio" value="form"/>
+<label for="theme-view-form" style="margin-right: 10px; font-weight:normal;">Forms &amp;
                             Lists</label>
-                    </div>
-                    <div>
-                        <input type="radio" id="theme-view-graph" name="theme-view-mode" value="graph">
-                        <label for="theme-view-graph" style="font-weight:normal;">Graph View</label>
-                    </div>
-                </div>
-                <div id="theme-form-view" class="theme-view-content active-view">
-                    <p>Create and manage themes, and link Ayahs to them.</p>
-                    <div class="theme-manager mb-20">
-                        <h3>Manage Themes</h3>
-                        <div class="flex-group mb-10">
-                            <label for="new-theme-name" class="sr-only">New Theme Name</label>
-                            <input type="text" id="new-theme-name" placeholder="New Theme Name">
-                            <label for="parent-theme-select" class="sr-only">Parent Theme (Optional)</label>
-                            <select id="parent-theme-select" aria-label="Parent Theme (Optional)">
-                                <option value="">-- No Parent --</option>
-                            </select>
-                            <button id="add-theme-btn">Add Theme</button>
-                        </div>
-                        <div class="theme-list">
-                            <h4>Existing Themes</h4>
-                            <ul id="themes-list">
-                                <li>No themes added yet.</li>
-                            </ul>
-                        </div>
-                        <p id="theme-manager-status" aria-live="polite"></p>
-                    </div>
-                    <div class="theme-linker">
-                        <h3>Link Current Ayah (<span id="current-ayah-theme-ref">N/A</span>)</h3>
-                        <div id="current-ayah-theme-text" class="ayah mb-20">
-                            <p class="text-center">Navigate to an Ayah in the Quran Viewer to link themes.</p>
-                        </div>
-                        <label for="link-theme-select">Select Theme to Link:</label>
-                        <select id="link-theme-select" aria-label="Select Theme to Link">
-                            <option value="">-- Select Theme --</option>
-                        </select>
-                        <label for="theme-link-notes">Notes for this link (Optional):</label>
-                        <textarea id="theme-link-notes"
-                            placeholder="Notes on why this Ayah relates to this theme..."></textarea>
-                        <button id="link-ayah-to-theme-btn">Link Ayah</button>
-                        <p id="theme-linker-status" aria-live="polite"></p>
-                        <h4 class="mt-20">Ayahs Linked to Selected Theme: <span id="linked-theme-name">N/A</span></h4>
-                        <ul id="linked-ayahs-list">
-                            <li>Select a theme above to see linked ayahs.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div id="theme-graph-view" class="theme-view-content" style="display: none;">
-                    <div class="graph-controls-container mb-10 flex-group"
-                        style="justify-content: space-between; align-items: center; background-color: var(--color-bg-secondary); padding: 10px; border-radius: var(--border-radius);">
-                        <div>
-                            <label for="themeGraphFilterSelect" style="margin-bottom: 5px;">Filter by Theme:</label>
-                            <select id="themeGraphFilterSelect">
-                                <option value="all">Show All Themes</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="themeGraphLayoutSelect" style="margin-bottom: 5px;">Graph Layout:</label>
-                            <select id="themeGraphLayoutSelect">
-                                <option value="barnesHut">Force-Directed (Default)</option>
-                                <option value="hierarchical-UD">Hierarchical (Top-Down)</option>
-                                <option value="hierarchical-LR">Hierarchical (Left-Right)</option>
-                                <option value="improvedLayout">Improved Layout</option>
-                            </select>
-                        </div>
-                        <button id="regenerateThemeGraphBtn" style="align-self: flex-end; display: none;">Apply</button>
-                    </div>
-                    <div id="theme-network-graph"
-                        style="width: 100%; height: 600px; border: 1px solid var(--color-border);">
-                    </div>
-                </div>
-            </section>
-            <section id="roots" class="section" role="region" aria-labelledby="roots-heading">
-                <h2 id="roots-heading">Root Word Analyzer & Concordance</h2>
-                <p>Input an Arabic root word to find occurrences in the Quran.</p>
-                <div class="root-analyzer-form mb-20">
-                    <div class="flex-group mb-10">
-                        <label for="root-input" class="sr-only">Arabic Root Word</label>
-                        <input type="text" id="root-input"
-                            placeholder="Enter Arabic Root (e.g., ق-و-ل) or (ع ل م) or (ر۔ب)" lang="ar" dir="rtl">
-                        <button id="analyze-root-btn">Analyze Root</button>
-                    </div>
-                    <label for="root-description">Description/Notes for this Root (Optional):</label>
-                    <textarea id="root-description" placeholder="Your notes on this root's meaning..."></textarea>
-                    <button id="save-root-notes-btn">Save Root Notes</button>
-                    <p id="root-status" aria-live="polite"></p>
-                </div>
-                <div class="view-switcher mb-10 flex-group" style="justify-content: flex-start;">
-                    <label style="margin-bottom:0;">View Mode: </label>
-                    <div>
-                        <input type="radio" id="root-view-list" name="root-view-mode" value="list" checked>
-                        <label for="root-view-list" style="margin-right: 10px; font-weight:normal;">List</label>
-                    </div>
-                    <div>
-                        <input type="radio" id="root-view-tree" name="root-view-mode" value="tree">
-                        <label for="root-view-tree" style="font-weight:normal;">Tree Graph</label>
-                    </div>
-                </div>
-                <div class="root-results">
-                    <h3>Occurrences Found for: <span id="analyzed-root-term">N/A</span></h3>
-                    <ul id="root-occurrences-list" class="root-view-content active-view">
-                        <li>Enter a root word and click "Analyze Root".</li>
-                    </ul>
-                    <div id="root-network-graph-container" class="root-view-content" style="display: none;">
-                        <p id="root-graph-placeholder" class="text-center" style="display:none; margin: 20px 0;">Graph
+</div>
+<div>
+<input id="theme-view-graph" name="theme-view-mode" type="radio" value="graph"/>
+<label for="theme-view-graph" style="font-weight:normal;">Graph View</label>
+</div>
+</div>
+<div class="theme-view-content active-view" id="theme-form-view">
+<p>Create and manage themes, and link Ayahs to them.</p>
+<div class="theme-manager mb-20">
+<h3>Manage Themes</h3>
+<div class="flex-group mb-10">
+<label class="sr-only" for="new-theme-name">New Theme Name</label>
+<input id="new-theme-name" placeholder="New Theme Name" type="text"/>
+<label class="sr-only" for="parent-theme-select">Parent Theme (Optional)</label>
+<select aria-label="Parent Theme (Optional)" id="parent-theme-select">
+<option value="">-- No Parent --</option>
+</select>
+<button id="add-theme-btn">Add Theme</button>
+</div>
+<div class="theme-list">
+<h4>Existing Themes</h4>
+<ul id="themes-list">
+<li>No themes added yet.</li>
+</ul>
+</div>
+<p aria-live="polite" id="theme-manager-status"></p>
+</div>
+<div class="theme-linker">
+<h3>Link Current Ayah (<span id="current-ayah-theme-ref">N/A</span>)</h3>
+<div class="ayah mb-20" id="current-ayah-theme-text">
+<p class="text-center">Navigate to an Ayah in the Quran Viewer to link themes.</p>
+</div>
+<label for="link-theme-select">Select Theme to Link:</label>
+<select aria-label="Select Theme to Link" id="link-theme-select">
+<option value="">-- Select Theme --</option>
+</select>
+<label for="theme-link-notes">Notes for this link (Optional):</label>
+<textarea id="theme-link-notes" placeholder="Notes on why this Ayah relates to this theme..."></textarea>
+<button id="link-ayah-to-theme-btn">Link Ayah</button>
+<p aria-live="polite" id="theme-linker-status"></p>
+<h4 class="mt-20">Ayahs Linked to Selected Theme: <span id="linked-theme-name">N/A</span></h4>
+<ul id="linked-ayahs-list">
+<li>Select a theme above to see linked ayahs.</li>
+</ul>
+</div>
+</div>
+<div class="theme-view-content" id="theme-graph-view" style="display: none;">
+<div class="graph-controls-container mb-10 flex-group" style="justify-content: space-between; align-items: center; background-color: var(--color-bg-secondary); padding: 10px; border-radius: var(--border-radius);">
+<div>
+<label for="themeGraphFilterSelect" style="margin-bottom: 5px;">Filter by Theme:</label>
+<select id="themeGraphFilterSelect">
+<option value="all">Show All Themes</option>
+</select>
+</div>
+<div>
+<label for="themeGraphLayoutSelect" style="margin-bottom: 5px;">Graph Layout:</label>
+<select id="themeGraphLayoutSelect">
+<option value="barnesHut">Force-Directed (Default)</option>
+<option value="hierarchical-UD">Hierarchical (Top-Down)</option>
+<option value="hierarchical-LR">Hierarchical (Left-Right)</option>
+<option value="improvedLayout">Improved Layout</option>
+</select>
+</div>
+<button id="regenerateThemeGraphBtn" style="align-self: flex-end; display: none;">Apply</button>
+</div>
+<div id="theme-network-graph" style="width: 100%; height: 600px; border: 1px solid var(--color-border);">
+</div>
+</div>
+</section>
+<section aria-labelledby="roots-heading" class="section" id="roots" role="region">
+<h2 id="roots-heading">Root Word Analyzer &amp; Concordance</h2>
+<p>Input an Arabic root word to find occurrences in the Quran.</p>
+<div class="root-analyzer-form mb-20">
+<div class="flex-group mb-10">
+<label class="sr-only" for="root-input">Arabic Root Word</label>
+<input dir="rtl" id="root-input" lang="ar" placeholder="Enter Arabic Root (e.g., ق-و-ل) or (ع ل م) or (ر۔ب)" type="text"/>
+<button id="analyze-root-btn">Analyze Root</button>
+</div>
+<label for="root-description">Description/Notes for this Root (Optional):</label>
+<textarea id="root-description" placeholder="Your notes on this root's meaning..."></textarea>
+<button id="save-root-notes-btn">Save Root Notes</button>
+<p aria-live="polite" id="root-status"></p>
+</div>
+<div class="view-switcher mb-10 flex-group" style="justify-content: flex-start;">
+<label style="margin-bottom:0;">View Mode: </label>
+<div>
+<input checked="" id="root-view-list" name="root-view-mode" type="radio" value="list"/>
+<label for="root-view-list" style="margin-right: 10px; font-weight:normal;">List</label>
+</div>
+<div>
+<input id="root-view-tree" name="root-view-mode" type="radio" value="tree"/>
+<label for="root-view-tree" style="font-weight:normal;">Tree Graph</label>
+</div>
+</div>
+<div class="root-results">
+<h3>Occurrences Found for: <span id="analyzed-root-term">N/A</span></h3>
+<ul class="root-view-content active-view" id="root-occurrences-list">
+<li>Enter a root word and click "Analyze Root".</li>
+</ul>
+<div class="root-view-content" id="root-network-graph-container" style="display: none;">
+<p class="text-center" id="root-graph-placeholder" style="display:none; margin: 20px 0;">Graph
                             will appear here after analysis.</p>
-                        <div id="root-network-graph"
-                            style="width: 100%; height: 500px; border: 1px solid var(--color-border);"></div>
-                        <div id="root-graph-pagination-controls" class="flex-group mt-10"
-                            style="justify-content: center; display: none;">
-                            <button id="prev-root-graph-page-btn" disabled>« Previous</button>
-                            <span id="root-graph-page-info" style="margin: 0 15px; font-weight: normal;">Page 1 of
+<div id="root-network-graph" style="width: 100%; height: 500px; border: 1px solid var(--color-border);"></div>
+<div class="flex-group mt-10" id="root-graph-pagination-controls" style="justify-content: center; display: none;">
+<button disabled="" id="prev-root-graph-page-btn">« Previous</button>
+<span id="root-graph-page-info" style="margin: 0 15px; font-weight: normal;">Page 1 of
                                 1</span>
-                            <button id="next-root-graph-page-btn" disabled>Next »</button>
-                        </div>
-                    </div>
-                </div>
-                <div id="root-node-popup" class="custom-popup"
-                    style="font-family: var(--font-arabic); direction: rtl; text-align: right;">
-                </div>
-            </section>
-            <section id="recitation" class="section" role="region" aria-labelledby="recitation-heading">
-                <h2 id="recitation-heading">Comparative Recitation Log</h2>
-                <p>Log your listening sessions to different Qaris.</p>
-                <div class="recitation-log-form mb-20">
-                    <h3>Add Log Entry</h3>
-                    <div class="flex-group mb-10">
-                        <label for="rec-surah-select" class="sr-only">Surah</label>
-                        <select id="rec-surah-select" aria-label="Surah"></select>
-                        <label for="rec-ayah-start" class="sr-only">Ayah Start</label>
-                        <input type="number" id="rec-ayah-start" required placeholder="Ayah Start" min="1">
-                        <label for="rec-ayah-end" class="sr-only">Ayah End</label>
-                        <input type="number" id="rec-ayah-end" required placeholder="Ayah End" min="1">
-                    </div>
-                    <div class="flex-group mb-10">
-                        <label for="rec-qari" class="sr-only">Qari/Source</label>
-                        <input type="text" id="rec-qari"
-                            placeholder="Qari or Source (e.g., Mishary Alafasy, Local Masjid Imam)">
-                        <label for="rec-date" class="sr-only">Date</label>
-                        <input type="date" id="rec-date" aria-label="Date">
-                    </div>
-                    <label for="rec-notes">Notes (Tajweed, Style, Impact):</label>
-                    <textarea id="rec-notes" placeholder="Notes on Tajweed, style, emotional impact..."></textarea>
-                    <button id="save-recitation-btn">Save Log Entry</button>
-                    <p id="recitation-status" aria-live="polite"></p>
-                </div>
-                <div class="recitation-list">
-                    <h3>Log Entries</h3>
-                    <ul id="recitations-list">
-                        <li>No entries logged yet.</li>
-                    </ul>
-                </div>
-            </section>
-            <section id="hifz" class="section" role="region" aria-labelledby="hifz-heading">
-                <h2 id="hifz-heading">Memorization Hub</h2>
-                <p>Track your Hifz progress and review schedule.</p>
-                <div class="hifz-controls flex-group mb-20">
-                    <label for="hifz-surah-select" class="sr-only">Select Surah for Hifz</label>
-                    <select id="hifz-surah-select" aria-label="Select Surah for Hifz"></select>
-                </div>
-                <div id="hifz-ayahs-list">
-                    <p class="text-center">Select a Surah to track Hifz progress.</p>
-                </div>
-                <p id="hifz-status" aria-live="polite"></p>
-            </section>
-            <section id="search" class="section" role="region" aria-labelledby="search-heading">
-                <h2 id="search-heading">Advanced Search</h2>
-                <p>Search across Quran text, translations, and your personal data.</p>
-                <div class="search-form mb-20">
-                    <label for="search-input" class="sr-only">Search Term</label>
-                    <input type="text" id="search-input" placeholder="Enter search term">
-                    <div class="search-options mb-10" role="group" aria-label="Search Scope">
-                        <label><input type="checkbox" class="search-scope" value="quran-arabic" checked> Quran
+<button disabled="" id="next-root-graph-page-btn">Next »</button>
+</div>
+</div>
+</div>
+<div class="custom-popup" id="root-node-popup" style="font-family: var(--font-arabic); direction: rtl; text-align: right;">
+</div>
+</section>
+<section aria-labelledby="recitation-heading" class="section" id="recitation" role="region">
+<h2 id="recitation-heading">Comparative Recitation Log</h2>
+<p>Log your listening sessions to different Qaris.</p>
+<div class="recitation-log-form mb-20">
+<h3>Add Log Entry</h3>
+<div class="flex-group mb-10">
+<label class="sr-only" for="rec-surah-select">Surah</label>
+<select aria-label="Surah" id="rec-surah-select"></select>
+<label class="sr-only" for="rec-ayah-start">Ayah Start</label>
+<input id="rec-ayah-start" min="1" placeholder="Ayah Start" required="" type="number"/>
+<label class="sr-only" for="rec-ayah-end">Ayah End</label>
+<input id="rec-ayah-end" min="1" placeholder="Ayah End" required="" type="number"/>
+</div>
+<div class="flex-group mb-10">
+<label class="sr-only" for="rec-qari">Qari/Source</label>
+<input id="rec-qari" placeholder="Qari or Source (e.g., Mishary Alafasy, Local Masjid Imam)" type="text"/>
+<label class="sr-only" for="rec-date">Date</label>
+<input aria-label="Date" id="rec-date" type="date"/>
+</div>
+<label for="rec-notes">Notes (Tajweed, Style, Impact):</label>
+<textarea id="rec-notes" placeholder="Notes on Tajweed, style, emotional impact..."></textarea>
+<button id="save-recitation-btn">Save Log Entry</button>
+<p aria-live="polite" id="recitation-status"></p>
+</div>
+<div class="recitation-list">
+<h3>Log Entries</h3>
+<ul id="recitations-list">
+<li>No entries logged yet.</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="hifz-heading" class="section" id="hifz" role="region">
+<h2 id="hifz-heading">Memorization Hub</h2>
+<p>Track your Hifz progress and review schedule.</p>
+<div class="hifz-controls flex-group mb-20">
+<label class="sr-only" for="hifz-surah-select">Select Surah for Hifz</label>
+<select aria-label="Select Surah for Hifz" id="hifz-surah-select"></select>
+</div>
+<div id="hifz-ayahs-list">
+<p class="text-center">Select a Surah to track Hifz progress.</p>
+</div>
+<p aria-live="polite" id="hifz-status"></p>
+</section>
+<section aria-labelledby="search-heading" class="section" id="search" role="region">
+<h2 id="search-heading">Advanced Search</h2>
+<p>Search across Quran text, translations, and your personal data.</p>
+<div class="search-form mb-20">
+<label class="sr-only" for="search-input">Search Term</label>
+<input id="search-input" placeholder="Enter search term" type="text"/>
+<div aria-label="Search Scope" class="search-options mb-10" role="group">
+<label><input checked="" class="search-scope" type="checkbox" value="quran-arabic"/> Quran
                             Arabic</label>
-                        <label><input type="checkbox" class="search-scope" value="quran-translation" checked> Quran
+<label><input checked="" class="search-scope" type="checkbox" value="quran-translation"/> Quran
                             Translation</label>
-                        <label><input type="checkbox" class="search-scope" value="tafsir"> Personal Tafsir</label>
-                        <label><input type="checkbox" class="search-scope" value="themes"> Theme Notes</label>
-                        <label><input type="checkbox" class="search-scope" value="roots"> Root Notes</label>
-                        <label><input type="checkbox" class="search-scope" value="recitation"> Recitation Notes</label>
-                        <label><input type="checkbox" class="search-scope" value="hifz"> Hifz Notes</label>
-                    </div>
-                    <button id="perform-search-btn">Search</button>
-                    <p id="search-status" aria-live="polite"></p>
-                </div>
-                <div class="search-results">
-                    <h3>Search Results</h3>
-                    <ul id="search-results-list">
-                        <li>Enter a search term and click "Search".</li>
-                    </ul>
-                </div>
-            </section>
-            <section id="data" class="section" role="region" aria-labelledby="data-heading">
-                <h2 id="data-heading">Data Management</h2>
-                <p>Manage your personal data (Tafsir, Themes, Roots, Logs, Hifz).</p>
-                <div class="settings-section mb-20">
-                    <h3>Backup Data</h3>
-                    <p>Export your personal data as a JSON file.</p>
-                    <button id="export-data-btn">Export Data</button>
-                    <p id="export-status" aria-live="polite"></p>
-                </div>
-                <div class="settings-section mb-20">
-                    <h3>Restore Data</h3>
-                    <p>Import your personal data from a JSON file. This will overwrite existing data.</p>
-                    <label for="import-file" class="sr-only">Choose JSON file to import</label>
-                    <input type="file" id="import-file" accept="application/json">
-                    <button id="import-data-btn" disabled>Import Data</button>
-                    <p id="import-status" aria-live="polite"></p>
-                </div>
-                <div class="settings-section">
-                    <h3>Clear All Personal Data</h3>
-                    <p class="mb-10" style="color: var(--color-error);">Warning: This will permanently delete ALL your
+<label><input class="search-scope" type="checkbox" value="tafsir"/> Personal Tafsir</label>
+<label><input class="search-scope" type="checkbox" value="themes"/> Theme Notes</label>
+<label><input class="search-scope" type="checkbox" value="roots"/> Root Notes</label>
+<label><input class="search-scope" type="checkbox" value="recitation"/> Recitation Notes</label>
+<label><input class="search-scope" type="checkbox" value="hifz"/> Hifz Notes</label>
+</div>
+<button id="perform-search-btn">Search</button>
+<p aria-live="polite" id="search-status"></p>
+</div>
+<div class="search-results">
+<h3>Search Results</h3>
+<ul id="search-results-list">
+<li>Enter a search term and click "Search".</li>
+</ul>
+</div>
+</section>
+<section aria-labelledby="data-heading" class="section" id="data" role="region">
+<h2 id="data-heading">Data Management</h2>
+<p>Manage your personal data (Tafsir, Themes, Roots, Logs, Hifz).</p>
+<div class="settings-section mb-20">
+<h3>Backup Data</h3>
+<p>Export your personal data as a JSON file.</p>
+<button id="export-data-btn">Export Data</button>
+<p aria-live="polite" id="export-status"></p>
+</div>
+<div class="settings-section mb-20">
+<h3>Restore Data</h3>
+<p>Import your personal data from a JSON file. This will overwrite existing data.</p>
+<label class="sr-only" for="import-file">Choose JSON file to import</label>
+<input accept="application/json" id="import-file" type="file"/>
+<button disabled="" id="import-data-btn">Import Data</button>
+<p aria-live="polite" id="import-status"></p>
+</div>
+<div class="settings-section">
+<h3>Clear All Personal Data</h3>
+<p class="mb-10" style="color: var(--color-error);">Warning: This will permanently delete ALL your
                         personal Tafsir, Themes, Roots, Logs, and Hifz data.</p>
-                    <button id="clear-data-btn" style="background-color: var(--color-error);">Clear All Data</button>
-                    <p id="clear-status" aria-live="polite"></p>
-                </div>
-                <div class="settings-section mb-20">
-                    <h3>Export Personal Tafsir</h3>
-                    <p>Generate a file of all your Tafsir notes for backup or printing.</p>
-                    <div class="flex-group" style="justify-content: flex-start; flex-wrap: wrap;">
-                        <button id="export-tafsir-to-docx-btn">Export to .docx</button>
-                        <button id="export-tafsir-to-md-btn">Export to Markdown</button>
-                        <button id="export-tafsir-to-pdf-btn">Export to PDF</button>
-                    </div>
-                    <p id="export-tafsir-docx-status" aria-live="polite"></p>
-                    <p id="export-tafsir-md-status" aria-live="polite"></p>
-                    <p id="export-tafsir-pdf-status" aria-live="polite"></p>
-                </div>
-            </section>
-        </main>
-    </div>
-    <div id="themeSynthesisModal" class="modal">
-        <div class="modal-content" style="max-width: 900px; max-height: 90vh; display: flex; flex-direction: column;">
-            <span class="close-button" onclick="this.parentElement.parentElement.style.display='none'">×</span>
-            <h3 id="synthesisModalTitle" style="flex-shrink: 0;">Synthesis for Theme: ...</h3>
-            <div id="synthesisModalContent" style="overflow-y: auto; flex-grow: 1; padding-right: 15px;">
-            </div>
-            <div id="synthesisModalActions"
-                style="flex-shrink: 0; padding-top: 15px; border-top: 1px solid var(--color-border); text-align: right;">
-                <button id="synthesisPrintBtn">Print / Save as PDF</button>
-            </div>
-        </div>
-    </div>
-    <div id="tafsirQuickModal" class="modal quick-action-modal">
-        <div class="modal-content">
-            <span class="close-button">×</span>
-            <h4>Tafsir/Notes for <span class="modal-ayah-ref"></span></h4>
-            <div class="ayah-context"></div>
-            <div class="form-group">
-                <label for="quickTafsirText">Your Notes:</label>
-                <textarea id="quickTafsirText" rows="8" style="width: 100%;"></textarea>
-            </div>
-            <button id="saveQuickTafsirBtn">Save Notes</button>
-            <p id="quickTafsirStatus" aria-live="polite" style="margin-top:10px;"></p>
-        </div>
-    </div>
-    <div id="themeQuickModal" class="modal quick-action-modal">
-        <div class="modal-content">
-            <span class="close-button">×</span>
-            <h4>Theme Links for <span class="modal-ayah-ref"></span></h4>
-            <div class="ayah-context"></div>
-            <div class="form-group">
-                <label>Link to Theme(s):</label>
-                <select id="quickThemeSelect" multiple style="width: 100%; height: 150px;"></select>
-            </div>
-            <button id="saveQuickThemeBtn">Save Links</button>
-        </div>
-    </div>
-    <div id="recitationQuickModal" class="modal quick-action-modal">
-        <div class="modal-content">
-            <span class="close-button">×</span>
-            <h4>Log Recitation for <span class="modal-ayah-ref"></span></h4>
-            <div class="ayah-context"></div>
-            <div class="form-group">
-                <label for="quickRecitationQari">Qari/Source:</label>
-                <input type="text" id="quickRecitationQari" style="width: 100%;">
-            </div>
-            <div class="form-group">
-                <label for="quickRecitationNotes">Notes (Tajweed, Style, etc.):</label>
-                <textarea id="quickRecitationNotes" rows="4" style="width: 100%;"></textarea>
-            </div>
-            <button id="saveQuickRecitationBtn">Log this Recitation</button>
-        </div>
-    </div>
-    <div id="hifzQuickModal" class="modal quick-action-modal">
-        <div class="modal-content">
-            <span class="close-button">×</span>
-            <h4>Memorization Status for <span class="modal-ayah-ref"></span></h4>
-            <div class="ayah-context"></div>
-            <p style="text-align:center;">Current Status: <strong id="currentHifzStatus"></strong></p>
-            <div id="quickHifzStatusButtons" class="form-group">
-                <button data-status="not-started">Not Started</button>
-                <button data-status="in-progress">In Progress</button>
-                <button data-status="memorized">Memorized</button>
-            </div>
-            <p id="quickHifzStatus" aria-live="polite" style="text-align:center;"></p>
-        </div>
-    </div>
-    <div id="ayahImageModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="ayahImageModalTitle">
-        <div class="modal-content">
-            <span class="close-button" onclick="this.parentElement.parentElement.style.display='none'">×</span>
-            <h3 id="ayahImageModalTitle">Generate Ayah Image</h3>
-            <p><strong>Step 1:</strong> Select which full-ayah translations to include:</p>
-            <div id="imageTranslationOptions">
-            </div>
-            <div class="word-by-word-options">
-                <p><strong>Step 2:</strong> Add a word-by-word translation table (optional):</p>
-                <label>
-                    <input type="checkbox" id="includeWordByWordTable"> Include Word-by-Word Table
+<button id="clear-data-btn" style="background-color: var(--color-error);">Clear All Data</button>
+<p aria-live="polite" id="clear-status"></p>
+</div>
+<div class="settings-section mb-20">
+<h3>Export Personal Tafsir</h3>
+<p>Generate a file of all your Tafsir notes for backup or printing.</p>
+<div class="flex-group" style="justify-content: flex-start; flex-wrap: wrap;">
+<button id="export-tafsir-to-docx-btn">Export to .docx</button>
+<button id="export-tafsir-to-md-btn">Export to Markdown</button>
+<button id="export-tafsir-to-pdf-btn">Export to PDF</button>
+</div>
+<p aria-live="polite" id="export-tafsir-docx-status"></p>
+<p aria-live="polite" id="export-tafsir-md-status"></p>
+<p aria-live="polite" id="export-tafsir-pdf-status"></p>
+</div>
+</section>
+</main>
+</div>
+<div class="modal" id="themeSynthesisModal">
+<div class="modal-content" style="max-width: 900px; max-height: 90vh; display: flex; flex-direction: column;">
+<span class="close-button" onclick="this.parentElement.parentElement.style.display='none'">×</span>
+<h3 id="synthesisModalTitle" style="flex-shrink: 0;">Synthesis for Theme: ...</h3>
+<div id="synthesisModalContent" style="overflow-y: auto; flex-grow: 1; padding-right: 15px;">
+</div>
+<div id="synthesisModalActions" style="flex-shrink: 0; padding-top: 15px; border-top: 1px solid var(--color-border); text-align: right;">
+<button id="synthesisPrintBtn">Print / Save as PDF</button>
+</div>
+</div>
+</div>
+<div class="modal quick-action-modal" id="tafsirQuickModal">
+<div class="modal-content">
+<span class="close-button">×</span>
+<h4>Tafsir/Notes for <span class="modal-ayah-ref"></span></h4>
+<div class="ayah-context"></div>
+<div class="form-group">
+<label for="quickTafsirText">Your Notes:</label>
+<textarea id="quickTafsirText" rows="8" style="width: 100%;"></textarea>
+</div>
+<button id="saveQuickTafsirBtn">Save Notes</button>
+<p aria-live="polite" id="quickTafsirStatus" style="margin-top:10px;"></p>
+</div>
+</div>
+<div class="modal quick-action-modal" id="themeQuickModal">
+<div class="modal-content">
+<span class="close-button">×</span>
+<h4>Theme Links for <span class="modal-ayah-ref"></span></h4>
+<div class="ayah-context"></div>
+<div class="form-group">
+<label>Link to Theme(s):</label>
+<select id="quickThemeSelect" multiple="" style="width: 100%; height: 150px;"></select>
+</div>
+<button id="saveQuickThemeBtn">Save Links</button>
+</div>
+</div>
+<div class="modal quick-action-modal" id="recitationQuickModal">
+<div class="modal-content">
+<span class="close-button">×</span>
+<h4>Log Recitation for <span class="modal-ayah-ref"></span></h4>
+<div class="ayah-context"></div>
+<div class="form-group">
+<label for="quickRecitationQari">Qari/Source:</label>
+<input id="quickRecitationQari" style="width: 100%;" type="text"/>
+</div>
+<div class="form-group">
+<label for="quickRecitationNotes">Notes (Tajweed, Style, etc.):</label>
+<textarea id="quickRecitationNotes" rows="4" style="width: 100%;"></textarea>
+</div>
+<button id="saveQuickRecitationBtn">Log this Recitation</button>
+</div>
+</div>
+<div class="modal quick-action-modal" id="hifzQuickModal">
+<div class="modal-content">
+<span class="close-button">×</span>
+<h4>Memorization Status for <span class="modal-ayah-ref"></span></h4>
+<div class="ayah-context"></div>
+<p style="text-align:center;">Current Status: <strong id="currentHifzStatus"></strong></p>
+<div class="form-group" id="quickHifzStatusButtons">
+<button data-status="not-started">Not Started</button>
+<button data-status="in-progress">In Progress</button>
+<button data-status="memorized">Memorized</button>
+</div>
+<p aria-live="polite" id="quickHifzStatus" style="text-align:center;"></p>
+</div>
+</div>
+<div aria-labelledby="ayahImageModalTitle" aria-modal="true" class="modal" id="ayahImageModal" role="dialog">
+<div class="modal-content">
+<span class="close-button" onclick="this.parentElement.parentElement.style.display='none'">×</span>
+<h3 id="ayahImageModalTitle">Generate Ayah Image</h3>
+<p><strong>Step 1:</strong> Select which full-ayah translations to include:</p>
+<div id="imageTranslationOptions">
+</div>
+<div class="word-by-word-options">
+<p><strong>Step 2:</strong> Add a word-by-word translation table (optional):</p>
+<label>
+<input id="includeWordByWordTable" type="checkbox"/> Include Word-by-Word Table
                 </label>
-                <div id="wordByWordLanguageOptions" style="display: none;">
-                    <p style="margin-bottom: 5px; font-size: 0.9em;">Select languages for the table:</p>
-                </div>
-            </div>
-            <button id="createImageBtn" style="margin-top: 25px;">Create & Download Image</button>
-        </div>
-    </div>
-    <div id="themeAyahsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="themeAyahsModalTitle">
-        <div class="modal-content">
-            <span class="close-button" aria-label="Close Theme Ayahs Modal">&times;</span>
-            <h3 id="themeAyahsModalTitle">Ayahs Linked to Theme: <span id="modal-theme-name"></span></h3>
-            <ul id="modal-linked-ayahs-list">
-            </ul>
-        </div>
-    </div>
-    <div id="rootOccurrencesModal" class="modal" role="dialog" aria-modal="true"
-        aria-labelledby="rootOccurrencesModalTitle">
-        <div class="modal-content">
-            <span class="close-button" aria-label="Close Root Occurrences Modal">&times;</span>
-            <h3 id="rootOccurrencesModalTitle">Occurrences for Root: <span id="modal-root-term"></span></h3>
-            <ul id="modal-root-occurrences-list">
-            </ul>
-        </div>
-    </div>
-    <div id="commandPalette" class="modal" role="dialog" aria-modal="true" aria-labelledby="commandPaletteLabel">
-        <div class="command-palette-content">
-            <label for="commandPaletteInput" id="commandPaletteLabel" class="sr-only">Type a command or
+<div id="wordByWordLanguageOptions" style="display: none;">
+<p style="margin-bottom: 5px; font-size: 0.9em;">Select languages for the table:</p>
+</div>
+</div>
+<button id="createImageBtn" style="margin-top: 25px;">Create &amp; Download Image</button>
+</div>
+</div>
+<div aria-labelledby="themeAyahsModalTitle" aria-modal="true" class="modal" id="themeAyahsModal" role="dialog">
+<div class="modal-content">
+<span aria-label="Close Theme Ayahs Modal" class="close-button">×</span>
+<h3 id="themeAyahsModalTitle">Ayahs Linked to Theme: <span id="modal-theme-name"></span></h3>
+<ul id="modal-linked-ayahs-list">
+</ul>
+</div>
+</div>
+<div aria-labelledby="rootOccurrencesModalTitle" aria-modal="true" class="modal" id="rootOccurrencesModal" role="dialog">
+<div class="modal-content">
+<span aria-label="Close Root Occurrences Modal" class="close-button">×</span>
+<h3 id="rootOccurrencesModalTitle">Occurrences for Root: <span id="modal-root-term"></span></h3>
+<ul id="modal-root-occurrences-list">
+</ul>
+</div>
+</div>
+<div aria-labelledby="commandPaletteLabel" aria-modal="true" class="modal" id="commandPalette" role="dialog">
+<div class="command-palette-content">
+<label class="sr-only" for="commandPaletteInput" id="commandPaletteLabel">Type a command or
                 search...</label>
-            <input type="text" id="commandPaletteInput" placeholder="Go to Surah, Export Data, Start Game...">
-            <ul id="commandPaletteResults"></ul>
-        </div>
-    </div>
-    <script>
+<input id="commandPaletteInput" placeholder="Go to Surah, Export Data, Start Game..." type="text"/>
+<ul id="commandPaletteResults"></ul>
+</div>
+</div>
+<script>
         const DB_NAME = 'NurAlQuranStudioDBz';
         const DB_VERSION = 8;
         let db;
@@ -4640,24 +4625,10 @@
 
 
     </script>
-    <div id="word-tooltip"
-        style="display:none; position:absolute; background:var(--color-bg-secondary); border:1px solid var(--color-border); padding:10px; border-radius:var(--border-radius); z-index:1001; max-width:300px; pointer-events:none;">
-    </div>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then(registration => {
-                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
-                    })
-                    .catch(error => {
-                        console.log('ServiceWorker registration failed: ', error);
-                    });
-            });
-        }
-    </script>
-</body>
+<div id="word-tooltip" style="display:none; position:absolute; background:var(--color-bg-secondary); border:1px solid var(--color-border); padding:10px; border-radius:var(--border-radius); z-index:1001; max-width:300px; pointer-events:none;">
+</div>
 
+<script src="./pwa-register.js" type="module"></script></body>
 </html>
 <script>
     async function loadDocxJs() {
@@ -11822,7 +11793,6 @@
         }
     })();
 </script>
-
 <script>
     (function () {
         'use strict';
