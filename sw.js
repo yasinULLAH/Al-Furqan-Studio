@@ -1,8 +1,10 @@
-const CACHE_NAME = 'nur-ul-quran-cache-v10';
+const CACHE_NAME = 'nur-ul-quran-cache-v11';
 const APP_SHELL_FILES = [
     './',
     './index.html',
     './favicon.png',
+    './icon-192.png',
+    './icon-512.png',
     './manifest.json',
     './info.csv',
     './pwa-register.js'
@@ -12,8 +14,7 @@ self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then(cache => {
-                console.log('[SW] Caching essential app shell.');
-                return cache.addAll(APP_SHELL_FILES);
+                return cache.addAll(APP_SHELL_FILES.map(url => new Request(url, { cache: 'reload' })));
             })
             .then(() => self.skipWaiting())
     );

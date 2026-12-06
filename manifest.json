@@ -3,9 +3,10 @@
     "short_name": "Nur-Ul-Quran",
     "description": "An offline-first, client-side Quranic study environment.",
     "start_url": "./index.html",
+    "scope": "./",
     "display": "standalone",
-    "background_color": "#e8f5e9",
-    "theme_color": "#4caf50",
+    "background_color": "#f1f5f3",
+    "theme_color": "#0d9488",
     "icons": [
         {
             "src": "icon-192.png",
