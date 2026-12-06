@@ -5,15 +5,15 @@ A powerful, offline-first Quranic study environment with advanced annotation, me
 قرآن مجید کے مطالعے کے لیے ایک طاقتور، آفلائن-فرسٹ ماحول جس میں ایڈوانسڈ تشریح، حفظ، اور موضوعاتی تجزیہ کے ٹولز شامل ہیں۔
 
 <div align="center">
-<img src="pic (1).png" width="32%" />
-<img src="pic (2).png" width="32%" />
-<img src="pic (3).png" width="32%" />
-<img src="pic (4).png" width="32%" />
-<img src="pic (5).png" width="32%" />
-<img src="pic (6).png" width="32%" />
-<img src="pic (7).png" width="32%" />
-<img src="pic (8).png" width="32%" />
-<img src="pic (9).png" width="32%" />
+<img src="docs/media/screenshots/pic (1).png" width="32%" />
+<img src="docs/media/screenshots/pic (2).png" width="32%" />
+<img src="docs/media/screenshots/pic (3).png" width="32%" />
+<img src="docs/media/screenshots/pic (4).png" width="32%" />
+<img src="docs/media/screenshots/pic (5).png" width="32%" />
+<img src="docs/media/screenshots/pic (6).png" width="32%" />
+<img src="docs/media/screenshots/pic (7).png" width="32%" />
+<img src="docs/media/screenshots/pic (8).png" width="32%" />
+<img src="docs/media/screenshots/pic (9).png" width="32%" />
 </div>
 
 ## ✨ Features | خصوصیات ✨
@@ -359,7 +359,7 @@ chmod 666 quran4.db
 
 ## 🌟   App Video
 
-<video src="Quran-Study-App in php index9new.php file.mp4" style="width: 100%; height: auto; min-height: 400px;" controls></video>
+<video src="docs/media/videos/Quran-Study-App in php index9new.php file.mp4" style="width: 100%; height: auto; min-height: 400px;" controls></video>
 
 ## 🤝 Contributing | شراکت
 

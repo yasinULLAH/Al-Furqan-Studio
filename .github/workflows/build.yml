@@ -30,7 +30,7 @@ jobs:
           node-version: 22
 
       - name: Prepare Offline Assets
-        run: node build-scripts/prepare-app.js android
+        run: node builds/build-scripts/prepare-app.js android
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
@@ -40,7 +40,7 @@ jobs:
 
       - name: Build APK
         run: |
-          cd android
+          cd builds/android
           gradle assembleDebug --no-daemon --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Al-Furqan-Studio.apk
 
@@ -48,7 +48,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Al-Furqan-Studio-Android-APK
-          path: android/app/build/outputs/apk/debug/Al-Furqan-Studio.apk
+          path: builds/android/app/build/outputs/apk/debug/Al-Furqan-Studio.apk
           retention-days: 30
 
   build-windows:
@@ -64,11 +64,11 @@ jobs:
           node-version: 22
 
       - name: Prepare Offline Assets
-        run: node build-scripts/prepare-app.js electron
+        run: node builds/build-scripts/prepare-app.js electron
 
       - name: Install Electron and Build Portable EXE
         run: |
-          cd electron
+          cd builds/electron
           npm install
           npm run build:portable
 
@@ -76,7 +76,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Al-Furqan-Studio-Windows-EXE
-          path: electron/dist/Al-Furqan-Studio-Portable.exe
+          path: builds/electron/dist/Al-Furqan-Studio-Portable.exe
           retention-days: 30
 
   publish-release:

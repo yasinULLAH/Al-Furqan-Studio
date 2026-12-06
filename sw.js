@@ -1,10 +1,11 @@
-const CACHE_NAME = 'nur-ul-quran-cache-v9';
+const CACHE_NAME = 'nur-ul-quran-cache-v10';
 const APP_SHELL_FILES = [
-    '/',
+    './',
     './index.html',
     './favicon.png',
     './manifest.json',
-    './info.csv'
+    './info.csv',
+    './pwa-register.js'
 ];
 
 self.addEventListener('install', event => {
