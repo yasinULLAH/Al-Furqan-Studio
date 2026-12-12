@@ -183,6 +183,7 @@
         }
 
         body.theme-holo {
+            color-scheme: dark;
             --color-bg-primary: #090e1a;
             --color-bg-secondary: #111827;
             --color-bg-secondary-rgb: 17, 24, 39;
@@ -1155,6 +1156,7 @@
         }
 
         .status-not-started { background-color: #e2e8f0; color: #475569; }
+        body.theme-holo .status-not-started { background-color: #1e293b; color: #cbd5e1; }
         .status-in-progress { background-color: #fef3c7; color: #b45309; }
         .status-memorized { background-color: #d1fae5; color: #065f46; }
 
@@ -1274,17 +1276,37 @@
         .goal-card .goal-meta { font-size: 0.82rem; color: var(--color-text-secondary); margin-bottom: 10px; }
         .progress-container { margin-bottom: 6px; }
         .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; font-weight: 600; }
-        .progress-bar-bg { background-color: var(--color-surface-muted); border-radius: var(--border-radius-pill); overflow: hidden; height: 18px; }
+        .progress-bar-bg {
+            position: relative;
+            background-color: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-pill);
+            overflow: hidden;
+            height: 22px;
+        }
         .progress-bar {
             background-color: var(--color-accent);
             height: 100%;
             width: 0%;
             transition: width 0.4s ease;
             text-align: center;
-            color: white;
+            color: #ffffff;
             font-weight: 700;
-            font-size: 0.72rem;
-            line-height: 18px;
+            font-size: 0.74rem;
+            line-height: 20px;
+            padding: 0 8px;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+        }
+        .progress-bar:not([style*="width:0%"]):not([style*="width: 0%"]) {
+            min-width: 36px;
+        }
+        .progress-bar[style*="width:0%"],
+        .progress-bar[style*="width: 0%"] {
+            width: 100% !important;
+            background-color: transparent !important;
+            color: var(--color-text-secondary) !important;
+            text-shadow: none !important;
         }
         .goal-actions { margin-top: 12px; display: flex; gap: 6px; justify-content: flex-end; }
         .goal-actions button { font-size: 0.78rem; padding: 5px 10px; min-height: 30px; }
@@ -1329,6 +1351,12 @@
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
             gap: 10px;
             align-items: end;
+        }
+        .reporting-filters-grid select,
+        .reporting-filters-grid input,
+        .reporting-filters-grid button {
+            min-height: 38px;
+            margin: 0;
         }
         .reporting-quick-date-filters {
             display: flex;
@@ -1391,6 +1419,7 @@
             text-align: center;
             position: relative;
             min-width: 22px;
+            min-height: 4px;
             border-radius: 5px 5px 0 0;
         }
         .bar-chart .bar .bar-label {
@@ -2601,6 +2630,166 @@
             padding: 16px 18px;
             margin-bottom: 16px;
             box-shadow: 0 1px 4px var(--color-shadow);
+        }
+        .qari-compare-grid {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto;
+            gap: 10px 12px;
+            align-items: end;
+        }
+        .qari-compare-grid select {
+            min-height: 38px;
+            margin: 0;
+        }
+        .qari-compare-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+        .qari-compare-actions button {
+            min-height: 38px;
+            padding: 6px 14px;
+            white-space: nowrap;
+        }
+        .hifz-toolbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .hifz-selects-group {
+            display: grid;
+            grid-template-columns: minmax(170px, 1.35fr) minmax(160px, 1fr);
+            gap: 8px;
+            flex: 1 1 340px;
+            min-width: 0;
+        }
+        .hifz-selects-group select {
+            width: 100%;
+            max-width: none !important;
+            min-height: 38px;
+            margin: 0;
+        }
+        .hifz-actions-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .hifz-actions-group select,
+        .hifz-actions-group button {
+            min-height: 38px;
+            margin: 0;
+            white-space: nowrap;
+        }
+        .khatam-form-grid {
+            display: grid;
+            grid-template-columns: minmax(120px, 0.75fr) minmax(180px, 1.3fr) minmax(115px, 0.75fr) auto;
+            gap: 10px 12px;
+            align-items: end;
+            margin-bottom: 12px;
+        }
+        .khatam-form-grid input,
+        .khatam-form-grid select {
+            min-height: 38px;
+            margin: 0;
+        }
+        .khatam-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+        .khatam-actions-group button {
+            min-height: 38px;
+            padding: 6px 14px;
+            white-space: nowrap;
+        }
+        .root-search-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .root-search-row input {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            min-height: 38px;
+        }
+        .root-search-row button {
+            flex-shrink: 0;
+            min-height: 38px;
+        }
+        .theme-form-top-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .theme-form-top-grid input,
+        .theme-form-top-grid select {
+            margin: 0;
+            min-height: 38px;
+        }
+        .data-bento-grid .data-clear-danger-card {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            align-items: center;
+            gap: 16px;
+        }
+        @media (max-width: 1180px) {
+            .qari-compare-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .qari-compare-actions {
+                grid-column: 1 / -1;
+                flex-wrap: wrap;
+            }
+            .khatam-form-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .khatam-actions-group {
+                grid-column: 1 / -1;
+                flex-wrap: wrap;
+            }
+        }
+        @media (max-width: 640px) {
+            .qari-compare-grid,
+            .theme-form-top-grid {
+                grid-template-columns: 1fr;
+            }
+            .hifz-selects-group {
+                grid-template-columns: 1fr 1fr;
+                flex: 1 1 100%;
+            }
+            .hifz-actions-group {
+                width: 100%;
+            }
+            .hifz-actions-group select {
+                width: 100%;
+            }
+            .hifz-actions-group button,
+            .khatam-actions-group button,
+            .qari-compare-actions button {
+                flex: 1 1 auto;
+                min-height: 34px;
+                padding: 5px 10px;
+                font-size: 0.78rem;
+            }
+            .khatam-form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .khatam-form-grid > div:nth-child(2) {
+                grid-column: 1 / -1;
+            }
+            .data-bento-grid .data-clear-danger-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
         }
         .tafsir-tag-btn {
             padding: 3px 9px;
@@ -3859,18 +4048,20 @@
                     <div class="themes-workspace-grid">
                     <div class="theme-manager" style="margin-bottom:0;">
                         <h3>Manage Themes</h3>
-                        <div class="flex-group responsive-stack mb-10">
+                        <div class="theme-form-top-grid">
                             <label for="new-theme-name" class="sr-only">New Theme Name</label>
-                            <input type="text" id="new-theme-name" placeholder="New Theme Name (e.g., Tawakkul, Patience)" style="margin:0;">
+                            <input type="text" id="new-theme-name" placeholder="New Theme Name (e.g., Tawakkul, Patience)">
                             <label for="parent-theme-select" class="sr-only">Parent Theme (Optional)</label>
-                            <select id="parent-theme-select" aria-label="Parent Theme (Optional)" style="margin:0;">
+                            <select id="parent-theme-select" aria-label="Parent Theme (Optional)">
                                 <option value="">-- No Parent --</option>
                             </select>
-                            <button type="button" id="add-theme-btn" style="flex-shrink:0;">Add Theme</button>
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                            <input type="text" id="new-theme-description" placeholder="Optional theme description / scope..." style="margin:0; flex:1; min-width:180px;">
-                            <button type="button" id="seedCuratedThemesBtn" class="btn-secondary compact-pill-btn" title="Import Curated Quranic Themes &amp; Key Verses">✨ Load Curated Themes</button>
+                            <input type="text" id="new-theme-description" placeholder="Optional theme description / scope..." style="margin:0; flex:1 1 200px; min-height:38px;">
+                            <div class="flex-group" style="gap:8px; flex-wrap:wrap;">
+                                <button type="button" id="add-theme-btn" style="min-height:38px;">Add Theme</button>
+                                <button type="button" id="seedCuratedThemesBtn" class="btn-secondary compact-pill-btn" style="min-height:38px;" title="Import Curated Quranic Themes &amp; Key Verses">✨ Load Curated Themes</button>
+                            </div>
                         </div>
                         <div class="theme-list mt-20">
                             <h4>Existing Themes</h4>
@@ -3937,10 +4128,10 @@
 
                 <div class="roots-workspace-grid">
                 <div class="root-analyzer-form" style="margin-bottom:0;">
-                    <div class="flex-group responsive-stack mb-10">
+                    <div class="root-search-row">
                         <label for="root-input" class="sr-only">Arabic Root Word</label>
-                        <input type="text" id="root-input" placeholder="Enter Arabic Root (e.g., ق-و-ل) or (ع ل م) or (ر۔ب)" lang="ar" dir="rtl" style="margin:0;">
-                        <button type="button" id="analyze-root-btn" style="flex-shrink:0;">Analyze Root</button>
+                        <input type="text" id="root-input" placeholder="Enter Arabic Root (e.g., ق-و-ل) or (ع ل م) or (ر۔ب)" lang="ar" dir="rtl">
+                        <button type="button" id="analyze-root-btn">Analyze Root</button>
                     </div>
                     <label for="root-description">Description/Notes for this Root (Optional):</label>
                     <textarea id="root-description" placeholder="Your notes on this root's meaning..."></textarea>
@@ -3993,10 +4184,10 @@
                             <button type="button" id="compareNextVerseBtn" class="compact-pill-btn btn-secondary" title="Next Ayah">Next →</button>
                         </div>
                     </div>
-                    <div class="form-grid">
+                    <div class="qari-compare-grid">
                         <div>
                             <label for="compareQariASelect">Qari A:</label>
-                            <select id="compareQariASelect" style="margin:0;">
+                            <select id="compareQariASelect">
                                 <option value="Alafasy_128kbps">Mishary Rashid Alafasy</option>
                                 <option value="Husary_128kbps">Mahmoud Khalil Al-Husary</option>
                                 <option value="Abdul_Basit_Murattal_192kbps">Abdul Basit (Murattal)</option>
@@ -4006,7 +4197,7 @@
                         </div>
                         <div>
                             <label for="compareQariBSelect">Qari B:</label>
-                            <select id="compareQariBSelect" style="margin:0;">
+                            <select id="compareQariBSelect">
                                 <option value="Husary_128kbps" selected>Mahmoud Khalil Al-Husary</option>
                                 <option value="Abdul_Basit_Murattal_192kbps">Abdul Basit (Murattal)</option>
                                 <option value="Alafasy_128kbps">Mishary Rashid Alafasy</option>
@@ -4014,7 +4205,7 @@
                                 <option value="Ghamadi_40kbps">Saad Al-Ghamdi</option>
                             </select>
                         </div>
-                        <div class="flex-group" style="align-items:flex-end;">
+                        <div class="qari-compare-actions">
                             <button type="button" id="playCompareQariABtn" class="compact-pill-btn">▶️ Play Qari A</button>
                             <button type="button" id="playCompareQariBBtn" class="compact-pill-btn">▶️ Play Qari B</button>
                             <button type="button" id="prefillCompareLogBtn" class="compact-pill-btn btn-secondary">✍️ Log Comparison</button>
@@ -4060,12 +4251,12 @@
                 <h2 id="hifz-heading">Memorization Hub</h2>
                 <p>Track your Hifz progress and spaced-repetition review schedule.</p>
                 <div class="hifz-summary-banner">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                        <div class="flex-group" style="flex-wrap:wrap; flex:1;">
+                    <div class="hifz-toolbar-row">
+                        <div class="hifz-selects-group">
                             <label for="hifz-surah-select" class="sr-only">Select Surah for Hifz</label>
-                            <select id="hifz-surah-select" aria-label="Select Surah for Hifz" style="margin:0; max-width:240px;"></select>
+                            <select id="hifz-surah-select" aria-label="Select Surah for Hifz"></select>
                             <label for="hifz-filter-select" class="sr-only">Filter Hifz Status</label>
-                            <select id="hifz-filter-select" aria-label="Filter Hifz Status" style="margin:0; max-width:200px;">
+                            <select id="hifz-filter-select" aria-label="Filter Hifz Status">
                                 <option value="all">Show All Ayahs</option>
                                 <option value="due">Due for Review Today</option>
                                 <option value="in-progress">In Progress Only</option>
@@ -4073,9 +4264,9 @@
                                 <option value="not-started">Not Started Only</option>
                             </select>
                         </div>
-                        <div class="flex-group" style="flex-wrap:wrap;">
+                        <div class="hifz-actions-group">
                             <label for="hifz-blindfold-select" class="sr-only">Self-Test Mode</label>
-                            <select id="hifz-blindfold-select" title="Active Recall Self-Test Mode" style="margin:0; width:auto; min-height:32px; padding:4px 8px; font-size:0.8rem;">
+                            <select id="hifz-blindfold-select" title="Active Recall Self-Test Mode" style="width:auto; padding:4px 10px; font-size:0.8rem;">
                                 <option value="visible">👁️ Full Verse Text</option>
                                 <option value="first_last">🌓 First &amp; Last Word Cue</option>
                                 <option value="blindfold">🙈 Blindfold Self-Test (Tap Word)</option>
@@ -4106,20 +4297,20 @@
                             </div>
                             <span id="khatamSummaryBadge" class="ayah-number">Day 1 / 30 • 208 Ayahs/day</span>
                         </div>
-                        <div class="form-grid" style="margin-bottom:10px;">
+                        <div class="khatam-form-grid">
                             <div>
                                 <label for="khatamTargetDaysInput">Target Completion Days:</label>
-                                <input type="number" id="khatamTargetDaysInput" min="3" max="365" value="30" style="margin:0;">
+                                <input type="number" id="khatamTargetDaysInput" min="3" max="365" value="30">
                             </div>
                             <div>
                                 <label for="khatamCurrentSurahSelect">Current Wird Surah:</label>
-                                <select id="khatamCurrentSurahSelect" style="margin:0;"></select>
+                                <select id="khatamCurrentSurahSelect"></select>
                             </div>
                             <div>
                                 <label for="khatamCurrentAyahInput">Current Wird Ayah:</label>
-                                <input type="number" id="khatamCurrentAyahInput" min="1" value="1" style="margin:0;">
+                                <input type="number" id="khatamCurrentAyahInput" min="1" value="1">
                             </div>
-                            <div class="flex-group" style="align-items:flex-end;">
+                            <div class="khatam-actions-group">
                                 <button type="button" id="continueKhatamWirdBtn" class="compact-pill-btn">📖 Read Today's Wird</button>
                                 <button type="button" id="advanceKhatamWirdBtn" class="compact-pill-btn btn-secondary">✓ Complete Daily Quota</button>
                             </div>
@@ -4132,7 +4323,7 @@
                             <div class="form-grid">
                                 <div>
                                     <label for="goal-title">Goal Title:</label>
-                                    <input type="text" id="goal-title" required placeholder="e.g., Complete First Khatam" style="margin:0;">
+                                    <input type="text" id="goal-title" required placeholder="e.g., First Khatam" style="margin:0;">
                                 </div>
                                 <div>
                                     <label for="goal-type">Goal Type:</label>
@@ -4335,11 +4526,15 @@
                         </select>
                     </div>
                 </div>
-                <div class="settings-section">
-                    <h3>Clear All Personal Data</h3>
-                    <p class="mb-10" style="color: var(--color-error);">Warning: This will permanently delete ALL your personal Tafsir, Themes, Roots, Logs, and Hifz data.</p>
-                    <button type="button" id="clear-data-btn" class="btn-danger">Clear All Data</button>
-                    <p id="clear-status" aria-live="polite"></p>
+                <div class="settings-section data-clear-danger-card">
+                    <div style="flex:1;">
+                        <h3>Clear All Personal Data</h3>
+                        <p class="mb-10" style="color: var(--color-error); margin-bottom:0;">Warning: This will permanently delete ALL your personal Tafsir, Themes, Roots, Logs, and Hifz data.</p>
+                    </div>
+                    <div style="flex-shrink:0;">
+                        <button type="button" id="clear-data-btn" class="btn-danger">Clear All Data</button>
+                        <p id="clear-status" aria-live="polite" style="margin-bottom:0;"></p>
+                    </div>
                 </div>
                 </div>
             </section>
@@ -13622,7 +13817,7 @@
         syncPlatformSafeAreas();
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v20').catch(() => {});
+                navigator.serviceWorker.register('./sw.js?v21').catch(() => {});
             });
         }
     </script>
