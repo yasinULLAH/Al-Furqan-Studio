@@ -1,22 +1,88 @@
 {
-    "name": "Nur-Ul-Quran Offline",
+    "id": "./",
+    "name": "Nur-Ul-Quran Offline — Al-Furqan Studio",
     "short_name": "Nur-Ul-Quran",
-    "description": "An offline-first, client-side Quranic study environment.",
+    "description": "Offline-first Quran study suite with Arabic & Tajweed text, Urdu/English/Bengali/Pashto translations, personal Tafsir, thematic linking, root analysis, Hifz tracking, games, and P2P sync.",
     "start_url": "./index.html",
     "scope": "./",
     "display": "standalone",
+    "orientation": "any",
+    "lang": "en",
+    "dir": "ltr",
     "background_color": "#f1f5f3",
     "theme_color": "#0d9488",
+    "categories": [
+        "education",
+        "books",
+        "reference"
+    ],
+    "prefer_related_applications": false,
     "icons": [
         {
             "src": "icon-192.png",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icon-512.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Quran Viewer",
+            "short_name": "Quran",
+            "description": "Read the Quran with translations and Tajweed",
+            "url": "./index.html#quran",
+            "icons": [
+                {
+                    "src": "icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Personal Tafsir",
+            "short_name": "Tafsir",
+            "description": "Open your personal Tafsir notebook",
+            "url": "./index.html#tafsir",
+            "icons": [
+                {
+                    "src": "icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Memorization Hub",
+            "short_name": "Hifz",
+            "description": "Track Hifz memorization and SRS reviews",
+            "url": "./index.html#hifz",
+            "icons": [
+                {
+                    "src": "icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Advanced Search",
+            "short_name": "Search",
+            "description": "Search across Quran text, translations, and notes",
+            "url": "./index.html#search",
+            "icons": [
+                {
+                    "src": "icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
         }
     ]
 }
