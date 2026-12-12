@@ -1814,7 +1814,134 @@
         /* ==========================================================================
            12. RESPONSIVE BREAKPOINTS (Tablet & Mobile React Native View)
            ========================================================================== */
+        .mobile-options-toggle-btn,
+        .word-sheet-header-mobile,
+        #word-sheet-backdrop,
+        .mobile-mini-audio-bar,
+        .sync-pill-icon {
+            display: none;
+        }
+
         @media (max-width: 1024px) {
+            button, a, select, label, .arabic-word, .bookmark-chip, .toggle-chip, .mobile-tab-btn {
+                touch-action: manipulation;
+            }
+            body.sidebar-open,
+            body.word-sheet-open {
+                overflow: hidden;
+            }
+            #hamburger-btn {
+                display: inline-flex !important;
+                width: 40px;
+                height: 40px;
+                min-height: 40px;
+                border-radius: 12px;
+            }
+            #hamburger-btn span {
+                left: 11px;
+                width: 16px;
+            }
+            #hamburger-btn span:nth-child(1) { top: 13px; }
+            #hamburger-btn span:nth-child(2) { top: 18px; }
+            #hamburger-btn span:nth-child(3) { top: 23px; }
+            header.app-header {
+                height: calc(56px + env(safe-area-inset-top, 0px));
+                padding: env(safe-area-inset-top, 0px) 14px 0;
+                gap: 10px;
+                background-color: rgba(var(--color-bg-secondary-rgb), 0.92);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                box-shadow: 0 1px 0 var(--color-border);
+            }
+            .header-brand {
+                flex: 1;
+                min-width: 0;
+                gap: 10px;
+                overflow: hidden;
+            }
+            header h1 {
+                font-size: 1.02rem;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .header-controls {
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            #uxShortcutsHelpBtn {
+                display: none !important;
+            }
+            .container {
+                flex-direction: column;
+                min-height: calc(100dvh - 56px);
+            }
+            .main-content {
+                padding: 12px 16px calc(var(--bottom-nav-height) + 28px + env(safe-area-inset-bottom, 0px));
+            }
+            .sidebar {
+                display: flex !important;
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 292px;
+                max-width: 85vw;
+                height: 100dvh;
+                z-index: 1000;
+                margin: 0;
+                border-right: 1px solid var(--color-border);
+                border-radius: 0 22px 22px 0;
+                padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(20px + env(safe-area-inset-bottom, 0px));
+                overflow-y: auto;
+                overscroll-behavior-y: contain;
+                box-shadow: 12px 0 40px rgba(0, 0, 0, 0.25);
+                transform: translateX(-106%);
+                visibility: hidden;
+                transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.28s;
+            }
+            .sidebar nav a {
+                min-height: 44px;
+                padding: 10px 12px;
+                border-radius: 12px;
+                font-size: 0.92rem;
+            }
+            .sidebar .sidebar-header-mobile {
+                display: flex;
+            }
+            body.sidebar-open .sidebar {
+                transform: translateX(0);
+                visibility: visible;
+            }
+            #sidebar-overlay {
+                display: block !important;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.24s ease;
+            }
+            body.sidebar-open #sidebar-overlay {
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .mobile-bottom-nav {
+                display: flex;
+                height: calc(64px + env(safe-area-inset-bottom, 0px));
+                padding-left: max(8px, calc(50% - 300px));
+                padding-right: max(8px, calc(50% - 300px));
+                box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+            }
+            .mobile-tab-btn {
+                min-height: 50px;
+                font-size: 0.72rem;
+                gap: 3px;
+                transition: transform 0.12s ease, color 0.16s ease;
+            }
+            .mobile-tab-btn:active {
+                transform: scale(0.92);
+            }
+            .mobile-tab-btn .tab-icon {
+                font-size: 1.2rem;
+                padding: 3px 14px;
+            }
             .quran-workspace-grid,
             .tafsir-workspace-grid,
             .themes-workspace-grid,
@@ -1822,81 +1949,233 @@
             .recitation-workspace-grid {
                 grid-template-columns: 1fr;
             }
+            #word-sheet-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.48);
+                backdrop-filter: blur(3px);
+                -webkit-backdrop-filter: blur(3px);
+                z-index: 1890;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.22s ease;
+            }
+            body.word-sheet-open #word-sheet-backdrop {
+                opacity: 1;
+                pointer-events: auto;
+            }
             #word-translation-area {
-                position: static;
-            }
-        }
-
-        @media (max-width: 900px) {
-            #hamburger-btn {
-                display: inline-flex !important;
-            }
-            .container {
-                flex-direction: column;
-            }
-            .main-content {
-                padding: 12px 12px calc(var(--bottom-nav-height) + 24px);
-            }
-            .sidebar {
-                display: none !important;
-            }
-            body.sidebar-open .sidebar {
-                display: flex !important;
                 position: fixed;
                 left: 0;
-                top: 0;
-                width: 280px;
-                max-width: 84vw;
-                height: 100dvh;
-                z-index: 1000;
-                margin: 0;
-                border-radius: 0 var(--border-radius-lg) var(--border-radius-lg) 0;
-                padding: 14px;
-                overflow-y: auto;
-                box-shadow: 10px 0 35px rgba(0, 0, 0, 0.25);
-            }
-            body.sidebar-open .sidebar .sidebar-header-mobile {
-                display: flex;
-            }
-            body.sidebar-open #sidebar-overlay {
-                display: block !important;
-            }
-            .mobile-bottom-nav {
-                display: flex;
-            }
-            .data-bento-grid {
-                grid-template-columns: 1fr;
-            }
-            #app-toast-container {
-                bottom: calc(var(--bottom-nav-height) + 14px);
-                left: 50%;
-                right: auto;
-                transform: translateX(-50%);
-            }
-            .modal {
-                align-items: flex-end;
-                padding: 0;
-            }
-            .modal-content {
-                border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
-                max-height: 88dvh;
-                padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
-            }
-        }
-
-        @media (max-width: 540px) {
-            .quran-controls-grid {
-                flex-direction: column;
-                align-items: stretch;
+                right: 0;
+                bottom: 0;
+                top: auto;
+                z-index: 1900;
+                max-width: 580px;
                 width: 100%;
+                margin: 0 auto !important;
+                max-height: 76dvh;
+                overflow-y: auto;
+                overscroll-behavior-y: contain;
+                border-radius: 22px 22px 0 0;
+                padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+                box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.24);
+                transform: translateY(106%);
+                visibility: hidden;
+                transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.28s;
+            }
+            #word-translation-area.sheet-open {
+                transform: translateY(0);
+                visibility: visible;
+            }
+            .word-sheet-header-mobile {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+                padding: 2px 0 12px;
+            }
+            .word-sheet-grabber {
+                width: 38px;
+                height: 4px;
+                border-radius: 9999px;
+                background-color: var(--color-border);
+            }
+            .word-sheet-close-btn {
+                position: absolute;
+                right: 0;
+                top: -2px;
+                width: 32px;
+                height: 32px;
+                min-height: 32px;
+                padding: 0;
+                border-radius: 50%;
+                background-color: var(--color-surface-muted);
+                color: var(--color-text-secondary);
+                border: 1px solid var(--color-border);
+                font-size: 0.9rem;
+            }
+            .ux-quick-workflow-bar {
+                padding: 9px 12px;
+                border-radius: 14px;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .ux-workflow-left {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .ux-quick-jump-group {
+                flex: 1 1 170px;
+                min-width: 0;
+                border-radius: 10px;
+            }
+            .ux-quick-jump-group input {
+                width: auto !important;
+                flex: 1;
+                min-width: 0 !important;
+            }
+            .ux-workflow-right {
+                width: 100%;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+            .ux-workflow-right::-webkit-scrollbar {
+                display: none;
+            }
+            .ux-workflow-right button {
+                flex-shrink: 0;
+                min-height: 34px;
+                border-radius: 9999px;
+            }
+            .quran-toolbar-card {
+                border-radius: 16px;
+                padding: 12px 14px;
+                gap: 10px;
+            }
+            .quran-controls-grid {
+                display: grid;
+                grid-template-columns: 1.25fr 1.45fr 0.85fr 1.15fr;
+                gap: 8px;
+                width: 100%;
+                min-width: 0;
+            }
+            .quran-controls-grid > div {
+                min-width: 0;
             }
             .quran-subtoolbar {
                 width: 100%;
                 justify-content: space-between;
             }
-            .flex-group.responsive-stack {
+            .quran-audio-bar {
+                border-radius: 16px;
+                padding: 10px 14px;
+            }
+            .viewer-toggles-bar {
+                border-radius: 14px;
+            }
+            .mobile-mini-audio-bar {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                position: fixed;
+                left: 12px;
+                right: 12px;
+                bottom: calc(var(--bottom-nav-height) + 10px + env(safe-area-inset-bottom, 0px));
+                max-width: 560px;
+                margin: 0 auto;
+                padding: 8px 12px;
+                border-radius: 16px;
+                background-color: rgba(var(--color-bg-secondary-rgb), 0.96);
+                backdrop-filter: blur(18px);
+                -webkit-backdrop-filter: blur(18px);
+                border: 1px solid var(--color-accent);
+                box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+                z-index: 940;
+                transform: translateY(150%);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease;
+            }
+            body.mini-audio-visible .mobile-mini-audio-bar {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .mini-audio-btn {
+                width: 36px;
+                height: 36px;
+                min-height: 36px;
+                padding: 0;
+                border-radius: 50%;
+                flex-shrink: 0;
+            }
+            .mini-audio-btn.secondary {
+                background-color: var(--color-surface-muted);
+                color: var(--color-text-primary);
+                border: 1px solid var(--color-border);
+            }
+            .mini-audio-meta {
+                flex: 1;
+                min-width: 0;
+                display: flex;
                 flex-direction: column;
-                align-items: stretch;
+            }
+            .mini-audio-meta span:first-child {
+                font-size: 0.82rem;
+                font-weight: 700;
+                color: var(--color-text-primary);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .mini-audio-meta span:last-child {
+                font-size: 0.72rem;
+                color: var(--color-text-muted);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .games-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .game-select-btn {
+                min-height: 62px;
+                border-radius: 14px;
+            }
+            .modal {
+                align-items: center;
+                padding: 20px;
+            }
+            .modal-content {
+                border-radius: 20px;
+                max-width: 640px;
+                max-height: 86dvh;
+                padding: 20px;
+            }
+            .modal-content > h2,
+            .modal-content > h3,
+            .modal-content > h4 {
+                padding-right: 40px;
+            }
+            .close-button {
+                width: 36px;
+                height: 36px;
+                top: 12px;
+                right: 12px;
+            }
+            #app-toast-container {
+                bottom: calc(var(--bottom-nav-height) + 16px + env(safe-area-inset-bottom, 0px));
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                width: max-content;
+                max-width: calc(100vw - 24px);
+                text-align: center;
             }
         }
 
@@ -2471,80 +2750,6 @@
             max-width: min(280px, calc(100vw - 24px)) !important;
         }
 
-        @media (max-width: 900px) {
-            body.sidebar-open {
-                overflow: hidden;
-            }
-            header.app-header {
-                padding: 0 12px;
-                gap: 8px;
-                background-color: rgba(var(--color-bg-secondary-rgb), 0.94);
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-                max-width: 100%;
-            }
-            .header-brand {
-                flex: 1;
-                min-width: 0;
-                gap: 8px;
-                overflow: hidden;
-            }
-            header h1 {
-                font-size: 0.96rem;
-                min-width: 0;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-            .header-controls {
-                gap: 6px;
-                flex-shrink: 0;
-            }
-            #uxShortcutsHelpBtn {
-                display: none !important;
-            }
-            .ux-quick-workflow-bar {
-                padding: 10px 12px;
-                gap: 8px;
-                margin-bottom: 12px;
-            }
-            .ux-workflow-left,
-            .ux-workflow-right {
-                width: 100%;
-            }
-            .ux-quick-jump-group {
-                flex: 1 1 180px;
-                min-width: 0;
-            }
-            .ux-quick-jump-group input {
-                width: auto !important;
-                flex: 1;
-                min-width: 0 !important;
-            }
-            .modal-content > h2,
-            .modal-content > h3,
-            .modal-content > h4 {
-                padding-right: 40px;
-            }
-            .close-button {
-                width: 34px;
-                height: 34px;
-                top: 10px;
-                right: 10px;
-            }
-            #commandPalette.modal {
-                align-items: flex-start;
-                padding: 16px 12px;
-            }
-            .game-modal .modal-content {
-                width: 100%;
-            }
-            #app-toast-container {
-                width: max-content;
-                max-width: calc(100vw - 24px);
-                text-align: center;
-            }
-        }
-
         @media (max-width: 768px) {
             input[type="text"],
             input[type="number"],
@@ -2558,114 +2763,166 @@
             #reportingContent {
                 grid-template-columns: 1fr;
             }
+            .data-bento-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 640px) {
             header.app-header {
-                padding: 0 10px;
+                height: calc(54px + env(safe-area-inset-top, 0px));
+                padding: env(safe-area-inset-top, 0px) 10px 0;
                 gap: 6px;
             }
             .header-brand {
-                gap: 6px;
+                gap: 8px;
             }
             #hamburger-btn,
             .btn-icon-only {
-                width: 34px;
-                height: 34px;
-                min-height: 34px;
+                width: 38px;
+                height: 38px;
+                min-height: 38px;
+                border-radius: 11px;
             }
             #hamburger-btn span {
-                left: 8px;
+                left: 10px;
             }
+            #hamburger-btn span:nth-child(1) { top: 12px; }
+            #hamburger-btn span:nth-child(2) { top: 17px; }
+            #hamburger-btn span:nth-child(3) { top: 22px; }
             .app-logo-badge {
-                width: 28px;
-                height: 28px;
+                width: 30px;
+                height: 30px;
                 font-size: 1rem;
-                border-radius: 7px;
+                border-radius: 9px;
             }
             header h1 {
-                font-size: 0.92rem;
+                font-size: 0.94rem;
             }
             .header-controls {
                 gap: 5px;
             }
             #openSyncModalHeaderBtn {
-                padding: 0 9px;
-                min-height: 34px;
-                height: 34px;
+                padding: 0 10px;
+                min-height: 38px;
+                height: 38px;
                 gap: 5px;
+                border-radius: 11px;
             }
             #headerSyncStatusText {
                 display: none;
             }
-            #openSyncModalHeaderBtn::after {
-                content: "📡";
-                font-size: 0.9rem;
+            .sync-pill-icon {
+                display: inline-block;
+                font-size: 0.95rem;
                 line-height: 1;
             }
             #theme-switcher {
-                min-height: 34px;
-                height: 34px;
-                padding: 2px 6px;
+                min-height: 38px;
+                height: 38px;
+                padding: 2px 8px;
                 font-size: 0.76rem;
-                max-width: 106px;
+                max-width: 104px;
                 text-overflow: ellipsis;
+                border-radius: 11px;
             }
             .main-content {
-                padding: 10px 10px calc(var(--bottom-nav-height) + 20px);
+                padding: 10px 10px calc(var(--bottom-nav-height) + 24px + env(safe-area-inset-bottom, 0px));
+            }
+            body[data-active-section]:not([data-active-section="quran"]) .ux-workflow-right {
+                display: none;
             }
             .ux-quick-workflow-bar {
-                padding: 9px 10px;
-                border-radius: var(--border-radius);
+                padding: 8px 10px;
+                border-radius: 14px;
+                gap: 6px;
+                margin-bottom: 10px;
             }
             #uxActiveAyahBadge {
-                max-width: 100%;
+                max-width: 132px;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
-                font-size: 0.76rem;
-                padding: 4px 10px;
-            }
-            .ux-workflow-right {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 6px;
-            }
-            .ux-workflow-right button {
-                width: 100%;
                 font-size: 0.74rem;
-                padding: 6px 8px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
+                padding: 5px 10px;
+                flex-shrink: 0;
+            }
+            .ux-quick-jump-group {
+                flex: 1 1 130px;
+            }
+            .ux-quick-jump-group input {
+                padding: 4px 6px !important;
+                font-size: 14px !important;
             }
             #quran-heading {
                 gap: 8px;
                 margin-bottom: 10px;
             }
+            #quranHeadingText {
+                font-size: 1.08rem;
+            }
             #quranHeadingDownloadButtons {
                 margin-left: 0;
                 width: 100%;
                 gap: 6px;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+            #quranHeadingDownloadButtons::-webkit-scrollbar {
+                display: none;
             }
             #quranHeadingDownloadButtons button {
-                flex: 1 1 auto;
+                flex: 0 0 auto;
+                border-radius: 9999px;
+                min-height: 34px;
+                padding: 5px 12px;
+            }
+            #quran .mobile-secondary-tool-btn {
+                display: none;
+            }
+            .mobile-options-toggle-btn {
+                display: inline-flex;
+            }
+            #quran.mobile-options-open .mobile-secondary-tool-btn {
+                display: inline-flex;
+            }
+            #quran:not(.mobile-options-open) #quranViewerTogglesBar {
+                display: none;
+            }
+            #quran.mobile-options-open #quranViewerTogglesBar {
+                display: flex;
+                animation: sheetFadeIn 0.18s ease-out;
+            }
+            #mobileReaderOptionsToggleBtn.is-active {
+                background-color: var(--color-accent-soft);
+                color: var(--color-accent-dark);
+                border-color: var(--color-accent);
             }
             .quran-toolbar-card {
-                padding: 10px 12px;
-                gap: 10px;
-                margin-bottom: 12px;
-                border-radius: var(--border-radius);
+                padding: 10px;
+                gap: 8px;
+                margin-bottom: 10px;
+                border-radius: 14px;
             }
             .quran-controls-grid {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 8px;
+                gap: 6px 8px;
                 width: 100%;
                 min-width: 0;
             }
-            .quran-controls-grid > div {
-                min-width: 0;
+            .quran-controls-grid label {
+                font-size: 0.68rem;
+                margin-bottom: 2px;
+            }
+            .quran-controls-grid select {
+                min-height: 36px;
+                padding: 4px 8px;
+                font-size: 0.84rem;
+                border-radius: 10px;
             }
             .quran-subtoolbar {
                 width: 100%;
@@ -2676,6 +2933,8 @@
             .segmented-control {
                 width: 100%;
                 display: flex;
+                border-radius: 11px;
+                min-height: 38px;
             }
             .segmented-control label {
                 flex: 1;
@@ -2690,62 +2949,114 @@
                 width: 100%;
             }
             .quran-subtoolbar > div:last-child button {
-                min-height: 36px;
+                min-height: 38px;
+                border-radius: 11px;
             }
             .quran-audio-bar {
-                padding: 10px 12px;
+                padding: 9px 10px;
                 gap: 8px;
-                border-radius: var(--border-radius);
+                margin-bottom: 10px;
+                border-radius: 14px;
             }
             .quran-audio-bar > .flex-group:first-child {
                 width: 100%;
+                gap: 6px;
                 justify-content: space-between;
+            }
+            #mainAudioStatusLabel {
+                flex: 1;
+                text-align: right;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                font-size: 0.75rem !important;
             }
             .quran-audio-bar > .flex-group:last-child {
                 width: 100%;
                 display: grid;
-                grid-template-columns: minmax(0, 1fr) auto;
+                grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) auto;
                 gap: 6px;
             }
-            #mainQariSelect {
-                grid-column: 1 / -1;
-                width: 100%;
-            }
+            #mainQariSelect,
             #mainAudioRepeatSelect,
             #mainAudioSpeedSelect {
                 width: 100%;
                 min-width: 0;
+                min-height: 34px;
+                border-radius: 10px;
+                font-size: 0.76rem;
             }
             .viewer-toggles-bar {
-                padding: 8px 10px;
+                padding: 10px;
                 gap: 8px;
-                border-radius: var(--border-radius);
+                border-radius: 14px;
             }
             .ayah {
-                padding: 14px 12px;
-                border-radius: var(--border-radius);
+                padding: 14px;
+                border-radius: 16px;
+                box-shadow: 0 2px 10px var(--color-shadow);
             }
-            .ayah-card-top {
-                gap: 8px;
+            #quran-display .ayah,
+            #quran-continuous-display .ayah {
+                display: flex;
+                flex-direction: column;
+            }
+            #quran-display .ayah-card-top,
+            #quran-continuous-display .ayah-card-top {
+                display: contents;
+            }
+            #quran-display .ayah-number,
+            #quran-continuous-display .ayah-number {
+                order: 1;
+                align-self: flex-start;
                 margin-bottom: 12px;
-                padding-bottom: 8px;
+                font-size: 0.76rem;
+                padding: 4px 10px;
             }
-            .ayah-actions-bar {
+            #quran-display .ayah-arabic,
+            #quran-continuous-display .ayah-arabic {
+                order: 2;
+                line-height: 2.15;
+                margin-bottom: 12px;
+            }
+            #quran-display .ayah-transliteration,
+            #quran-continuous-display .ayah-transliteration {
+                order: 3;
+            }
+            #quran-display .ayah-translation,
+            #quran-continuous-display .ayah-translation,
+            #quran-display .parallel-translations-stack,
+            #quran-continuous-display .parallel-translations-stack,
+            #quran-display .inline-classical-tafsir,
+            #quran-continuous-display .inline-classical-tafsir {
+                order: 4;
+            }
+            #quran-display .ayah-actions-bar,
+            #quran-continuous-display .ayah-actions-bar {
+                order: 5;
                 width: 100%;
                 justify-content: space-between;
+                margin-top: 12px;
+                padding-top: 10px;
+                border-top: 1px solid var(--color-border);
             }
-            .ayah-quick-actions {
+            #quran-display .ayah-quick-actions,
+            #quran-continuous-display .ayah-quick-actions {
                 flex: 1;
-                justify-content: flex-start;
+                justify-content: space-between;
+                gap: 6px;
             }
-            .ayah-arabic {
-                line-height: 2.05;
+            .action-icon, button.generate-image-btn {
+                width: 38px;
+                height: 38px;
+                min-height: 38px;
+                border-radius: 11px;
+                font-size: 0.98rem;
             }
             .ayah-translation {
                 font-size: 0.98rem;
-                line-height: 1.75;
+                line-height: 1.78;
             }
-            #word-translation-area,
             .tafsir-editor,
             .theme-manager,
             .theme-linker,
@@ -2761,8 +3072,67 @@
             .qari-compare-card,
             .reporting-filters-container,
             .report-section {
+                padding: 14px;
+                border-radius: 16px;
+            }
+            .tafsir-tag-btn,
+            .tafsir-filter-chips {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .tafsir-filter-chips::-webkit-scrollbar {
+                display: none;
+            }
+            .tafsir-filter-chip {
+                flex-shrink: 0;
+                min-height: 32px;
+                padding: 4px 12px;
+            }
+            .search-form .flex-group.responsive-stack {
+                flex-direction: row !important;
+                align-items: center;
+            }
+            .search-form .flex-group.responsive-stack input {
+                flex: 1;
+                min-width: 0;
+            }
+            .search-form .flex-group.responsive-stack button {
+                flex-shrink: 0;
+                min-height: 38px;
+            }
+            .search-options {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 4px;
+            }
+            .search-options::-webkit-scrollbar {
+                display: none;
+            }
+            .search-options label {
+                flex-shrink: 0;
+                min-height: 32px;
+            }
+            .hifz-summary-banner {
+                border-radius: 16px;
                 padding: 12px;
-                border-radius: var(--border-radius);
+            }
+            .hifz-ayah-controls button {
+                min-height: 36px !important;
+                padding: 6px 10px !important;
+            }
+            .recitation-log-form > .flex-group.responsive-stack:first-of-type {
+                display: grid !important;
+                grid-template-columns: 1.5fr 1fr 1fr;
+                gap: 6px;
+            }
+            .recitation-log-form > .flex-group.responsive-stack:nth-of-type(2) {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
             }
             #tafsir-notebook-search,
             #hifz-surah-select,
@@ -2780,19 +3150,85 @@
             .goals-tabs {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
+                background: var(--color-surface-muted);
+                padding: 4px;
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+                border-bottom: 1px solid var(--color-border);
             }
             .goal-tab {
                 text-align: center;
+                padding: 8px 10px;
+                border-radius: 9px;
+            }
+            .reporting-dashboard {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .reporting-quick-date-filters {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+            .reporting-quick-date-filters::-webkit-scrollbar {
+                display: none;
             }
             .reporting-quick-date-filters button {
-                flex: 1 1 calc(33.33% - 6px);
-                min-width: 72px;
+                flex: 0 0 auto;
+                min-width: auto;
+                min-height: 34px;
+                padding: 5px 12px;
+                border-radius: 9999px;
             }
             .bar-chart {
                 padding: 20px 4px 26px;
             }
             .bar-chart .bar .bar-label {
                 font-size: 0.62rem;
+            }
+            .modal {
+                align-items: flex-end;
+                padding: 0;
+            }
+            .modal-content {
+                border-radius: 22px 22px 0 0;
+                max-width: 100%;
+                max-height: 90dvh;
+                padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+                animation: sheetSlideUp 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+            }
+            .modal-content::before {
+                content: "";
+                display: block;
+                width: 38px;
+                height: 4px;
+                border-radius: 9999px;
+                background-color: var(--color-border);
+                margin: 0 auto 12px;
+            }
+            #commandPalette.modal {
+                align-items: flex-start;
+                padding: calc(16px + env(safe-area-inset-top, 0px)) 12px;
+            }
+            .command-palette-content {
+                border-radius: 18px;
+            }
+            .cp-result-item {
+                min-height: 44px;
+            }
+            .games-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .game-select-btn {
+                min-height: 60px;
+                font-size: 0.82rem;
+                padding: 10px 8px;
+            }
+            .game-modal .modal-content {
+                width: 100%;
+                max-height: 92dvh;
             }
             #fsReaderHeader,
             #fsReaderFooter {
@@ -2807,9 +3243,21 @@
             }
             .fsReaderPage {
                 padding: 16px 14px;
+                border-radius: 16px;
             }
             .continuousSurahBlock {
                 padding: 14px 12px;
+                border-radius: 16px;
+            }
+            .fsReaderSlidingPanel {
+                left: 8px !important;
+                right: 8px !important;
+                top: auto !important;
+                bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+                width: auto;
+                max-width: none;
+                max-height: 68dvh;
+                border-radius: 20px;
             }
             .game-play-area {
                 padding: 12px 10px;
@@ -2849,6 +3297,16 @@
             }
         }
 
+        @keyframes sheetSlideUp {
+            from { transform: translateY(24px); opacity: 0.92; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes sheetFadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         @media (max-width: 400px) {
             .app-logo-badge {
                 display: none;
@@ -2869,6 +3327,7 @@
 <body dir="ltr">
     <!-- Mobile Drawer Backdrop -->
     <div id="sidebar-overlay"></div>
+    <div id="word-sheet-backdrop"></div>
 
     <!-- Non-blocking Toast Container -->
     <div id="app-toast-container" aria-live="polite"></div>
@@ -2899,6 +3358,7 @@
         <div class="header-controls">
             <button type="button" id="openSyncModalHeaderBtn" class="sync-status-pill" title="Connect &amp; Sync Devices (Real-Time Multi-Tier P2P)">
                 <span id="headerSyncDot" class="sync-dot state-offline"></span>
+                <span class="sync-pill-icon" aria-hidden="true">📡</span>
                 <span id="headerSyncStatusText">Connect &amp; Sync</span>
             </button>
             <button type="button" id="uxShortcutsHelpBtn" class="btn-icon-only" title="Keyboard Shortcuts &amp; Quick Guide (?)" aria-label="Keyboard Shortcuts">⌨️</button>
@@ -2975,8 +3435,9 @@
                     <div id="quranHeadingDownloadButtons">
                         <button type="button" id="openDuasModalBtn" class="compact-pill-btn btn-secondary" title="40 Rabbana &amp; Quranic Duas">🤲 Duas</button>
                         <button type="button" id="toggleTajweedLegendBtn" class="compact-pill-btn btn-secondary" title="Interactive Tajweed Rules Guide">🎨 Tajweed Guide</button>
-                        <button type="button" id="downloadAppZippedBtn" class="compact-pill-btn btn-secondary" title="Download App &amp; Data (Zipped)">Zip 📦</button>
-                        <button type="button" id="downloadAppUnzippedBtn" class="compact-pill-btn btn-secondary" title="Download App &amp; Data (Individual Files)">Files 📁</button>
+                        <button type="button" id="mobileReaderOptionsToggleBtn" class="compact-pill-btn btn-secondary mobile-options-toggle-btn" aria-expanded="false" aria-controls="quranViewerTogglesBar">🎛️ Display</button>
+                        <button type="button" id="downloadAppZippedBtn" class="compact-pill-btn btn-secondary mobile-secondary-tool-btn" title="Download App &amp; Data (Zipped)">Zip 📦</button>
+                        <button type="button" id="downloadAppUnzippedBtn" class="compact-pill-btn btn-secondary mobile-secondary-tool-btn" title="Download App &amp; Data (Individual Files)">Files 📁</button>
                     </div>
                 </h2>
 
@@ -3052,7 +3513,7 @@
                 </div>
 
                 <!-- Study Display Toggles -->
-                <div class="viewer-toggles-bar">
+                <div class="viewer-toggles-bar" id="quranViewerTogglesBar">
                     <div class="flex-group" style="flex-wrap:wrap; gap:6px;">
                         <label class="toggle-chip"><input type="checkbox" id="inlineTajweedToggle"> 🎨 Tajweed Colors</label>
                         <label class="toggle-chip"><input type="checkbox" id="inlineTransliterationToggle"> 🔤 Transliteration</label>
@@ -3085,6 +3546,10 @@
                         <div id="quran-continuous-display" class="quran-viewer" style="display:none;" lang="ar" dir="rtl"></div>
                     </div>
                     <aside id="word-translation-area" aria-label="Word-by-Word Linguistic Inspector">
+                        <div class="word-sheet-header-mobile">
+                            <div class="word-sheet-grabber"></div>
+                            <button type="button" id="closeWordSheetBtn" class="word-sheet-close-btn" aria-label="Close Word Inspector">✕</button>
+                        </div>
                         <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--color-border); padding-bottom:8px; margin-bottom:10px;">
                             <strong style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--color-text-muted);">Word-by-Word Inspector</strong>
                             <span style="font-size:0.78rem; color:var(--color-accent-dark); font-weight:600;">Interactive</span>
@@ -3634,6 +4099,16 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <div id="mobileMiniAudioBar" class="mobile-mini-audio-bar" aria-label="Audio Mini Player">
+        <button type="button" id="miniAudioPlayPauseBtn" class="mini-audio-btn" aria-label="Play or Pause">⏸</button>
+        <div class="mini-audio-meta">
+            <span id="miniAudioTitle">Surah 1:1</span>
+            <span id="miniAudioSub">Mishary Rashid Alafasy</span>
+        </div>
+        <button type="button" id="miniAudioNextBtn" class="mini-audio-btn secondary" aria-label="Next Ayah">⏭</button>
+        <button type="button" id="miniAudioStopBtn" class="mini-audio-btn secondary" aria-label="Stop">⏹</button>
     </div>
 
     <!-- Mobile Bottom Tab Bar (React Native App Style) -->
@@ -5484,7 +5959,7 @@
                 addWordClickListeners();
                 const firstWordSpan = displayArea.querySelector('.arabic-word');
                 if (firstWordSpan) {
-                    handleWordClick({ currentTarget: firstWordSpan, target: firstWordSpan });
+                    handleWordClick({ currentTarget: firstWordSpan, target: firstWordSpan, isAutoPreview: true });
                 }
             } catch (e) {
                 console.error(e);
@@ -5585,6 +6060,19 @@
             });
         }
 
+        function openWordInspectorSheet() {
+            const area = document.getElementById('word-translation-area');
+            if (!area) return;
+            area.classList.add('sheet-open');
+            document.body.classList.add('word-sheet-open');
+        }
+
+        function closeWordInspectorSheet() {
+            const area = document.getElementById('word-translation-area');
+            if (area) area.classList.remove('sheet-open');
+            document.body.classList.remove('word-sheet-open');
+        }
+
         async function handleWordClick(event) {
             if (document.getElementById('translation-select').value === 'pashto') {
                 showPashtoNoticeOnce();
@@ -5629,6 +6117,10 @@
 
             const wordTranslit = transliterateArabicText(rawWordText);
             translationArea.innerHTML = `
+                <div class="word-sheet-header-mobile">
+                    <div class="word-sheet-grabber"></div>
+                    <button type="button" id="closeWordSheetBtn" class="word-sheet-close-btn" aria-label="Close Word Inspector">✕</button>
+                </div>
                 <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--color-border); padding-bottom:8px; margin-bottom:10px; direction:ltr;">
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                         <span style="font-size:0.75rem; font-weight:700; color:var(--color-text-muted); text-transform:uppercase;">Selected Word</span>
@@ -5672,13 +6164,18 @@
                     playAudioForAyahEnhanced(currentSurah, currentAyah);
                 }
             });
+            document.getElementById('closeWordSheetBtn')?.addEventListener('click', closeWordInspectorSheet);
             document.getElementById('inspectWordRootBtn')?.addEventListener('click', async (e) => {
                 const rawW = normalizeArabicForSearch(e.currentTarget.dataset.word || '').replace(/^(ال|و|ف|ب|ل|ك)/, '');
                 const rootInput = document.getElementById('root-input');
                 if (rootInput) rootInput.value = rawW || e.currentTarget.dataset.word;
+                closeWordInspectorSheet();
                 showSection('roots');
                 await analyzeRoot();
             });
+            if (!event?.isAutoPreview && window.innerWidth <= 1024) {
+                openWordInspectorSheet();
+            }
         }
 
         function handleWordFocus(event) {
@@ -5702,6 +6199,7 @@
         }
 
         async function showWordTooltip(event, isClick = false) {
+            if (window.innerWidth <= 1024) return;
             clearTimeout(tooltipTimeout);
             const span = event.target?.closest ? event.target.closest('.arabic-word') : event.currentTarget;
             if (!span) return;
@@ -5752,7 +6250,7 @@
                     nextA = 1;
                 } else return;
             }
-            loadAyah(nextS, nextA);
+            return loadAyah(nextS, nextA);
         }
 
         function goToPrevAyah() {
@@ -5797,6 +6295,9 @@
                 const primaryTabs = ['quran', 'tafsir', 'hifz', 'search'];
                 hubBtn.classList.toggle('active', !primaryTabs.includes(sectionId));
             }
+
+            document.body.dataset.activeSection = sectionId;
+            closeWordInspectorSheet();
 
             // Close Mobile Drawer if open
             document.body.classList.remove('sidebar-open');
@@ -8667,6 +9168,24 @@
             return (ayahNumber) => `https://cdn.islamic.network/quran/audio/${bitrate}/${edition}/${ayahNumber}.mp3`;
         }
 
+        function updateMiniAudioBar(state, surah, ayah) {
+            const titleEl = document.getElementById('miniAudioTitle');
+            const subEl = document.getElementById('miniAudioSub');
+            const playBtn = document.getElementById('miniAudioPlayPauseBtn');
+            const qariSelect = document.getElementById('mainQariSelect');
+            const qariName = qariSelect?.selectedOptions?.[0]?.textContent || 'Quran Audio';
+            if (state === 'hidden') {
+                document.body.classList.remove('mini-audio-visible');
+                return;
+            }
+            document.body.classList.add('mini-audio-visible');
+            if (titleEl && surah && ayah) {
+                titleEl.textContent = `Surah ${surah}:${ayah} (${surahNames[surah - 1] || ''})`;
+            }
+            if (subEl) subEl.textContent = qariName;
+            if (playBtn) playBtn.textContent = state === 'playing' ? '⏸' : '▶️';
+        }
+
         async function playAudioForAyahEnhanced(surah, ayah) {
             const sNum = parseInt(surah, 10);
             const aNum = parseInt(ayah, 10);
@@ -8698,12 +9217,14 @@
                 if (mainPlayBtn) mainPlayBtn.textContent = '⏸ Pause';
                 if (mainStopBtn) mainStopBtn.disabled = false;
                 if (mainStatus) mainStatus.textContent = `Playing ${sNum}:${aNum} (${surahNames[sNum - 1]})`;
+                updateMiniAudioBar('playing', sNum, aNum);
                 highlightAyahEnhanced(sNum, aNum);
                 fullScreenReaderAudioPlayer.onended = async () => {
                     fullScreenReaderIsPlayingAudio = false;
                     if (playPauseBtn) playPauseBtn.textContent = '🔊';
                     if (mainPlayBtn) mainPlayBtn.textContent = '▶️ Play Ayah';
                     if (mainStopBtn) mainStopBtn.disabled = true;
+                    updateMiniAudioBar('hidden');
                     removeHighlightEnhanced();
 
                     const mainRepeatMode = document.getElementById('mainAudioRepeatSelect')?.value || 'single';
@@ -8760,6 +9281,7 @@
                 if (fsPlayBtn) fsPlayBtn.textContent = '🔊';
                 if (mainPlayBtn) mainPlayBtn.textContent = '▶️ Play Ayah';
                 if (mainStatus) mainStatus.textContent = `Paused ${fullScreenReaderCurrentSurah}:${fullScreenReaderCurrentAyah}`;
+                updateMiniAudioBar('paused', fullScreenReaderCurrentSurah, fullScreenReaderCurrentAyah);
             } else {
                 fullScreenReaderAudioPlayer.play();
                 fullScreenReaderIsPlayingAudio = true;
@@ -8767,6 +9289,7 @@
                 if (mainPlayBtn) mainPlayBtn.textContent = '⏸ Pause';
                 if (mainStopBtn) mainStopBtn.disabled = false;
                 if (mainStatus) mainStatus.textContent = `Playing ${fullScreenReaderCurrentSurah}:${fullScreenReaderCurrentAyah}`;
+                updateMiniAudioBar('playing', fullScreenReaderCurrentSurah, fullScreenReaderCurrentAyah);
             }
         }
 
@@ -8785,6 +9308,7 @@
             if (mainPlayBtn) mainPlayBtn.textContent = '▶️ Play Ayah';
             if (mainStopBtn) mainStopBtn.disabled = true;
             if (mainStatus) mainStatus.textContent = `Ready (${currentSurah}:${currentAyah})`;
+            updateMiniAudioBar('hidden');
         }
 
         function highlightAyahEnhanced(surah, ayah) {
@@ -11450,12 +11974,10 @@
         }
 
         function applyTheme(themeName) {
-            const wasSidebarOpen = document.body.classList.contains('sidebar-open');
-            document.body.className = '';
+            document.body.classList.remove('theme-manuscript', 'theme-holo');
             if (themeName && themeName !== 'serene') {
                 document.body.classList.add(`theme-${themeName}`);
             }
-            if (wasSidebarOpen) document.body.classList.add('sidebar-open');
             if (db) putData(STORE_SETTINGS, { name: 'theme', value: themeName }).catch(() => {});
         }
 
@@ -11485,6 +12007,17 @@
             if (closeSidebarMobileBtn) closeSidebarMobileBtn.addEventListener('click', toggleSidebar);
             if (mobileMoreDrawerBtn) mobileMoreDrawerBtn.addEventListener('click', toggleSidebar);
             if (overlay) overlay.addEventListener('click', toggleSidebar);
+            document.getElementById('word-sheet-backdrop')?.addEventListener('click', closeWordInspectorSheet);
+            document.getElementById('closeWordSheetBtn')?.addEventListener('click', closeWordInspectorSheet);
+            const mobileOptionsBtn = document.getElementById('mobileReaderOptionsToggleBtn');
+            const quranSectionEl = document.getElementById('quran');
+            if (mobileOptionsBtn && quranSectionEl) {
+                mobileOptionsBtn.addEventListener('click', () => {
+                    const isOpen = quranSectionEl.classList.toggle('mobile-options-open');
+                    mobileOptionsBtn.classList.toggle('is-active', isOpen);
+                    mobileOptionsBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            }
 
             document.querySelectorAll('.nav-link').forEach(link => {
                 link.addEventListener('click', (e) => {
@@ -11542,13 +12075,25 @@
                     fullScreenReaderAudioPlayer.pause();
                     fullScreenReaderIsPlayingAudio = false;
                     document.getElementById('mainAudioPlayPauseBtn').textContent = '▶️ Play Ayah';
+                    updateMiniAudioBar('paused', currentSurah, currentAyah);
                 } else if (fullScreenReaderAudioPlayer && fullScreenReaderAudioPlayer.paused && !fullScreenReaderAudioPlayer.ended) {
                     fullScreenReaderAudioPlayer.play();
                     fullScreenReaderIsPlayingAudio = true;
                     document.getElementById('mainAudioPlayPauseBtn').textContent = '⏸ Pause';
+                    updateMiniAudioBar('playing', currentSurah, currentAyah);
                 } else {
                     playAudioForAyahEnhanced(currentSurah, currentAyah);
                 }
+            });
+            document.getElementById('miniAudioPlayPauseBtn')?.addEventListener('click', () => {
+                document.getElementById('mainAudioPlayPauseBtn')?.click();
+            });
+            document.getElementById('miniAudioNextBtn')?.addEventListener('click', async () => {
+                await goToNextAyah();
+                playAudioForAyahEnhanced(currentSurah, currentAyah);
+            });
+            document.getElementById('miniAudioStopBtn')?.addEventListener('click', () => {
+                document.getElementById('mainAudioStopBtn')?.click();
             });
             document.getElementById('mainAudioStopBtn')?.addEventListener('click', () => {
                 stopAndClearAudio();
@@ -12118,6 +12663,8 @@
                     openCommandPalette();
                 } else if (e.key === 'Escape') {
                     document.querySelectorAll('.modal').forEach(m => { m.style.display = 'none'; });
+                    closeWordInspectorSheet();
+                    document.body.classList.remove('sidebar-open');
                     if (isFullScreenReaderActive) closeFullScreenQuranReaderEnhanced();
                 }
             });
@@ -12579,6 +13126,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
+                document.body.dataset.activeSection = 'quran';
                 const hash = window.location.hash.substring(1);
                 let restoredFromHash = false;
                 if (hash && hash.includes(':')) {
@@ -12635,7 +13183,7 @@
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v16').catch(() => {});
+                navigator.serviceWorker.register('./sw.js?v17').catch(() => {});
             });
         }
     </script>
