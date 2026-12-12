@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nur-ul-quran-cache-v12';
+const CACHE_NAME = 'nur-ul-quran-cache-v13';
 const APP_SHELL_FILES = [
     './',
     './index.html',
