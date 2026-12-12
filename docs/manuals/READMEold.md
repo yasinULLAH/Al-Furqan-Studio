@@ -4,6 +4,12 @@ A powerful, offline-first Quranic study environment with advanced annotation, me
 
 قرآن مجید کے مطالعے کے لیے ایک طاقتور، آفلائن-فرسٹ ماحول جس میں ایڈوانسڈ تشریح، حفظ، اور موضوعاتی تجزیہ کے ٹولز شامل ہیں۔
 
+> **📦 Archived manual note | محفوظ شدہ دستی دستاویز کا نوٹ**
+>
+> This file preserves the original Nur-Ul-Quran manual for reference. The app has since gained a full Tajweed reader, comparative Qari studio, Khatam planner, reporting dashboard, exam system, multi-tier device sync, native Android/Windows builds, and more. See the main [`README.md`](../../README.md) for the complete current documentation. A summary of the newer modules is appended at the end of this file.
+>
+> یہ فائل اصل نور القرآن دستی دستاویز کو محفوظ رکھتی ہے۔ بعد میں ایپ میں مکمل تجوید ریڈر، تقابلی قاری اسٹوڈیو، ختم پلانر، رپورٹنگ ڈیش بورڈ، امتحانی نظام، کثیر سطحی ڈیوائس سنک، اینڈرائیڈ/ونڈوز بلڈز اور مزید کئی چیزیں شامل ہوئی ہیں۔ مکمل موجودہ دستاویز کے لیے مرکزی [`README.md`](../../README.md) دیکھیں۔ نئے ماڈیولز کا خلاصہ اس فائل کے آخر میں شامل کیا گیا ہے۔
+
 <div align="center">
 <img src="pic (1).png" width="32%" />
 <img src="pic (2).png" width="32%" />
@@ -392,3 +398,61 @@ This project is released under MIT License, making it free for both commercial a
 *- Quran 54:17 | قرآن ۵۴:۱۷*
 
 </div>
+
+---
+
+# 🆕 Current Release Update | موجودہ ریلیز کی تازہ کاری
+
+This addendum records the modules and capabilities added since the original manual above was written. Nothing in the original manual has been removed; the older game names and features remain available.
+اس ضمیمے میں اصل دستی دستاویز لکھے جانے کے بعد شامل ہونے والے ماڈیولز اور صلاحیتیں درج ہیں۔ اوپر کی اصل دستاویز سے کچھ حذف نہیں کیا گیا؛ پرانے گیمز کے نام اور خصوصیات اب بھی دستیاب ہیں۔
+
+## 📖 Reading & Tajweed | پڑھائی اور تجوید
+
+- **Immersive Full-Screen Mushaf Reader**: 604-page paged or continuous reading, six Arabic fonts, adjustable font size and lines per page, Surah/Juz/Theme index, reading-spot bookmark, a "Save Current Reading Spot" action, transliteration option, and audio with auto-scroll.
+- **Tajweed Engine**: client-side Tajweed coloring plus an interactive rules guide for Qalqalah, Ghunnah, Ikhfa, Idgham, Iqlab, Madd, and Laam Shamsiyyah, with playable examples.
+- **Parallel Translations**: view Urdu, English, Bengali, and Pashto translations side-by-side.
+- **Trilingual Word Inspector**: tap any Arabic word for English, Urdu, and Pashto meanings plus root information, Latin transliteration, and a "Find Root" shortcut into the Root Word Analyzer.
+- **Transliteration Toggle**: show or hide Latin transliteration in the main viewer and the fullscreen reader.
+- **Audio Bar**: six Qaris, 0.75x–1.5x speed, repeat-one Hifz loop, continuous Surah playback, and quick bookmarks (up to 20 verses).
+- **Single-Ayah and Continuous-Surah** view modes.
+- **App Download**: “Zip” and “Files” buttons download the app shell and Quran data for local use.
+
+## 🎙️ Recitation & Memorization | تلاوت اور حفظ
+
+- **Comparative Recitation Studio**: compare two of five Qaris side-by-side for the current verse, move to the previous/next verse, and prefill a comparison log.
+- **Recitation Log**: Surah/Ayah range, Qari/source, date, and Tajweed/Maqam/impact notes, with a "Use Active Ayah" shortcut.
+- **Hifz 2.0**: Not Started / In Progress / Memorized statuses, SRS “due today” filter, a "Review Due" shortcut, three active-recall modes, Surah progress, bulk mark/reset, and status filtering.
+- **Tafsir Notebook Filters**: one-tap tag chips (All, #Tadabbur, #Fiqh, #Dua, #Grammar, #ActionItem) alongside notebook search.
+- **Theme Management**: edit a theme's name and description, and see linked-Ayah counts directly in the themes list.
+
+## 🌙 Goals, Reporting & Duas | اہداف، رپورٹنگ اور دعائیں
+
+- **Khatam-ul-Quran Planner**: target 3–365 days, calculated daily Ayah quota, current Wird, “Read Today’s Wird,” and “Complete Daily Quota.”
+- **11 Goal Types**: read/listen a Surah, read/listen the entire Quran, daily Ayahs, memorize a Surah, Tafsir for a Juz, theme linking, and daily/weekly Surah habits; active/completed tabs and target dates.
+- **Reporting Dashboard**: contribution summary, Today/Week/Month/Year/All-Time filters, type/Surah/date/keyword filters, Apply/Reset controls, Hifz and recitation charts, and fullscreen reports.
+- **Curated Quranic Duas**: Arabic, English, and Urdu supplications with four category filters and Surah:Ayah references.
+
+## 🎮 Games & Assessment | گیمز اور جانچ
+
+- **Seven Games**: Lughat-ul-Nur (Word Whiz), Nazm-ul-Ayah (Word Order), Flashcard & Memory, Ayah Typing Challenge, Recitation Practice, Takmil al-Ayah (Jigsaw), and Ayah-Translation Match.
+- **Exam System**: 5-question quick or 8-question standard timed assessment covering Hifz, verse identification, and translation mastery, with language selection and live scoring.
+- **Game SFX**: synthesized sound-effect toggle plus current and session high scores.
+
+## 📡 Sync & Data | سنک اور ڈیٹا
+
+- **Zero-Backend Multi-Tier Sync**: Room Code or QR pairing; Gun.js/MQTT over WSS, WebRTC/PeerJS and LAN BroadcastChannel, and Bluetooth/Serial proximity with an offline delta packet.
+- **CRDT Merging**: last-writer-wins metadata, monotonic clocks, soft-delete tombstones, live peer/telemetry panels, and device IDs persisted locally.
+- **Portable Transfer**: “Copy Sync Code” and “Paste Sync Code” for network-free transfer.
+- **Data Management**: JSON backup, restore/overwrite, Smart Merge, Tafsir export to DOCX/Markdown/PDF, and an Offline Quran Corpus Manager for Juz 30 or popular Surahs.
+- **Local Corpus Loader**: a live corpus stats badge and a "Load Full Local .AM Corpus" button that imports the bundled Quran/translation files in bulk.
+
+## ⌨️ UX & Platform | تجربہ اور پلیٹ فارم
+
+- **Command Palette**: `Ctrl + K` quick jump. Shortcuts: `Alt + S` sync, `Alt + N` Tafsir, `Alt + H` Hifz cycle, `Alt + ←/→` previous/next Ayah, `Alt + P` play/pause, and `Esc` closes modals/the reader. The header ⌨️ button opens the shortcuts guide.
+- **Mobile UI**: sidebar drawer, five-tab bottom navigation (Read, Tafsir, Hifz, Search, Hub), and responsive layouts.
+- **Themes**: Serene Mosque, Manuscript, and Holo Dark.
+- **PWA**: `manifest.json`, cache-v13 service worker, and installable app shortcuts.
+- **Native Builds**: automated Android APK (Gradle WebView) and Windows portable EXE (Electron) published through GitHub Actions.
+- **SEO**: canonical URL, Open Graph, Twitter Card, and JSON-LD `WebApplication` metadata.
+- **Storage**: IndexedDB schema v8 with stores for Quran, Tafsir, themes, theme links, roots, root links, recitations, Hifz, settings, word translations, word metadata, and goals; localStorage for lightweight preferences and sync room codes.
+- **Offline-first**: first run parses and caches the corpus; later launches open instantly, including offline. CDN libraries, fonts, and audio require a first connection unless cached.

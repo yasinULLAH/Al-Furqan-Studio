@@ -138,6 +138,9 @@
             --header-height: 54px;
             --bottom-nav-height: 62px;
             --sidebar-width: 236px;
+            --scrollbar-size: 6px;
+            --scrollbar-thumb: rgba(100, 116, 139, 0.28);
+            --scrollbar-thumb-hover: rgba(13, 148, 136, 0.58);
         }
 
         body.theme-manuscript {
@@ -160,6 +163,8 @@
             --color-success: #15803d;
             --font-english: 'Merriweather', Georgia, serif;
             --font-general: 'Inter', -apple-system, sans-serif;
+            --scrollbar-thumb: rgba(124, 94, 76, 0.28);
+            --scrollbar-thumb-hover: rgba(180, 83, 9, 0.58);
         }
 
         body.theme-holo {
@@ -180,6 +185,8 @@
             --color-highlight: rgba(6, 182, 212, 0.25);
             --color-error: #f87171;
             --color-success: #34d399;
+            --scrollbar-thumb: rgba(148, 163, 184, 0.24);
+            --scrollbar-thumb-hover: rgba(6, 182, 212, 0.62);
         }
 
         /* ==========================================================================
@@ -197,6 +204,35 @@
             max-width: 100%;
             overflow-x: hidden;
             overflow-x: clip;
+        }
+
+        ::-webkit-scrollbar {
+            width: var(--scrollbar-size, 6px);
+            height: var(--scrollbar-size, 6px);
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb, rgba(100, 116, 139, 0.28));
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover, rgba(13, 148, 136, 0.58));
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        @supports not selector(::-webkit-scrollbar) {
+            *:not(.bookmarks-strip) {
+                scrollbar-width: thin;
+                scrollbar-color: var(--scrollbar-thumb, rgba(100, 116, 139, 0.28)) transparent;
+            }
         }
 
         body {
@@ -2178,6 +2214,75 @@
             color: var(--color-accent-dark);
             border-color: var(--color-accent);
         }
+        .ayah-transliteration {
+            margin: 8px 0 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background-color: var(--color-surface-muted);
+            border-left: 3px solid var(--color-accent);
+            font-size: 0.92rem;
+            line-height: 1.65;
+            color: var(--color-text-secondary);
+            font-style: italic;
+            direction: ltr;
+            text-align: left;
+        }
+        .fsReaderTransliteration {
+            display: block;
+            font-family: var(--font-english);
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: var(--color-text-secondary);
+            font-style: italic;
+            direction: ltr;
+            text-align: left;
+            margin: 4px 0 10px;
+            padding: 4px 10px;
+            border-left: 3px solid var(--color-accent);
+        }
+        .highlighted-ayah {
+            border-radius: 6px;
+            padding: 2px 4px;
+            color: #0f172a;
+            transition: background-color 0.2s ease;
+        }
+        .ayah.ayah-card-active {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 2px var(--color-accent-soft);
+        }
+        .tafsir-filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .tafsir-filter-chip {
+            padding: 3px 10px;
+            min-height: 26px;
+            font-size: 0.74rem;
+            border-radius: var(--border-radius-pill);
+            background-color: var(--color-surface-muted);
+            color: var(--color-text-secondary);
+            border: 1px solid var(--color-border);
+            cursor: pointer;
+        }
+        .tafsir-filter-chip.active,
+        .tafsir-filter-chip:hover {
+            background-color: var(--color-accent-soft);
+            color: var(--color-accent-dark);
+            border-color: var(--color-accent);
+        }
+        .corpus-stats-pill {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: var(--border-radius-pill);
+            background-color: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
+            color: var(--color-accent-dark);
+            margin-bottom: 10px;
+        }
 
     
         /* ==========================================================================
@@ -2950,6 +3055,7 @@
                 <div class="viewer-toggles-bar">
                     <div class="flex-group" style="flex-wrap:wrap; gap:6px;">
                         <label class="toggle-chip"><input type="checkbox" id="inlineTajweedToggle"> 🎨 Tajweed Colors</label>
+                        <label class="toggle-chip"><input type="checkbox" id="inlineTransliterationToggle"> 🔤 Transliteration</label>
                         <label class="toggle-chip"><input type="checkbox" id="parallelTranslationToggle"> 📚 Parallel All 4 Translations</label>
                     </div>
                     <div class="flex-group" style="flex-wrap:wrap; gap:6px;">
@@ -3026,6 +3132,14 @@
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                             <h3 style="margin:0;">Saved Tafsir Notebook (<span id="saved-tafsir-count">0</span>)</h3>
                             <input type="text" id="tafsir-notebook-search" placeholder="Search saved notes or #tags..." style="max-width:220px; margin:0; min-height:32px; padding:4px 10px;">
+                        </div>
+                        <div class="tafsir-filter-chips" id="tafsirNotebookTagFilterBar">
+                            <button type="button" class="tafsir-filter-chip active" data-tag-filter="">All</button>
+                            <button type="button" class="tafsir-filter-chip" data-tag-filter="#Tadabbur">#Tadabbur</button>
+                            <button type="button" class="tafsir-filter-chip" data-tag-filter="#Fiqh">#Fiqh</button>
+                            <button type="button" class="tafsir-filter-chip" data-tag-filter="#Dua">#Dua</button>
+                            <button type="button" class="tafsir-filter-chip" data-tag-filter="#Grammar">#Grammar</button>
+                            <button type="button" class="tafsir-filter-chip" data-tag-filter="#ActionItem">#ActionItem</button>
                         </div>
                         <ul id="saved-tafsir-list" class="report-list" style="max-height:430px; overflow-y:auto;">
                             <li>No saved Tafsir notes yet.</li>
@@ -3176,7 +3290,11 @@
                 <div class="qari-compare-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                         <h3 style="margin:0;">🎙️ Side-by-Side Qari Comparison Studio</h3>
-                        <span id="compareStudioVerseRef" style="font-size:0.82rem; font-weight:700; color:var(--color-accent-dark);">Comparing Current Verse</span>
+                        <div class="flex-group">
+                            <button type="button" id="comparePrevVerseBtn" class="compact-pill-btn btn-secondary" title="Previous Ayah">← Prev</button>
+                            <span id="compareStudioVerseRef" style="font-size:0.82rem; font-weight:700; color:var(--color-accent-dark);">Comparing Current Verse</span>
+                            <button type="button" id="compareNextVerseBtn" class="compact-pill-btn btn-secondary" title="Next Ayah">Next →</button>
+                        </div>
                     </div>
                     <div class="form-grid">
                         <div>
@@ -3208,7 +3326,10 @@
                 </div>
                 <div class="recitation-workspace-grid">
                 <div class="recitation-log-form" style="margin-bottom:0;">
-                    <h3>Add Log Entry</h3>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <h3 style="margin:0;">Add Log Entry</h3>
+                        <button type="button" id="recUseCurrentAyahBtn" class="compact-pill-btn btn-secondary">📍 Use Active Ayah</button>
+                    </div>
                     <div class="flex-group responsive-stack mb-10">
                         <label for="rec-surah-select" class="sr-only">Surah</label>
                         <select id="rec-surah-select" aria-label="Surah" style="margin:0;"></select>
@@ -3262,6 +3383,7 @@
                                 <option value="first_last">🌓 First &amp; Last Word Cue</option>
                                 <option value="blindfold">🙈 Blindfold Self-Test (Tap Word)</option>
                             </select>
+                            <button type="button" id="hifzStartDueReviewBtn" class="compact-pill-btn">▶ Review Due</button>
                             <button type="button" id="hifzMarkSurahMemorizedBtn" class="compact-pill-btn btn-secondary">✓ Mark All Memorized</button>
                             <button type="button" id="hifzResetSurahBtn" class="compact-pill-btn btn-secondary">↺ Reset Surah</button>
                         </div>
@@ -3401,8 +3523,9 @@
                             <label for="reportKeywordSearch">Keyword Search (Notes):</label>
                             <input type="text" id="reportKeywordSearch" placeholder="Search in notes..." style="margin:0;">
                         </div>
-                        <div>
-                            <button type="button" id="applyReportFiltersBtn" style="width:100%;">Apply Filters</button>
+                        <div class="flex-group" style="gap:6px;">
+                            <button type="button" id="applyReportFiltersBtn" style="flex:1;">Apply Filters</button>
+                            <button type="button" id="clearReportFiltersBtn" class="btn-secondary">Reset</button>
                         </div>
                     </div>
                 </div>
@@ -3481,13 +3604,16 @@
                 </div>
                 <div class="settings-section">
                     <h3>Offline Quran Corpus Manager</h3>
-                    <p>Download and cache full Surahs (Arabic + English, Urdu, Bengali &amp; Pashto translations) into IndexedDB for 100% offline study.</p>
+                    <p>Download and cache full Surahs (Arabic + English, Urdu, Bengali &amp; Pashto translations) and word-by-word meanings into IndexedDB for 100% offline study.</p>
+                    <div id="offlineCorpusStatsBadge" class="corpus-stats-pill">Checking local corpus...</div>
                     <div class="flex-group" style="flex-wrap:wrap; margin-bottom:8px;">
                         <select id="cacheSurahSelect" style="margin:0; flex:1; min-width:160px;">
+                            <option value="all">Full Quran (All 114 Surahs)</option>
                             <option value="juz30">Juz 30 (Surahs 78–114)</option>
                             <option value="popular">Popular Surahs (Yasin, Kahf, Mulk, Rahman, Waqiah)</option>
                         </select>
                         <button type="button" id="downloadOfflineSurahBtn">Cache Offline</button>
+                        <button type="button" id="loadLocalAmCorpusBtn" class="btn-secondary">Load Full Local .AM Corpus</button>
                     </div>
                     <p id="offline-cache-status" aria-live="polite"></p>
                 </div>
@@ -3738,6 +3864,7 @@
                     <input type="range" id="fsLinesPerPageSlider" min="8" max="35" step="1" value="15">
                 </div>
                 <label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="fsShowTajweedCheck" style="width:auto; margin:0;"> Show Tajweed Colors</label>
+                <label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="fsShowTransliterationCheck" style="width:auto; margin:0;"> Show Transliteration</label>
             </div>
             <div class="panel-section">
                 <h5>Audio</h5>
@@ -3759,6 +3886,7 @@
                     <option value="paged">Paged (Mushaf Style)</option>
                     <option value="continuous-scroll">Continuous Scroll</option>
                 </select>
+                <button type="button" id="fsReaderSaveSpotBtn" class="btn-secondary" style="width:100%; margin-top:8px;">📌 Save Current Reading Spot</button>
             </div>
         </div>
         <div id="fsReaderIndexPanel" class="fsReaderSlidingPanel">
@@ -4697,9 +4825,9 @@
             quranTranslations.forEach(config => {
                 const option = document.createElement('option');
                 option.value = config.key;
-                const isLoaded = !!localManifest[config.key] || true;
+                const isLoaded = Boolean(localManifest[config.key]);
                 option.textContent = config.label;
-                option.dataset.isLoaded = isLoaded;
+                option.dataset.isLoaded = String(isLoaded);
                 option.dataset.config = JSON.stringify(config);
                 select.appendChild(option);
             });
@@ -4710,13 +4838,36 @@
             }
         }
 
+        async function writeStoreBatch(storeName, records, clearFirst = false) {
+            if (clearFirst) {
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(storeName, 'readwrite');
+                    const req = tx.objectStore(storeName).clear();
+                    req.onsuccess = () => resolve();
+                    tx.onerror = (e) => reject(e.target.error);
+                });
+            }
+            const chunkSize = 2500;
+            for (let i = 0; i < records.length; i += chunkSize) {
+                const chunk = records.slice(i, i + chunkSize);
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    for (let j = 0; j < chunk.length; j++) {
+                        store.put(chunk[j]);
+                    }
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = (e) => reject(e.target.error);
+                });
+            }
+        }
+
         async function processDataFile(config, progressCallback = () => {}) {
             const response = await fetch(config.url, { cache: "no-store" });
             if (!response.ok) throw new Error(`HTTP error ${response.status} for ${config.url}`);
             const text = await response.text();
             const lines = text.split('\n').filter(line => line.trim());
             const totalLines = lines.length;
-            let processedLines = 0;
             const storeNameMap = {
                 'quran_translation': STORE_QURAN,
                 'word_translation': STORE_WORD_TRANSLATIONS,
@@ -4724,61 +4875,131 @@
             };
             const storeName = storeNameMap[config.file_type];
             if (!storeName) throw new Error(`Unknown file type: ${config.file_type}`);
-            const transaction = db.transaction(storeName, 'readwrite');
-            const store = transaction.objectStore(storeName);
-            if (config.file_type !== 'quran_translation') {
-                await new Promise(res => { store.clear().onsuccess = res; });
-            }
-            let headers = [];
-            if (config.file_type !== 'quran_translation') {
-                headers = lines.shift().split(',').map(h => h.trim());
-            }
-            for (const line of lines) {
-                if (config.file_type === 'quran_translation') {
-                    const parts = line.split(' ترجمہ: ');
+
+            if (config.file_type === 'quran_translation') {
+                const existing = await getAllData(STORE_QURAN);
+                const quranMap = new Map(existing.map(r => [`${r.surah}:${r.ayah}`, r]));
+                const toWrite = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const parts = lines[i].split(' ترجمہ: ');
                     if (parts.length < 2) continue;
                     const metaMatch = parts[1].match(/<br\/>\s*(?:s|س)\s*\.?\s*(\d{1,3})\s*(?:a|آ)\s*\.?\s*(\d{1,3})\s*$/i);
                     if (!metaMatch) continue;
-                    const surah = parseInt(metaMatch[1], 10), ayah = parseInt(metaMatch[2], 10);
-                    const entry = await new Promise(r => { store.get([surah, ayah]).onsuccess = e => r(e.target.result); }) || { surah, ayah, arabic: parts[0].trim() };
+                    const surah = parseInt(metaMatch[1], 10);
+                    const ayah = parseInt(metaMatch[2], 10);
+                    const mapKey = `${surah}:${ayah}`;
+                    const entry = quranMap.get(mapKey) || { surah, ayah, arabic: parts[0].trim() };
+                    if (!entry.arabic) entry.arabic = parts[0].trim();
                     entry[config.key] = parts[1].substring(0, metaMatch.index).trim();
-                    store.put(entry);
-                } else {
-                    const values = line.split(',');
-                    let entry = headers.reduce((obj, h, i) => ({ ...obj, [h]: values[i] ? values[i].trim() : '' }), {});
-                    Object.keys(entry).forEach(k => {
-                        if (!isNaN(entry[k]) && entry[k] !== '') entry[k] = parseInt(entry[k], 10);
-                    });
-                    if (config.file_type === 'word_translation' && entry.quran_text) {
-                        entry.arabic_word = entry.quran_text;
-                    }
-                    store.put(entry);
+                    quranMap.set(mapKey, entry);
+                    toWrite.push(entry);
+                    if (i % 500 === 0) progressCallback(i / Math.max(totalLines, 1));
                 }
-                processedLines++;
-                if (processedLines % 100 === 0) {
-                    progressCallback(processedLines / totalLines);
-                }
+                await writeStoreBatch(STORE_QURAN, toWrite, false);
+                progressCallback(1);
+                return toWrite.length;
             }
-            await new Promise(resolve => { transaction.oncomplete = resolve; });
+
+            const headers = lines.shift().split(',').map(h => h.trim());
+            const records = [];
+            for (let i = 0; i < lines.length; i++) {
+                const values = lines[i].split(',');
+                const entry = headers.reduce((obj, h, idx) => ({ ...obj, [h]: values[idx] ? values[idx].trim() : '' }), {});
+                Object.keys(entry).forEach(k => {
+                    if (!isNaN(entry[k]) && entry[k] !== '') entry[k] = parseInt(entry[k], 10);
+                });
+                if (config.file_type === 'word_translation' && entry.quran_text) {
+                    entry.arabic_word = entry.quran_text;
+                }
+                records.push(entry);
+                if (i % 2500 === 0) progressCallback(i / Math.max(totalLines, 1));
+            }
+            await writeStoreBatch(storeName, records, true);
+            progressCallback(1);
+            return records.length;
+        }
+
+        async function updateOfflineCorpusStatsBadge() {
+            const badge = document.getElementById('offlineCorpusStatsBadge');
+            if (!badge || !db) return;
+            try {
+                const [qCount, wCount] = await Promise.all([
+                    new Promise(res => {
+                        const req = getObjectStore(STORE_QURAN, 'readonly').count();
+                        req.onsuccess = () => res(req.result || 0);
+                        req.onerror = () => res(0);
+                    }),
+                    new Promise(res => {
+                        const req = getObjectStore(STORE_WORD_TRANSLATIONS, 'readonly').count();
+                        req.onsuccess = () => res(req.result || 0);
+                        req.onerror = () => res(0);
+                    })
+                ]);
+                badge.textContent = `IndexedDB Corpus: ${qCount.toLocaleString()} / 6,236 Ayahs • ${wCount.toLocaleString()} / 77,429 Word Meanings`;
+            } catch (e) {}
+        }
+
+        let isHydratingCorpus = false;
+        async function loadLocalAmCorpus(forceAll = false, silent = false) {
+            if (isHydratingCorpus || !db) return 0;
+            isHydratingCorpus = true;
+            let loadedCount = 0;
+            try {
+                const localManifest = await getLocalManifest();
+                const targets = window.appManifest.filter(item => {
+                    if (!forceAll && localManifest[item.key]?.version === item.version) return false;
+                    return true;
+                });
+                if (targets.length === 0) {
+                    if (!silent) showToast('Full local .AM corpus is already loaded in IndexedDB!', 'info');
+                    await updateOfflineCorpusStatsBadge();
+                    return 0;
+                }
+                if (!silent) showLoading('Loading Local Quran Corpus...', `Importing ${targets.length} offline data file(s)...`, 5);
+                for (let i = 0; i < targets.length; i++) {
+                    const cfg = targets[i];
+                    try {
+                        if (!silent) {
+                            const pct = Math.round(((i) / targets.length) * 100);
+                            showLoading('Loading Local Quran Corpus...', `Loading ${cfg.label || cfg.key}...`, pct);
+                        }
+                        await processDataFile(cfg);
+                        localManifest[cfg.key] = { version: cfg.version || '1.0' };
+                        await putData(STORE_SETTINGS, { name: SETTINGS_KEY_VERSIONS, value: localManifest });
+                        loadedCount++;
+                    } catch (err) {
+                    }
+                }
+                await populateTranslationSelect(localManifest);
+                await updateOfflineCorpusStatsBadge();
+                if (!silent && loadedCount > 0) {
+                    setStatusMessage('offline-cache-status', `Loaded ${loadedCount} local .AM dataset(s) into IndexedDB!`, false);
+                    await loadAyah(currentSurah, currentAyah);
+                } else if (!silent && loadedCount === 0) {
+                    setStatusMessage('offline-cache-status', 'Could not fetch local .AM files (use HTTP server or Cache Offline).', true);
+                }
+            } finally {
+                if (!silent) hideLoading();
+                isHydratingCorpus = false;
+            }
+            return loadedCount;
         }
 
         async function handleOnDemandLoad(config) {
-            const confirmed = await showConfirmModal(`Translation '${config.label}' is not loaded yet. Download and install now?`, 'Download Translation');
-            if (confirmed) {
-                showLoading(`Downloading ${config.label}...`);
-                try {
-                    await processDataFile(config);
-                    const localManifest = await getLocalManifest();
-                    localManifest[config.key] = { version: config.version };
-                    await putData(STORE_SETTINGS, { name: SETTINGS_KEY_VERSIONS, value: localManifest });
-                    await populateTranslationSelect(localManifest);
-                    document.getElementById('translation-select').value = config.key;
-                    await loadAyah(currentSurah, currentAyah);
-                } catch (error) {
-                    showToast(`Offline mode: using built-in sample verses for ${config.label}.`, 'info');
-                } finally {
-                    hideLoading();
-                }
+            showLoading(`Loading ${config.label}...`);
+            try {
+                await processDataFile(config);
+                const localManifest = await getLocalManifest();
+                localManifest[config.key] = { version: config.version || '1.0' };
+                await putData(STORE_SETTINGS, { name: SETTINGS_KEY_VERSIONS, value: localManifest });
+                await populateTranslationSelect(localManifest);
+                document.getElementById('translation-select').value = config.key;
+                await loadAyah(currentSurah, currentAyah);
+                await updateOfflineCorpusStatsBadge();
+            } catch (error) {
+                showToast(`Offline mode: using available verses for ${config.label}.`, 'info');
+            } finally {
+                hideLoading();
             }
         }
 
@@ -4809,11 +5030,28 @@
                         }
                     }
                 } catch (manifestErr) {
-                    // Offline or sandboxed environment without external info.csv
+                }
+
+                const activeTransKey = document.getElementById('translation-select')?.value || 'urdu';
+                const activeConfig = window.appManifest.find(f => f.key === activeTransKey && f.file_type === 'quran_translation');
+                if (activeConfig && localManifest[activeConfig.key]?.version !== activeConfig.version) {
+                    try {
+                        showLoading("Loading Quran Corpus...", `Installing ${activeConfig.label} offline text...`, 45);
+                        await processDataFile(activeConfig);
+                        localManifest[activeConfig.key] = { version: activeConfig.version || '1.0' };
+                        await putData(STORE_SETTINGS, { name: SETTINGS_KEY_VERSIONS, value: localManifest });
+                        await populateTranslationSelect(localManifest);
+                    } catch (e) {}
                 }
 
                 safeSetStorage('lastUpdateCheck', new Date().toISOString());
                 await loadAyah(currentSurah, currentAyah);
+                await updateOfflineCorpusStatsBadge();
+                setTimeout(() => {
+                    loadLocalAmCorpus(false, true).then((cnt) => {
+                        if (cnt > 0) loadAyah(currentSurah, currentAyah);
+                    }).catch(() => {});
+                }, 400);
             } catch (e) {
                 console.warn("Initialization fallback:", e);
                 populateSurahAyahSelects();
@@ -4964,6 +5202,34 @@
             return quran;
         }
 
+        function normalizeArabicForSearch(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED\u08F0-\u08FF\u0610-\u061A]/g, '')
+                .replace(/[آأإٱ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .replace(/[كک]/g, 'ك')
+                .replace(/[یي]/g, 'ي')
+                .replace(/[ہھ]/g, 'ه');
+        }
+
+        function buildTranslationBlockHTML(quran, translationInfo, showParallel) {
+            if (showParallel) {
+                const allConfigs = window.appManifest.filter(f => f.file_type === 'quran_translation');
+                const itemsHTML = allConfigs.map(cfg => {
+                    const tInfo = getTranslationConfig(cfg.key);
+                    const txt = quran[cfg.key] || quran.english || '';
+                    return `<div class="parallel-trans-item" data-lang-key="${cfg.key}">
+                        <span class="parallel-trans-label" dir="ltr">${tInfo.label}</span>
+                        <div class="parallel-trans-text" lang="${tInfo.lang}" dir="${tInfo.dir}" style="font-family:${tInfo.font}; font-size:1.02rem; line-height:1.85; text-align:${tInfo.dir === 'rtl' ? 'right' : 'left'}; color:var(--color-text-primary);">${txt}</div>
+                    </div>`;
+                }).join('');
+                return `<div class="parallel-translations-stack">${itemsHTML}</div>`;
+            }
+            return `<div class="ayah-translation" lang="${translationInfo.lang}" dir="${translationInfo.dir}" style="font-family:${translationInfo.font}; text-align:${translationInfo.dir === 'rtl' ? 'right' : 'left'};">${quran[translationInfo.key] || quran.english || "Translation not available."}</div>`;
+        }
+
         async function loadAyah(surah, ayah) {
             surah = parseInt(surah, 10) || 1;
             ayah = parseInt(ayah, 10) || 1;
@@ -4975,6 +5241,7 @@
 
             currentSurah = surah;
             currentAyah = ayah;
+            safeSetStorage('lastViewedPosition', JSON.stringify({ surah, ayah }));
             updateAyahSelect(surah);
             const surahSelect = document.getElementById('surah-select');
             const ayahSelect = document.getElementById('ayah-select');
@@ -4988,6 +5255,11 @@
             }
             await updateTafsirAndThemeViews();
             await updateQuickWorkflowBarState();
+
+            const compareRefEl = document.getElementById('compareStudioVerseRef');
+            if (compareRefEl) {
+                compareRefEl.textContent = `Comparing Surah ${surah}:${ayah} (${surahNames[surah - 1]})`;
+            }
 
             const audioStatusEl = document.getElementById('mainAudioStatusLabel');
             if (audioStatusEl && !fullScreenReaderIsPlayingAudio) {
@@ -5093,6 +5365,7 @@
                 const alignedIds = alignWordsToMetadata(words, wordMetadata);
 
                 const showTajweed = document.getElementById('inlineTajweedToggle')?.checked;
+                const showTransliteration = document.getElementById('inlineTransliterationToggle')?.checked;
                 const showParallel = document.getElementById('parallelTranslationToggle')?.checked;
 
                 const wordsHTML = words.map((word, idx) => {
@@ -5102,21 +5375,8 @@
                 }).join(' ');
 
                 const translationInfo = getTranslationConfig(document.getElementById('translation-select').value);
-                let translationBlockHTML = '';
-                if (showParallel) {
-                    const allConfigs = window.appManifest.filter(f => f.file_type === 'quran_translation');
-                    const itemsHTML = allConfigs.map(cfg => {
-                        const tInfo = getTranslationConfig(cfg.key);
-                        const txt = quran[cfg.key] || quran.english || '';
-                        return `<div class="parallel-trans-item">
-                            <span class="parallel-trans-label" dir="ltr">${tInfo.label}</span>
-                            <div lang="${tInfo.lang}" dir="${tInfo.dir}" style="font-family:${tInfo.font}; font-size:1.02rem; line-height:1.85; text-align:${tInfo.dir === 'rtl' ? 'right' : 'left'}; color:var(--color-text-primary);">${txt}</div>
-                        </div>`;
-                    }).join('');
-                    translationBlockHTML = `<div class="parallel-translations-stack">${itemsHTML}</div>`;
-                } else {
-                    translationBlockHTML = `<div class="ayah-translation" lang="${translationInfo.lang}" dir="${translationInfo.dir}" style="font-family:${translationInfo.font}; text-align:${translationInfo.dir === 'rtl' ? 'right' : 'left'};">${quran[translationInfo.key] || quran.english || "Translation not available."}</div>`;
-                }
+                const translationBlockHTML = buildTranslationBlockHTML(quran, translationInfo, showParallel);
+                const transliterationHTML = showTransliteration ? `<div class="ayah-transliteration">${transliterateArabicText(quran.arabic)}</div>` : '';
 
                 const juzNum = getJuzFromSurahAyah(surah, ayah);
                 const juzSelect = document.getElementById('juz-select');
@@ -5129,7 +5389,7 @@
                         <div class="ayah-card-top">
                             <div class="ayah-number" dir="ltr">
                                 <span>Surah ${surah}:${ayah} (${surahNames[surah - 1]})</span>
-                                <span style="opacity:0.75;">• Juz ${juzNum}</span>
+                                <span style="opacity:0.75;">• Juz ${juzNum} • ${MADANI_SURAHS.has(surah) ? 'Madani' : 'Makki'}</span>
                             </div>
                             <div class="ayah-actions-bar">
                                 ${buildAyahActionsHTML(surah, ayah)}
@@ -5137,6 +5397,7 @@
                             </div>
                         </div>
                         <div class="ayah-arabic" style="font-size:${viewerCustomFontSizeRem}rem;">${wordsHTML}</div>
+                        ${transliterationHTML}
                         ${translationBlockHTML}
                     </div>`;
                 addWordClickListeners();
@@ -5156,6 +5417,12 @@
             displayArea.innerHTML = '';
             try {
                 let allAyahsInSurah = await getAllDataInRange(STORE_QURAN, IDBKeyRange.bound([surah, 1], [surah, surahAyahCounts[surah]]));
+                if (!allAyahsInSurah || allAyahsInSurah.length < (surahAyahCounts[surah] || 1)) {
+                    const fetched = await fetchAndCacheSurahFromAPI(surah);
+                    if (fetched) {
+                        allAyahsInSurah = await getAllDataInRange(STORE_QURAN, IDBKeyRange.bound([surah, 1], [surah, surahAyahCounts[surah]]));
+                    }
+                }
                 if (!allAyahsInSurah || allAyahsInSurah.length === 0) {
                     const fallbackAyah = await getOrSynthesizeAyahRecord(surah, targetAyah || 1);
                     allAyahsInSurah = [fallbackAyah];
@@ -5163,6 +5430,8 @@
                 const allMetadataForSurah = await getAllDataInRange(STORE_WORD_METADATA, IDBKeyRange.bound([surah, 1, 0], [surah, surahAyahCounts[surah], Infinity]), 'location_idx');
                 const translationInfo = getTranslationConfig(document.getElementById('translation-select').value);
                 const showTajweed = document.getElementById('inlineTajweedToggle')?.checked;
+                const showTransliteration = document.getElementById('inlineTransliterationToggle')?.checked;
+                const showParallel = document.getElementById('parallelTranslationToggle')?.checked;
 
                 const metaByAyah = new Map();
                 if (allMetadataForSurah && allMetadataForSurah.length > 0) {
@@ -5181,9 +5450,11 @@
                         const renderedWord = showTajweed ? applyClientSideTajweedColors(word) : word;
                         return `<span class="arabic-word" data-word-text="${word}" data-word-id="${wordId}">${renderedWord}</span>`;
                     }).join(' ');
+                    const transliterationHTML = showTransliteration ? `<div class="ayah-transliteration">${transliterateArabicText(quran.arabic)}</div>` : '';
+                    const translationBlockHTML = buildTranslationBlockHTML(quran, translationInfo, showParallel);
                     const ayahDiv = document.createElement('div');
                     ayahDiv.id = `s${quran.surah}a${quran.ayah}`;
-                    ayahDiv.className = 'ayah';
+                    ayahDiv.className = `ayah${quran.ayah === targetAyah ? ' ayah-card-active' : ''}`;
                     ayahDiv.dataset.surah = quran.surah;
                     ayahDiv.dataset.ayah = quran.ayah;
                     ayahDiv.innerHTML = `
@@ -5195,8 +5466,21 @@
                             </div>
                         </div>
                         <div class="ayah-arabic" style="font-size:${viewerCustomFontSizeRem}rem;">${wordsHTML}</div>
-                        <div class="ayah-translation" lang="${translationInfo.lang}" dir="${translationInfo.dir}" style="font-family:${translationInfo.font}; text-align:${translationInfo.dir === 'rtl' ? 'right' : 'left'};">${quran[translationInfo.key] || quran.english || "Translation not available."}</div>
+                        ${transliterationHTML}
+                        ${translationBlockHTML}
                     `;
+                    ayahDiv.addEventListener('click', (e) => {
+                        if (e.target.closest('button')) return;
+                        currentSurah = quran.surah;
+                        currentAyah = quran.ayah;
+                        safeSetStorage('lastViewedPosition', JSON.stringify({ surah: currentSurah, ayah: currentAyah }));
+                        displayArea.querySelectorAll('.ayah.ayah-card-active').forEach(c => c.classList.remove('ayah-card-active'));
+                        ayahDiv.classList.add('ayah-card-active');
+                        const ayahSel = document.getElementById('ayah-select');
+                        if (ayahSel) ayahSel.value = quran.ayah;
+                        updateQuickWorkflowBarState();
+                        updateTafsirAndThemeViews();
+                    });
                     displayArea.appendChild(ayahDiv);
                 });
                 addWordTooltipListeners();
@@ -5224,7 +5508,10 @@
             if (document.getElementById('translation-select').value === 'pashto') {
                 showPashtoNoticeOnce();
             }
-            const wordSpan = event.currentTarget || event.target;
+            const wordSpan = (event.currentTarget && event.currentTarget.classList?.contains('arabic-word'))
+                ? event.currentTarget
+                : (event.target?.closest ? event.target.closest('.arabic-word') : event.target);
+            if (!wordSpan) return;
             const wordId = parseInt(wordSpan.dataset.wordId, 10);
             const rawWordText = wordSpan.dataset.wordText || wordSpan.textContent.trim();
             document.querySelectorAll('.ayah-arabic span, #quran-continuous-display .arabic-word').forEach(span => {
@@ -5234,8 +5521,12 @@
 
             const translationArea = document.getElementById('word-translation-area');
             const ayahCard = wordSpan.closest('.ayah');
-            const fullAyahTranslation = ayahCard ? ayahCard.querySelector('.ayah-translation')?.textContent : '';
-            const fullTranslationInfo = getTranslationConfig(document.getElementById('translation-select').value);
+            const selectedTransKey = document.getElementById('translation-select').value;
+            const fullTranslationInfo = getTranslationConfig(selectedTransKey);
+            let fullAyahTranslation = ayahCard ? ayahCard.querySelector('.ayah-translation')?.textContent : '';
+            if (!fullAyahTranslation && ayahCard) {
+                fullAyahTranslation = ayahCard.querySelector(`.parallel-trans-item[data-lang-key="${selectedTransKey}"] .parallel-trans-text`)?.textContent || '';
+            }
 
             let translations = {
                 ur: "—",
@@ -5255,13 +5546,18 @@
                 } catch (e) {}
             }
 
+            const wordTranslit = transliterateArabicText(rawWordText);
             translationArea.innerHTML = `
                 <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--color-border); padding-bottom:8px; margin-bottom:10px; direction:ltr;">
-                    <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                         <span style="font-size:0.75rem; font-weight:700; color:var(--color-text-muted); text-transform:uppercase;">Selected Word</span>
                         <button type="button" id="speakSelectedWordBtn" class="compact-pill-btn btn-secondary" data-word="${rawWordText}" title="Pronounce Arabic Word" style="min-height:26px; padding:2px 8px;">🔊</button>
+                        <button type="button" id="inspectWordRootBtn" class="compact-pill-btn btn-secondary" data-word="${rawWordText}" title="Find Occurrences in Root Analyzer" style="min-height:26px; padding:2px 8px;">🌱 Find Root</button>
                     </div>
-                    <div lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size: 1.85rem; color: var(--color-accent-dark); font-weight:700;">${rawWordText}</div>
+                    <div style="text-align:right;">
+                        <div lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size: 1.85rem; color: var(--color-accent-dark); font-weight:700;">${rawWordText}</div>
+                        ${wordTranslit ? `<div dir="ltr" style="font-size:0.74rem; color:var(--color-text-muted); font-style:italic;">${wordTranslit}</div>` : ''}
+                    </div>
                 </div>
                 <div class="word-breakdown-grid">
                     <div class="word-breakdown-item">
@@ -5295,6 +5591,13 @@
                     playAudioForAyahEnhanced(currentSurah, currentAyah);
                 }
             });
+            document.getElementById('inspectWordRootBtn')?.addEventListener('click', async (e) => {
+                const rawW = normalizeArabicForSearch(e.currentTarget.dataset.word || '').replace(/^(ال|و|ف|ب|ل|ك)/, '');
+                const rootInput = document.getElementById('root-input');
+                if (rootInput) rootInput.value = rawW || e.currentTarget.dataset.word;
+                showSection('roots');
+                await analyzeRoot();
+            });
         }
 
         function handleWordFocus(event) {
@@ -5319,7 +5622,8 @@
 
         async function showWordTooltip(event, isClick = false) {
             clearTimeout(tooltipTimeout);
-            const span = event.target;
+            const span = event.target?.closest ? event.target.closest('.arabic-word') : event.currentTarget;
+            if (!span) return;
             const tooltip = document.getElementById('word-tooltip');
             const wordId = parseInt(span.dataset.wordId, 10);
             if (isNaN(wordId)) {
@@ -5426,6 +5730,8 @@
                 displayThemesList();
                 displayLinkedAyahsForCurrentTheme();
             } else if (sectionId === 'recitation') {
+                const recDateEl = document.getElementById('rec-date');
+                if (recDateEl && !recDateEl.value) recDateEl.value = getISODateString(new Date());
                 loadRecitationLogs();
             } else if (sectionId === 'hifz') {
                 const hifzSurahSelect = document.getElementById('hifz-surah-select');
@@ -5433,9 +5739,12 @@
                     loadHifzForSurah(parseInt(hifzSurahSelect.value, 10));
                 }
             } else if (sectionId === 'goals') {
+                updateKhatamPlannerUI();
                 renderGoalsUI();
             } else if (sectionId === 'reporting') {
                 loadAndDisplayReportData_Enhanced();
+            } else if (sectionId === 'data') {
+                updateOfflineCorpusStatsBadge();
             } else if (sectionId === 'roots' && rootNetwork && typeof rootNetwork.fit === 'function') {
                 setTimeout(() => rootNetwork.fit(), 100);
             }
@@ -5454,18 +5763,34 @@
                 const quran = await getOrSynthesizeAyahRecord(currentSurah, currentAyah);
                 const tafsir = await getData(STORE_TAFSIR, [currentSurah, currentAyah]);
                 if (quran) {
+                    const transKey = document.getElementById('translation-select')?.value || 'urdu';
+                    const tInfo = getTranslationConfig(transKey);
+                    const transText = quran[tInfo.key] || quran.english || '';
                     const cardHTML = `
                         <div class="ayah-card-top">
                             <div class="ayah-number">Surah ${currentSurah}:${currentAyah} (${surahNames[currentSurah - 1]})</div>
+                            <div class="flex-group">
+                                <button type="button" class="compact-pill-btn btn-secondary secondary-prev-ayah-btn" title="Previous Ayah">← Prev</button>
+                                <button type="button" class="compact-pill-btn btn-secondary secondary-next-ayah-btn" title="Next Ayah">Next →</button>
+                            </div>
                         </div>
                         <div class="ayah-arabic">${quran.arabic}</div>
+                        ${transText ? `<div class="ayah-translation" lang="${tInfo.lang}" dir="${tInfo.dir}" style="font-family:${tInfo.font}; font-size:0.95rem; text-align:${tInfo.dir === 'rtl' ? 'right' : 'left'};">${transText}</div>` : ''}
                     `;
-                    if (tafsirAyahDisplay) tafsirAyahDisplay.innerHTML = cardHTML;
+                    if (tafsirAyahDisplay) {
+                        tafsirAyahDisplay.innerHTML = cardHTML;
+                        tafsirAyahDisplay.querySelector('.secondary-prev-ayah-btn')?.addEventListener('click', goToPrevAyah);
+                        tafsirAyahDisplay.querySelector('.secondary-next-ayah-btn')?.addEventListener('click', goToNextAyah);
+                    }
                     if (tafsirNotes) {
                         tafsirNotes.value = tafsir ? tafsir.notes : '';
                         tafsirNotes.setAttribute('dir', detectDirection(tafsirNotes.value));
                     }
-                    if (themeAyahDisplay) themeAyahDisplay.innerHTML = cardHTML;
+                    if (themeAyahDisplay) {
+                        themeAyahDisplay.innerHTML = cardHTML;
+                        themeAyahDisplay.querySelector('.secondary-prev-ayah-btn')?.addEventListener('click', goToPrevAyah);
+                        themeAyahDisplay.querySelector('.secondary-next-ayah-btn')?.addEventListener('click', goToNextAyah);
+                    }
                     if (themeAyahRef) themeAyahRef.textContent = `${currentSurah}:${currentAyah}`;
                     await displayLinkedAyahsForCurrentTheme();
                 }
@@ -5692,7 +6017,12 @@
             }
             themesListElement.innerHTML = '';
             try {
-                const themes = await getAllData(STORE_THEMES);
+                const [themes, allLinks] = await Promise.all([
+                    getAllData(STORE_THEMES),
+                    getAllData(STORE_THEME_AYAHS)
+                ]);
+                const countByTheme = new Map();
+                allLinks.forEach(l => countByTheme.set(l.themeId, (countByTheme.get(l.themeId) || 0) + 1));
                 if (themes.length === 0) {
                     themesListElement.innerHTML = '<li>No themes added yet.</li>';
                 } else {
@@ -5700,9 +6030,14 @@
                         const li = document.createElement('li');
                         const parentThemeObj = theme.parentId ? themes.find(t => t.id === theme.parentId) : null;
                         const parentBadge = parentThemeObj ? `<small style="color:var(--color-text-muted); margin-left:6px;">(Sub-theme of ${parentThemeObj.name})</small>` : '';
+                        const linkCount = countByTheme.get(theme.id) || 0;
                         li.innerHTML = `
-                            <span data-theme-id="${theme.id}" class="view-theme-ayahs" tabindex="0" role="button" aria-label="View ayahs for theme ${theme.name}">${theme.name}${parentBadge}</span>
+                            <div style="flex:1; min-width:0;">
+                                <span data-theme-id="${theme.id}" class="view-theme-ayahs" tabindex="0" role="button" aria-label="View ayahs for theme ${theme.name}">${theme.name} <small style="color:var(--color-accent-dark); font-weight:700;">(${linkCount})</small>${parentBadge}</span>
+                                ${theme.description ? `<div style="font-size:0.78rem; color:var(--color-text-muted); margin-top:2px;">${theme.description}</div>` : ''}
+                            </div>
                             <div class="theme-actions">
+                                <button type="button" data-theme-id="${theme.id}" class="edit-theme-btn btn-secondary" title="Edit theme">Edit</button>
                                 <button type="button" data-theme-id="${theme.id}" class="theme-synthesis-btn" title="Generate synthesis document">Synthesize</button>
                                 <button type="button" data-theme-id="${theme.id}" class="delete-theme-btn btn-danger" aria-label="Delete theme ${theme.name}">Delete</button>
                             </div>
@@ -5712,6 +6047,23 @@
                     themesListElement.querySelectorAll('.view-theme-ayahs').forEach(span => {
                         span.addEventListener('click', handleViewThemeAyahs);
                         span.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') handleViewThemeAyahs(e); });
+                    });
+                    themesListElement.querySelectorAll('.edit-theme-btn').forEach(button => {
+                        button.addEventListener('click', async (e) => {
+                            const tId = parseInt(e.currentTarget.dataset.themeId, 10);
+                            const tObj = await getData(STORE_THEMES, tId);
+                            if (!tObj) return;
+                            const newName = await showPromptModal('Update Theme Name:', tObj.name, 'Edit Theme');
+                            if (newName === null || !newName.trim()) return;
+                            const newDesc = await showPromptModal('Update Theme Description (optional):', tObj.description || '', 'Edit Theme Description');
+                            tObj.name = newName.trim();
+                            if (newDesc !== null) tObj.description = newDesc.trim();
+                            await putData(STORE_THEMES, tObj);
+                            await populateThemeSelects();
+                            await displayThemesList();
+                            await displayLinkedAyahsForCurrentTheme();
+                            showToast(`Updated theme "${tObj.name}"`, 'success');
+                        });
                     });
                     themesListElement.querySelectorAll('.delete-theme-btn').forEach(button => {
                         button.addEventListener('click', handleDeleteTheme);
@@ -5730,8 +6082,10 @@
         async function addTheme() {
             if (!db) return;
             const nameInput = document.getElementById('new-theme-name');
+            const descInput = document.getElementById('new-theme-description');
             const parentSelect = document.getElementById('parent-theme-select');
             const name = nameInput.value.trim();
+            const description = descInput ? descInput.value.trim() : '';
             const parentId = parentSelect.value ? parseInt(parentSelect.value, 10) : null;
             if (!name) {
                 setStatusMessage('theme-manager-status', 'Theme name cannot be empty.', true);
@@ -5739,9 +6093,15 @@
             }
             showLoading("Adding theme...");
             try {
-                await addData(STORE_THEMES, { name, parentId, description: '' });
+                const existingThemes = await getAllData(STORE_THEMES);
+                if (existingThemes.some(t => t.name.trim().toLowerCase() === name.toLowerCase())) {
+                    setStatusMessage('theme-manager-status', `Theme "${name}" already exists.`, true);
+                    return;
+                }
+                await addData(STORE_THEMES, { name, parentId, description });
                 setStatusMessage('theme-manager-status', `Theme "${name}" added.`, false);
                 nameInput.value = '';
+                if (descInput) descInput.value = '';
                 parentSelect.value = '';
                 await populateThemeSelects();
                 await displayThemesList();
@@ -5761,23 +6121,24 @@
             showLoading("Deleting theme...");
             try {
                 await deleteData(STORE_THEMES, themeId);
-                const store = getObjectStore(STORE_THEME_AYAHS, 'readwrite');
-                const index = store.index('themeId');
-                const request = index.openCursor(IDBKeyRange.only(themeId));
-                request.onsuccess = (e) => {
-                    const cursor = e.target.result;
-                    if (cursor) {
-                        cursor.delete();
-                        cursor.continue();
-                    } else {
-                        setStatusMessage('theme-manager-status', 'Theme and linked ayahs deleted.', false);
-                        populateThemeSelects();
-                        displayThemesList();
-                        hideLoading();
-                    }
-                };
+                const [linked, allThemes] = await Promise.all([
+                    getAllDataInRange(STORE_THEME_AYAHS, IDBKeyRange.only(themeId), 'themeId'),
+                    getAllData(STORE_THEMES)
+                ]);
+                for (const link of linked) {
+                    await deleteData(STORE_THEME_AYAHS, link.id);
+                }
+                for (const child of allThemes.filter(t => t.parentId === themeId)) {
+                    child.parentId = null;
+                    await putData(STORE_THEMES, child);
+                }
+                setStatusMessage('theme-manager-status', 'Theme and linked ayahs deleted.', false);
+                await populateThemeSelects();
+                await displayThemesList();
+                await displayLinkedAyahsForCurrentTheme();
             } catch (error) {
                 setStatusMessage('theme-manager-status', 'Failed to delete theme.', true);
+            } finally {
                 hideLoading();
             }
         }
@@ -5856,6 +6217,7 @@
                     listEl.querySelectorAll('.delete-theme-link-btn').forEach(btn => btn.addEventListener('click', handleDeleteThemeLink));
                     listEl.querySelectorAll('.theme-modal-ayah-link').forEach(span => {
                         span.addEventListener('click', handleGoToAyahFromThemeModal);
+                        span.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') handleGoToAyahFromThemeModal(e); });
                     });
                 }
                 document.getElementById('themeAyahsModal').style.display = 'flex';
@@ -5908,8 +6270,32 @@
                     linkedAyahs.sort((a, b) => (a.surah !== b.surah) ? a.surah - b.surah : a.ayah - b.ayah);
                     linkedAyahs.forEach(link => {
                         const li = document.createElement('li');
-                        li.innerHTML = `<strong>S ${link.surah}:${link.ayah}</strong> ${link.notes ? `- <em>${link.notes}</em>` : ''}`;
+                        li.innerHTML = `
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <div>
+                                    <strong class="item-surah-ayah inline-theme-ayah-link" data-surah="${link.surah}" data-ayah="${link.ayah}" style="cursor:pointer; color:var(--color-accent-dark);">Surah ${link.surah}:${link.ayah} (${surahNames[link.surah - 1]})</strong>
+                                    ${link.notes ? ` - <em>${link.notes}</em>` : ''}
+                                </div>
+                                <div class="flex-group">
+                                    <button type="button" class="compact-pill-btn btn-secondary inline-theme-ayah-link" data-surah="${link.surah}" data-ayah="${link.ayah}">Open →</button>
+                                    <button type="button" data-link-id="${link.id}" class="delete-inline-theme-link-btn btn-danger compact-pill-btn">Unlink</button>
+                                </div>
+                            </div>
+                        `;
                         listEl.appendChild(li);
+                    });
+                    listEl.querySelectorAll('.inline-theme-ayah-link').forEach(el => {
+                        el.addEventListener('click', async (e) => {
+                            const s = parseInt(e.currentTarget.dataset.surah, 10);
+                            const a = parseInt(e.currentTarget.dataset.ayah, 10);
+                            if (!isNaN(s) && !isNaN(a)) {
+                                await loadAyah(s, a);
+                                showSection('quran');
+                            }
+                        });
+                    });
+                    listEl.querySelectorAll('.delete-inline-theme-link-btn').forEach(btn => {
+                        btn.addEventListener('click', handleDeleteThemeLink);
                     });
                 }
             } catch (error) {
@@ -6062,6 +6448,61 @@
         /* --------------------------------------------------------------------------
            10. ROOT WORD ANALYZER & CONCORDANCE
            -------------------------------------------------------------------------- */
+        function renderRootOccurrenceItems(occurrences, container, rootTerm, matchedRootRef, limit = 50) {
+            container.innerHTML = '';
+            const slice = occurrences.slice(0, limit);
+            slice.forEach(occ => {
+                const li = document.createElement('li');
+                const highlightedCtx = occ.context.split(/\s+/).map(w => w === occ.word ? `<mark>${w}</mark>` : w).join(' ');
+                li.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <strong>Surah ${occ.surah}:${occ.ayah} (${surahNames[occ.surah - 1]})</strong> — Word: <span lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size:1.35em; color:var(--color-accent-dark); font-weight:700;">${occ.word}</span>
+                        </div>
+                        <div class="flex-group">
+                            <button type="button" class="compact-pill-btn btn-secondary pin-root-occ-btn" data-surah="${occ.surah}" data-ayah="${occ.ayah}" data-word="${occ.word}">📌 Pin Verse</button>
+                            <button type="button" class="compact-pill-btn jump-root-occ-btn" data-surah="${occ.surah}" data-ayah="${occ.ayah}">Go to Ayah →</button>
+                        </div>
+                    </div>
+                    <div class="result-context" lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size:1.45rem;">${highlightedCtx}</div>
+                `;
+                container.appendChild(li);
+            });
+            if (occurrences.length > limit) {
+                const moreLi = document.createElement('li');
+                moreLi.style.textAlign = 'center';
+                moreLi.innerHTML = `<button type="button" class="btn-secondary compact-pill-btn show-more-root-btn">Showing ${limit} of ${occurrences.length} — Load Next 100</button>`;
+                moreLi.querySelector('.show-more-root-btn').addEventListener('click', () => {
+                    renderRootOccurrenceItems(occurrences, container, rootTerm, matchedRootRef, limit + 100);
+                });
+                container.appendChild(moreLi);
+            }
+            container.querySelectorAll('.jump-root-occ-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const s = parseInt(e.currentTarget.dataset.surah, 10);
+                    const a = parseInt(e.currentTarget.dataset.ayah, 10);
+                    await loadAyah(s, a);
+                    showSection('quran');
+                });
+            });
+            container.querySelectorAll('.pin-root-occ-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const s = parseInt(e.currentTarget.dataset.surah, 10);
+                    const a = parseInt(e.currentTarget.dataset.ayah, 10);
+                    const w = e.currentTarget.dataset.word;
+                    let rootRec = matchedRootRef.value;
+                    if (!rootRec) {
+                        const newId = await addData(STORE_ROOTS, { root: rootTerm, description: document.getElementById('root-description').value.trim() });
+                        rootRec = { id: newId, root: rootTerm };
+                        matchedRootRef.value = rootRec;
+                        await displaySavedRootsList();
+                    }
+                    await addData(STORE_ROOT_AYAHS, { rootId: rootRec.id, surah: s, ayah: a, word: w });
+                    showToast(`Pinned Surah ${s}:${a} (${w}) to Root ${rootTerm}`, 'success');
+                });
+            });
+        }
+
         async function analyzeRoot() {
             if (!db) return;
             const rootInput = document.getElementById('root-input');
@@ -6094,29 +6535,33 @@
             showLoading(`Analyzing root "${rootTerm}"...`);
             try {
                 const savedRoots = await getAllData(STORE_ROOTS);
-                const matchedRoot = savedRoots.find(r => r.root === rootTerm);
-                if (matchedRoot && matchedRoot.description) {
-                    document.getElementById('root-description').value = matchedRoot.description;
+                const matchedRootRef = { value: savedRoots.find(r => r.root === rootTerm) || null };
+                if (matchedRootRef.value && matchedRootRef.value.description) {
+                    document.getElementById('root-description').value = matchedRootRef.value.description;
                 }
+
+                const rootTermPatternPart = rootTerm.replace(/[ًٌٍََُِِّْٰٓۡٔؒ\u0640\u06D6-\u06ED]/g, "")
+                    .replace(/ؤ|و/g, "(و|ؤ)")
+                    .replace(/ك|ک/g, "(ك|ک)")
+                    .replace(/آ|ا|أ|إ|ٱ/g, "(آ|ا|أ|إ|ٱ)")
+                    .replace(/ى|ی|ي/g, "(ى|ی|ي)")
+                    .replace(/ہ|ھ|ة|ۃ|ه/g, "(ہ|ھ|ة|ۃ|ه)");
+                const flexibleRootPatternStr = rootTermPatternPart
+                    .replace(/\s+/g, ".{0,2}")
+                    .replace(/-/g, ".{0,2}")
+                    .replace(/۔/g, ".{0,2}");
+                const flexibleRegex = new RegExp(flexibleRootPatternStr);
+                const strictRootPatternStr = rootTermPatternPart.replace(/[\s\-۔]/g, "");
+                const strictRegex = new RegExp(strictRootPatternStr);
+
                 const allAyahs = await getAllData(STORE_QURAN);
+                allAyahs.sort((a, b) => (a.surah !== b.surah) ? a.surah - b.surah : a.ayah - b.ayah);
                 const foundOccurrences = [];
                 allAyahs.forEach(ayahData => {
                     const words = ayahData.arabic.split(/\s+/);
                     words.forEach(word => {
-                        const wordClean = word.replace(/[ًٌٍََُِِّْٰٓۡٔؒ]/g, "");
-                        const rootTermPatternPart = rootTerm.replace(/[ًٌٍََُِِّْٰٓۡٔؒ]/g, "")
-                            .replace(/ؤ|و/g, "(و|ؤ)")
-                            .replace(/ك|ک/g, "(ك|ک)")
-                            .replace(/آ|ا|أ|إ|ٱ/g, "(آ|ا|أ|إ|ٱ)")
-                            .replace(/ى|ی|ي/g, "(ى|ی|ي)")
-                            .replace(/ہ|ھ|ة|ۃ|ه/g, "(ہ|ھ|ة|ۃ|ه)");
-                        const flexibleRootPatternStr = rootTermPatternPart
-                            .replace(/ /g, ".{0,2}")
-                            .replace(/-/g, ".{0,2}")
-                            .replace(/۔/g, ".{0,2}");
-                        const flexibleRegex = new RegExp(flexibleRootPatternStr);
-                        const strictRootPatternStr = rootTermPatternPart.replace(/[ \-۔]/g, "");
-                        if (flexibleRegex.test(wordClean) || wordClean.includes(strictRootPatternStr)) {
+                        const wordClean = word.replace(/[ًٌٍََُِِّْٰٓۡٔؒ\u0640\u06D6-\u06ED]/g, "");
+                        if (flexibleRegex.test(wordClean) || strictRegex.test(wordClean)) {
                             foundOccurrences.push({
                                 surah: ayahData.surah,
                                 ayah: ayahData.ayah,
@@ -6133,46 +6578,7 @@
                 } else {
                     setStatusMessage('root-status', `Found ${allRootOccurrencesCache.length} occurrences for "${rootTerm}".`, false);
                     if (currentViewMode === 'list') {
-                        occurrencesListElement.innerHTML = '';
-                        allRootOccurrencesCache.forEach(occ => {
-                            const li = document.createElement('li');
-                            li.innerHTML = `
-                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                                    <div>
-                                        <strong>Surah ${occ.surah}:${occ.ayah} (${surahNames[occ.surah - 1]})</strong> — Word: <span lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size:1.35em; color:var(--color-accent-dark); font-weight:700;">${occ.word}</span>
-                                    </div>
-                                    <div class="flex-group">
-                                        <button type="button" class="compact-pill-btn btn-secondary pin-root-occ-btn" data-surah="${occ.surah}" data-ayah="${occ.ayah}" data-word="${occ.word}">📌 Pin Verse</button>
-                                        <button type="button" class="compact-pill-btn jump-root-occ-btn" data-surah="${occ.surah}" data-ayah="${occ.ayah}">Go to Ayah →</button>
-                                    </div>
-                                </div>
-                                <div class="result-context" lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size:1.45rem;">${occ.context}</div>
-                            `;
-                            occurrencesListElement.appendChild(li);
-                        });
-                        occurrencesListElement.querySelectorAll('.jump-root-occ-btn').forEach(btn => {
-                            btn.addEventListener('click', async (e) => {
-                                const s = parseInt(e.currentTarget.dataset.surah, 10);
-                                const a = parseInt(e.currentTarget.dataset.ayah, 10);
-                                await loadAyah(s, a);
-                                showSection('quran');
-                            });
-                        });
-                        occurrencesListElement.querySelectorAll('.pin-root-occ-btn').forEach(btn => {
-                            btn.addEventListener('click', async (e) => {
-                                const s = parseInt(e.currentTarget.dataset.surah, 10);
-                                const a = parseInt(e.currentTarget.dataset.ayah, 10);
-                                const w = e.currentTarget.dataset.word;
-                                let rootRec = matchedRoot;
-                                if (!rootRec) {
-                                    const newId = await addData(STORE_ROOTS, { root: rootTerm, description: document.getElementById('root-description').value.trim() });
-                                    rootRec = { id: newId, root: rootTerm };
-                                    await displaySavedRootsList();
-                                }
-                                await addData(STORE_ROOT_AYAHS, { rootId: rootRec.id, surah: s, ayah: a, word: w });
-                                showToast(`Pinned Surah ${s}:${a} (${w}) to Root ${rootTerm}`, 'success');
-                            });
-                        });
+                        renderRootOccurrenceItems(allRootOccurrencesCache, occurrencesListElement, rootTerm, matchedRootRef, 50);
                     } else {
                         updateRootGraphView();
                         paginationControls.style.display = (allRootOccurrencesCache.length > rootGraphItemsPerPage) ? 'flex' : 'none';
@@ -6221,6 +6627,10 @@
                     btn.addEventListener('click', async (e) => {
                         const id = parseInt(e.currentTarget.dataset.id, 10);
                         await deleteData(STORE_ROOTS, id);
+                        const linked = await getAllDataInRange(STORE_ROOT_AYAHS, IDBKeyRange.only(id), 'rootId');
+                        for (const item of linked) {
+                            await deleteData(STORE_ROOT_AYAHS, item.id);
+                        }
                         await displaySavedRootsList();
                         showToast('Saved root removed.', 'info');
                     });
@@ -6351,9 +6761,22 @@
                 if (params.nodes.length > 0) {
                     const clickedNodeData = visNodes.get(params.nodes[0]);
                     if (clickedNodeData) {
-                        clickPopupEl.innerHTML = clickedNodeData.isCentralRoot
-                            ? `<h4>Root: ${clickedNodeData.label}</h4><p>${document.getElementById('root-description').value || 'No description saved.'}</p>`
-                            : `<h4>${clickedNodeData.details_word} (S${clickedNodeData.details_surah}:A${clickedNodeData.details_ayah})</h4><p>${clickedNodeData.details_context}</p>`;
+                        if (clickedNodeData.isCentralRoot) {
+                            clickPopupEl.innerHTML = `<h4>Root: ${clickedNodeData.label}</h4><p>${document.getElementById('root-description').value || 'No description saved.'}</p>`;
+                        } else {
+                            clickPopupEl.innerHTML = `
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                                    <h4 style="margin:0;">${clickedNodeData.details_word} (S${clickedNodeData.details_surah}:A${clickedNodeData.details_ayah})</h4>
+                                    <button type="button" class="compact-pill-btn popup-jump-ayah-btn">Go to Ayah →</button>
+                                </div>
+                                <p lang="ar" dir="rtl" style="font-family:var(--font-arabic); font-size:1.25rem;">${clickedNodeData.details_context}</p>
+                            `;
+                            clickPopupEl.querySelector('.popup-jump-ayah-btn')?.addEventListener('click', async () => {
+                                clickPopupEl.style.display = 'none';
+                                await loadAyah(clickedNodeData.details_surah, clickedNodeData.details_ayah);
+                                showSection('quran');
+                            });
+                        }
                         clickPopupEl.style.display = 'block';
                     }
                 } else {
@@ -6392,10 +6815,21 @@
                                     <span style="font-size:0.86rem; color:var(--color-text-secondary);">Qari: ${log.qari || 'N/A'} | Date: ${log.date || 'N/A'}</span>
                                     ${log.notes ? `<div style="margin-top:4px; font-style:italic; font-size:0.9rem;">"${log.notes}"</div>` : ''}
                                 </div>
-                                <button type="button" data-log-id="${log.id}" class="delete-recitation-btn btn-danger compact-pill-btn">Delete</button>
+                                <div class="flex-group">
+                                    <button type="button" data-surah="${log.surah}" data-ayah="${log.ayahStart || 1}" class="open-recitation-ayah-btn btn-secondary compact-pill-btn">Open →</button>
+                                    <button type="button" data-log-id="${log.id}" class="delete-recitation-btn btn-danger compact-pill-btn">Delete</button>
+                                </div>
                             </div>
                         `;
                         listEl.appendChild(li);
+                    });
+                    listEl.querySelectorAll('.open-recitation-ayah-btn').forEach(btn => {
+                        btn.addEventListener('click', async (e) => {
+                            const s = parseInt(e.currentTarget.dataset.surah, 10);
+                            const a = parseInt(e.currentTarget.dataset.ayah, 10);
+                            await loadAyah(s, a);
+                            showSection('quran');
+                        });
                     });
                     listEl.querySelectorAll('.delete-recitation-btn').forEach(btn => btn.addEventListener('click', handleDeleteRecitationLog));
                 }
@@ -6540,6 +6974,7 @@
                             ${ayahData.status === 'memorized' ? `<button type="button" data-surah="${surah}" data-ayah="${i}" class="record-review-btn compact-pill-btn btn-secondary">Record Review</button>` : ''}
                             <button type="button" data-surah="${surah}" data-ayah="${i}" class="view-hifz-notes-btn compact-pill-btn btn-secondary">Notes</button>
                             <button type="button" data-surah="${surah}" data-ayah="${i}" class="play-hifz-ayah-btn compact-pill-btn btn-secondary" title="Listen Recitation">🔊</button>
+                            <button type="button" data-surah="${surah}" data-ayah="${i}" class="open-hifz-ayah-btn compact-pill-btn btn-secondary" title="Open in Quran Viewer">Open →</button>
                         </div>
                     `;
                     listEl.appendChild(card);
@@ -6555,6 +6990,14 @@
                         const s = parseInt(e.currentTarget.dataset.surah, 10);
                         const a = parseInt(e.currentTarget.dataset.ayah, 10);
                         playAudioForAyahEnhanced(s, a);
+                    });
+                });
+                listEl.querySelectorAll('.open-hifz-ayah-btn').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const s = parseInt(e.currentTarget.dataset.surah, 10);
+                        const a = parseInt(e.currentTarget.dataset.ayah, 10);
+                        await loadAyah(s, a);
+                        showSection('quran');
                     });
                 });
                 listEl.querySelectorAll('.set-hifz-status-btn').forEach(btn => btn.addEventListener('click', handleSetHifzStatus));
@@ -6595,6 +7038,7 @@
                 await putData(STORE_HIFZ, existing);
                 setStatusMessage('hifz-status', `Status updated for ${surah}:${ayah}.`, false);
                 await loadHifzForSurah(surah);
+                await updateQuickWorkflowBarState();
             } catch (error) {
                 setStatusMessage('hifz-status', 'Failed to update status.', true);
             }
@@ -6641,8 +7085,84 @@
            -------------------------------------------------------------------------- */
         function highlightMatch(text, searchTerm) {
             if (!text || !searchTerm) return text;
+            const normQuery = normalizeArabicForSearch(searchTerm).trim();
+            if (/[\u0600-\u06FF]/.test(searchTerm) && normQuery) {
+                return String(text).split(/(\s+)/).map(tok => {
+                    if (!tok.trim()) return tok;
+                    return normalizeArabicForSearch(tok).includes(normQuery) ? `<mark>${tok}</mark>` : tok;
+                }).join('');
+            }
             const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
             return text.replace(regex, '<mark>$1</mark>');
+        }
+
+        function renderSearchResultBatch(results, searchTerm, searchResultsList, limit = 50) {
+            searchResultsList.innerHTML = '';
+            results.slice(0, limit).forEach(result => {
+                const li = document.createElement('li');
+                let bodyHTML = '';
+                if (result.type === 'Quran') {
+                    const transHTML = (result.transBlocks || []).map(tb => `
+                        <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--color-border);">
+                            <div dir="ltr" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--color-text-muted); text-align:left;">${tb.label}</div>
+                            <div lang="${tb.lang}" dir="${tb.dir}" style="font-family:${tb.font}; text-align:${tb.dir === 'rtl' ? 'right' : 'left'}; line-height:1.85;">${highlightMatch(tb.text, searchTerm)}</div>
+                        </div>
+                    `).join('');
+                    bodyHTML = `
+                        <div class="result-context" lang="ar" dir="rtl" style="font-family:var(--font-arabic); font-size:1.45rem; text-align:right; line-height:2;">${highlightMatch(result.arabicText, searchTerm)}</div>
+                        ${transHTML}
+                    `;
+                } else {
+                    const cDir = detectDirection(result.context || '');
+                    bodyHTML = `<div class="result-context" dir="${cDir}" style="text-align:${cDir === 'rtl' ? 'right' : 'left'};">${highlightMatch(result.context, searchTerm)}</div>`;
+                }
+                let actionHTML = '';
+                if (result.surah && result.ayah) {
+                    actionHTML = `<button type="button" data-surah="${result.surah}" data-ayah="${result.ayah}" class="go-to-ayah-btn compact-pill-btn">Go to Ayah</button>`;
+                } else if (result.actionSection) {
+                    actionHTML = `<button type="button" data-action-section="${result.actionSection}" data-action-value="${(result.actionValue || '').replace(/"/g, '&quot;')}" class="go-to-section-btn compact-pill-btn btn-secondary">Open →</button>`;
+                }
+                li.innerHTML = `
+                    <div dir="ltr" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong>${result.type}: <bdi>${result.ref}</bdi> <span style="font-weight:normal; color:var(--color-text-muted);">(${result.source})</span></strong>
+                        ${actionHTML}
+                    </div>
+                    ${bodyHTML}
+                `;
+                searchResultsList.appendChild(li);
+            });
+            if (results.length > limit) {
+                const moreLi = document.createElement('li');
+                moreLi.style.textAlign = 'center';
+                moreLi.innerHTML = `<button type="button" class="btn-secondary compact-pill-btn show-more-search-btn">Showing ${limit} of ${results.length} results — Show Next 100</button>`;
+                moreLi.querySelector('.show-more-search-btn').addEventListener('click', () => {
+                    renderSearchResultBatch(results, searchTerm, searchResultsList, limit + 100);
+                });
+                searchResultsList.appendChild(moreLi);
+            }
+            searchResultsList.querySelectorAll('.go-to-ayah-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const s = parseInt(e.currentTarget.getAttribute('data-surah'), 10);
+                    const a = parseInt(e.currentTarget.getAttribute('data-ayah'), 10);
+                    if (!isNaN(s) && !isNaN(a)) {
+                        await loadAyah(s, a);
+                        showSection('quran');
+                    }
+                });
+            });
+            searchResultsList.querySelectorAll('.go-to-section-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const sec = e.currentTarget.dataset.actionSection;
+                    const val = e.currentTarget.dataset.actionValue;
+                    if (sec === 'roots' && val) {
+                        document.getElementById('root-input').value = val;
+                        showSection('roots');
+                        await analyzeRoot();
+                    } else if (sec) {
+                        showSection(sec);
+                    }
+                });
+            });
         }
 
         async function performSearch() {
@@ -6662,12 +7182,13 @@
             showLoading(`Searching for "${searchTerm}"...`);
             try {
                 const results = [];
+                const normalizedTerm = normalizeArabicForSearch(searchTerm);
                 if (searchScopes.includes('quran-arabic') || searchScopes.includes('quran-translation')) {
                     const allAyahs = await getAllData(STORE_QURAN);
+                    allAyahs.sort((a, b) => (a.surah !== b.surah) ? a.surah - b.surah : a.ayah - b.ayah);
                     allAyahs.forEach(ayah => {
-                        const cleanTerm = searchTerm.replace(/[ًٌٍََُِِّْٰٓۡٔؒ]/g, "");
                         const matchArabic = searchScopes.includes('quran-arabic') &&
-                            ayah.arabic.toLowerCase().replace(/[ًٌٍََُِِّْٰٓۡٔؒ]/g, "").includes(cleanTerm);
+                            normalizeArabicForSearch(ayah.arabic).toLowerCase().includes(normalizedTerm);
                         let matchTranslation = false;
                         let translationSource = '';
                         const matchingTransBlocks = [];
@@ -6675,7 +7196,7 @@
                             const translationConfigs = window.appManifest.filter(f => f.file_type === 'quran_translation');
                             translationConfigs.forEach(config => {
                                 const langKey = config.key;
-                                if (ayah[langKey] && ayah[langKey].toLowerCase().includes(cleanTerm)) {
+                                if (ayah[langKey] && ayah[langKey].toLowerCase().includes(searchTerm)) {
                                     matchTranslation = true;
                                     translationSource = config.label;
                                     matchingTransBlocks.push({
@@ -6714,7 +7235,7 @@
                     const themesMap = new Map(allThemes.map(t => [t.id, t.name]));
                     allThemes.forEach(t => {
                         if (t.name.toLowerCase().includes(searchTerm) || (t.description && t.description.toLowerCase().includes(searchTerm))) {
-                            results.push({ type: 'Theme', ref: `Theme: ${t.name}`, context: t.description || t.name, source: 'Theme' });
+                            results.push({ type: 'Theme', ref: `Theme: ${t.name}`, context: t.description || t.name, source: 'Theme', actionSection: 'themes' });
                         }
                     });
                     allLinks.forEach(l => {
@@ -6726,16 +7247,16 @@
                 if (searchScopes.includes('roots')) {
                     const allRoots = await getAllData(STORE_ROOTS);
                     allRoots.forEach(r => {
-                        if (r.description && r.description.toLowerCase().includes(searchTerm)) {
-                            results.push({ type: 'Root', ref: `Root: ${r.root}`, context: r.description, source: 'Root Notes' });
+                        if (r.root.includes(searchTerm) || (r.description && r.description.toLowerCase().includes(searchTerm))) {
+                            results.push({ type: 'Root', ref: `Root: ${r.root}`, context: r.description || r.root, source: 'Root Notes', actionSection: 'roots', actionValue: r.root });
                         }
                     });
                 }
                 if (searchScopes.includes('recitation')) {
                     const allRec = await getAllData(STORE_RECITATIONS);
                     allRec.forEach(log => {
-                        if (log.notes && log.notes.toLowerCase().includes(searchTerm)) {
-                            results.push({ type: 'Recitation Log', ref: `Surah ${log.surah}`, context: log.notes, source: 'Recitation Notes' });
+                        if ((log.notes && log.notes.toLowerCase().includes(searchTerm)) || (log.qari && log.qari.toLowerCase().includes(searchTerm))) {
+                            results.push({ type: 'Recitation Log', ref: `Surah ${log.surah}`, surah: log.surah, ayah: log.ayahStart || 1, context: log.notes || log.qari, source: 'Recitation Notes' });
                         }
                     });
                 }
@@ -6753,43 +7274,7 @@
                     setStatusMessage('search-status', `No results found for "${searchTerm}".`, false);
                 } else {
                     setStatusMessage('search-status', `Found ${results.length} results for "${searchTerm}".`, false);
-                    results.forEach(result => {
-                        const li = document.createElement('li');
-                        let bodyHTML = '';
-                        if (result.type === 'Quran') {
-                            const transHTML = (result.transBlocks || []).map(tb => `
-                                <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--color-border);">
-                                    <div dir="ltr" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--color-text-muted); text-align:left;">${tb.label}</div>
-                                    <div lang="${tb.lang}" dir="${tb.dir}" style="font-family:${tb.font}; text-align:${tb.dir === 'rtl' ? 'right' : 'left'}; line-height:1.85;">${highlightMatch(tb.text, searchTerm)}</div>
-                                </div>
-                            `).join('');
-                            bodyHTML = `
-                                <div class="result-context" lang="ar" dir="rtl" style="font-family:var(--font-arabic); font-size:1.45rem; text-align:right; line-height:2;">${highlightMatch(result.arabicText, searchTerm)}</div>
-                                ${transHTML}
-                            `;
-                        } else {
-                            const cDir = detectDirection(result.context || '');
-                            bodyHTML = `<div class="result-context" dir="${cDir}" style="text-align:${cDir === 'rtl' ? 'right' : 'left'};">${highlightMatch(result.context, searchTerm)}</div>`;
-                        }
-                        li.innerHTML = `
-                            <div dir="ltr" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                                <strong>${result.type}: <bdi>${result.ref}</bdi> <span style="font-weight:normal; color:var(--color-text-muted);">(${result.source})</span></strong>
-                                ${result.surah && result.ayah ? `<button type="button" data-surah="${result.surah}" data-ayah="${result.ayah}" class="go-to-ayah-btn compact-pill-btn">Go to Ayah</button>` : ''}
-                            </div>
-                            ${bodyHTML}
-                        `;
-                        searchResultsList.appendChild(li);
-                    });
-                    searchResultsList.querySelectorAll('.go-to-ayah-btn').forEach(btn => {
-                        btn.addEventListener('click', async (e) => {
-                            const s = parseInt(e.currentTarget.getAttribute('data-surah'), 10);
-                            const a = parseInt(e.currentTarget.getAttribute('data-ayah'), 10);
-                            if (!isNaN(s) && !isNaN(a)) {
-                                await loadAyah(s, a);
-                                showSection('quran');
-                            }
-                        });
-                    });
+                    renderSearchResultBatch(results, searchTerm, searchResultsList, 50);
                 }
             } catch (error) {
                 setStatusMessage('search-status', 'Failed to perform search.', true);
@@ -6832,27 +7317,25 @@
             try {
                 const text = await file.text();
                 const data = JSON.parse(text);
-                const userStores = [STORE_TAFSIR, STORE_THEMES, STORE_THEME_AYAHS, STORE_ROOTS, STORE_ROOT_AYAHS, STORE_RECITATIONS, STORE_HIFZ];
+                const userStores = [STORE_TAFSIR, STORE_THEMES, STORE_THEME_AYAHS, STORE_ROOTS, STORE_ROOT_AYAHS, STORE_RECITATIONS, STORE_HIFZ, 'goals'];
                 const transaction = db.transaction(userStores, 'readwrite');
                 transaction.oncomplete = async () => {
                     setStatusMessage('import-status', 'Data imported successfully.', false);
                     await loadAyah(currentSurah, currentAyah);
-                    displayThemesList();
-                    loadRecitationLogs();
+                    await populateThemeSelects();
+                    await displayThemesList();
+                    await displaySavedRootsList();
+                    await renderSavedTafsirNotebook();
+                    await loadRecitationLogs();
+                    await renderGoalsUI();
                     hideLoading();
                 };
                 for (const storeName of userStores) {
+                    const store = transaction.objectStore(storeName);
+                    store.clear();
                     if (Array.isArray(data[storeName])) {
-                        const store = transaction.objectStore(storeName);
-                        store.clear();
                         data[storeName].forEach(item => {
-                            if ([STORE_THEMES, STORE_THEME_AYAHS, STORE_ROOTS, STORE_ROOT_AYAHS, STORE_RECITATIONS].includes(storeName)) {
-                                const newItem = { ...item };
-                                delete newItem.id;
-                                store.add(newItem);
-                            } else {
-                                store.put(item);
-                            }
+                            store.put(item);
                         });
                     }
                 }
@@ -6870,14 +7353,18 @@
             try {
                 const userStores = [STORE_TAFSIR, STORE_THEMES, STORE_THEME_AYAHS, STORE_ROOTS, STORE_ROOT_AYAHS, STORE_RECITATIONS, STORE_HIFZ, 'goals'];
                 const transaction = db.transaction(userStores, 'readwrite');
-                transaction.oncomplete = () => {
+                transaction.oncomplete = async () => {
                     setStatusMessage('clear-status', 'All personal data cleared.', false);
                     document.getElementById('tafsir-notes').value = '';
                     document.getElementById('themes-list').innerHTML = '<li>No themes added yet.</li>';
                     document.getElementById('root-occurrences-list').innerHTML = '<li>Enter a root word and click "Analyze Root".</li>';
                     document.getElementById('recitations-list').innerHTML = '<li>No entries logged yet.</li>';
                     document.getElementById('hifz-ayahs-list').innerHTML = '<p class="text-center">Select a Surah to track Hifz progress.</p>';
-                    populateThemeSelects();
+                    await populateThemeSelects();
+                    await displaySavedRootsList();
+                    await renderSavedTafsirNotebook();
+                    await renderGoalsUI();
+                    await updateQuickWorkflowBarState();
                     hideLoading();
                 };
                 userStores.forEach(storeName => transaction.objectStore(storeName).clear());
@@ -6896,15 +7383,24 @@
             const tafsirData = await getData(STORE_TAFSIR, [surah, ayah]);
             modal.querySelector('.modal-ayah-ref').textContent = `${surah}:${ayah}`;
             modal.querySelector('.ayah-context').textContent = ayahData.arabic;
-            modal.querySelector('#quickTafsirText').value = tafsirData?.notes || '';
+            const ta = modal.querySelector('#quickTafsirText');
+            ta.value = tafsirData?.notes || '';
+            ta.setAttribute('dir', detectDirection(ta.value));
             modal.style.display = 'flex';
+            setTimeout(() => ta.focus(), 50);
             document.getElementById('saveQuickTafsirBtn').onclick = async () => {
-                const notes = document.getElementById('quickTafsirText').value;
-                await putData(STORE_TAFSIR, { surah, ayah, notes });
-                showToast(`Tafsir saved for ${surah}:${ayah}`, 'success');
+                const notes = ta.value.trim();
+                if (!notes) {
+                    await deleteData(STORE_TAFSIR, [surah, ayah]);
+                    showToast(`Cleared Tafsir for ${surah}:${ayah}`, 'info');
+                } else {
+                    await putData(STORE_TAFSIR, { surah, ayah, notes });
+                    showToast(`Tafsir saved for ${surah}:${ayah}`, 'success');
+                }
                 modal.style.display = 'none';
                 await updateTafsirAndThemeViews();
-            await updateQuickWorkflowBarState();
+                await renderSavedTafsirNotebook(document.getElementById('tafsir-notebook-search')?.value || '');
+                await updateQuickWorkflowBarState();
             };
         }
 
@@ -6938,6 +7434,8 @@
                 }
                 showToast(`Theme links updated for ${surah}:${ayah}`, 'success');
                 modal.style.display = 'none';
+                await displayThemesList();
+                await displayLinkedAyahsForCurrentTheme();
             };
         }
 
@@ -6946,7 +7444,7 @@
             const ayahData = await getOrSynthesizeAyahRecord(surah, ayah);
             modal.querySelector('.modal-ayah-ref').textContent = `${surah}:${ayah}`;
             modal.querySelector('.ayah-context').textContent = ayahData.arabic;
-            document.getElementById('quickRecitationQari').value = '';
+            document.getElementById('quickRecitationQari').value = document.getElementById('mainQariSelect')?.selectedOptions[0]?.textContent || '';
             document.getElementById('quickRecitationNotes').value = '';
             modal.style.display = 'flex';
             document.getElementById('saveQuickRecitationBtn').onclick = async () => {
@@ -6960,6 +7458,7 @@
                 });
                 showToast(`Recitation logged for ${surah}:${ayah}`, 'success');
                 modal.style.display = 'none';
+                await loadRecitationLogs();
             };
         }
 
@@ -6977,16 +7476,25 @@
                 btn.disabled = (btn.dataset.status === currentStatus);
                 btn.onclick = async (e) => {
                     const newStatus = e.currentTarget.dataset.status;
-                    const existing = hifzData || { surah, ayah, status: 'not-started', notes: '' };
+                    const existing = hifzData || { surah, ayah, status: 'not-started', lastReviewDate: null, nextReviewDate: null, reviewCount: 0, notes: '' };
                     existing.status = newStatus;
-                    if (newStatus === 'memorized' && !existing.lastReviewDate) {
+                    if (newStatus !== 'memorized') {
+                        existing.lastReviewDate = null;
+                        existing.nextReviewDate = null;
+                        existing.reviewCount = 0;
+                    } else if (!existing.lastReviewDate) {
                         existing.lastReviewDate = new Date().toISOString().split('T')[0];
                         existing.reviewCount = 0;
                         existing.nextReviewDate = calculateNextReview(existing.lastReviewDate, 0);
                     }
                     await putData(STORE_HIFZ, existing);
-                    showToast(`Hifz status set to ${newStatus}`, 'success');
+                    showToast(`Hifz status set to ${newStatus.replace('-', ' ')}`, 'success');
                     modal.style.display = 'none';
+                    await updateQuickWorkflowBarState();
+                    const activeHifzSurah = parseInt(document.getElementById('hifz-surah-select')?.value, 10);
+                    if (document.getElementById('hifz')?.classList.contains('active') && activeHifzSurah === surah) {
+                        await loadHifzForSurah(surah);
+                    }
                 };
             });
             modal.style.display = 'flex';
@@ -7339,11 +7847,56 @@
             document.getElementById('modalGoalTitle').textContent = `Details for: ${goal.title}`;
             const contentEl = document.getElementById('modalGoalContent');
             modal.style.display = 'flex';
-            const allReadingLogs = await getAllData(STORE_RECITATIONS);
+            const [allReadingLogs, allHifz, allTafsir, allThemeAyahs] = await Promise.all([
+                getAllData(STORE_RECITATIONS),
+                getAllData(STORE_HIFZ),
+                getAllData(STORE_TAFSIR),
+                getAllData(STORE_THEME_AYAHS)
+            ]);
             let detailHTML = '<ul class="detail-list">';
-            if (goal.type.includes('surah') && !goal.type.includes('recurring')) {
+            if (goal.type === 'memorize_surah') {
+                const memMap = new Set(allHifz.filter(h => h.surah === goal.targetSurah && h.status === 'memorized').map(h => h.ayah));
+                const total = surahAyahCounts[goal.targetSurah] || 7;
+                for (let i = 1; i <= Math.min(total, 50); i++) {
+                    const done = memMap.has(i);
+                    detailHTML += `<li class="detail-item"><a href="#" class="goal-detail-jump-link" data-surah="${goal.targetSurah}" data-ayah="${i}">Surah ${goal.targetSurah}:${i}</a><span class="detail-item-status status-${done ? 'complete' : 'incomplete'}">${done ? 'Memorized' : 'Remaining'}</span></li>`;
+                }
+            } else if (goal.type === 'tafsir_juz') {
+                const ayahsInJuz = getAyahsForJuz(goal.targetJuz || 1);
+                const tafsirKeys = new Set(allTafsir.map(t => `${t.surah}:${t.ayah}`));
+                ayahsInJuz.slice(0, 50).forEach(a => {
+                    const done = tafsirKeys.has(`${a.surah}:${a.ayah}`);
+                    detailHTML += `<li class="detail-item"><a href="#" class="goal-detail-jump-link" data-surah="${a.surah}" data-ayah="${a.ayah}">Surah ${a.surah}:${a.ayah}</a><span class="detail-item-status status-${done ? 'complete' : 'incomplete'}">${done ? 'Noted' : 'Pending'}</span></li>`;
+                });
+            } else if (goal.type === 'link_theme') {
+                const linked = allThemeAyahs.filter(ta => ta.themeId === goal.targetTheme);
+                if (linked.length === 0) {
+                    detailHTML += `<li class="detail-item"><span>No Ayahs linked to this theme yet</span><span class="detail-item-status status-incomplete">0 / ${goal.targetCount || 10}</span></li>`;
+                } else {
+                    linked.slice(0, 50).forEach(ta => {
+                        detailHTML += `<li class="detail-item"><a href="#" class="goal-detail-jump-link" data-surah="${ta.surah}" data-ayah="${ta.ayah}">Surah ${ta.surah}:${ta.ayah} (${surahNames[ta.surah - 1] || ''})</a><span class="detail-item-status status-complete">Linked</span></li>`;
+                    });
+                }
+            } else if (goal.type === 'read_quran' || goal.type === 'listen_quran') {
+                const mode = goal.type.startsWith('listen') ? 'listen' : 'read';
+                const ayahsBySurah = new Map();
+                allReadingLogs.filter(r => r.type === mode).forEach(r => {
+                    if (!ayahsBySurah.has(r.surah)) ayahsBySurah.set(r.surah, new Set());
+                    const set = ayahsBySurah.get(r.surah);
+                    const start = r.ayahStart || 1;
+                    const end = r.ayahEnd || surahAyahCounts[r.surah];
+                    for (let i = start; i <= end; i++) set.add(i);
+                });
+                for (let s = 1; s <= 114; s++) {
+                    const readCount = (ayahsBySurah.get(s) || new Set()).size;
+                    const total = surahAyahCounts[s] || 7;
+                    const done = readCount >= total;
+                    detailHTML += `<li class="detail-item"><a href="#" class="goal-detail-jump-link" data-surah="${s}" data-ayah="1">${s}. ${surahNames[s - 1]}</a><span class="detail-item-status status-${done ? 'complete' : 'incomplete'}">${readCount}/${total} Ayahs</span></li>`;
+                }
+            } else if (goal.type.includes('surah') && !goal.type.includes('recurring')) {
+                const mode = goal.type.startsWith('listen') ? 'listen' : 'read';
                 const ayahsRead = new Set();
-                allReadingLogs.filter(r => r.surah === goal.targetSurah).forEach(r => {
+                allReadingLogs.filter(r => r.surah === goal.targetSurah && (!r.type || r.type === mode)).forEach(r => {
                     const start = r.ayahStart || 1;
                     const end = r.ayahEnd || surahAyahCounts[r.surah];
                     for (let i = start; i <= end; i++) ayahsRead.add(i);
@@ -7351,20 +7904,30 @@
                 const total = surahAyahCounts[goal.targetSurah] || 7;
                 for (let i = 1; i <= Math.min(total, 50); i++) {
                     const done = ayahsRead.has(i);
-                    detailHTML += `<li class="detail-item"><a onclick="jumpToTafsir(${goal.targetSurah}, ${i})">Surah ${goal.targetSurah}:${i}</a><span class="detail-item-status status-${done ? 'complete' : 'incomplete'}">${done ? 'Completed' : 'Remaining'}</span></li>`;
+                    detailHTML += `<li class="detail-item"><a href="#" class="goal-detail-jump-link" data-surah="${goal.targetSurah}" data-ayah="${i}">Surah ${goal.targetSurah}:${i}</a><span class="detail-item-status status-${done ? 'complete' : 'incomplete'}">${done ? 'Completed' : 'Remaining'}</span></li>`;
                 }
             } else {
                 const dailyCounts = getDailyReadingCounts(allReadingLogs);
                 for (let i = 0; i < 14; i++) {
                     const d = new Date();
                     d.setDate(d.getDate() - i);
-                    const dayKey = d.toISOString().split('T')[0];
+                    const dayKey = getISODateString(d);
                     const count = dailyCounts[dayKey] || 0;
                     detailHTML += `<li class="detail-item"><span>${d.toLocaleDateString()}</span><span class="detail-item-status status-${count > 0 ? 'complete' : 'incomplete'}">${count} Ayahs</span></li>`;
                 }
             }
             detailHTML += '</ul>';
             contentEl.innerHTML = detailHTML;
+            contentEl.querySelectorAll('.goal-detail-jump-link').forEach(link => {
+                link.addEventListener('click', async (ev) => {
+                    ev.preventDefault();
+                    const s = parseInt(ev.currentTarget.dataset.surah, 10);
+                    const a = parseInt(ev.currentTarget.dataset.ayah, 10) || 1;
+                    modal.style.display = 'none';
+                    await loadAyah(s, a);
+                    showSection('quran');
+                });
+            });
         }
 
         /* --------------------------------------------------------------------------
@@ -7483,9 +8046,23 @@
             createSimpleBarChart(dailyData, 'recitationLogsDailyChartSection', 'Daily Ayahs');
             const reportType = filters.reportType || 'all';
             const filterSurah = filters.surah ? parseInt(filters.surah, 10) : null;
-            const dateFrom = filters.dateFrom ? new Date(filters.dateFrom) : null;
-            const dateTo = filters.dateTo ? new Date(filters.dateTo) : null;
-            if (dateTo) dateTo.setHours(23, 59, 59, 999);
+            const dateFromStr = filters.dateFrom || '';
+            const dateToStr = filters.dateTo || '';
+            const matchesDateRange = (val) => {
+                if (!dateFromStr && !dateToStr) return true;
+                if (!val) return true;
+                let itemDateStr = '';
+                if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+                    itemDateStr = val.trim();
+                } else {
+                    const parsed = new Date(val);
+                    if (!isNaN(parsed)) itemDateStr = getISODateString(parsed);
+                }
+                if (!itemDateStr) return true;
+                if (dateFromStr && itemDateStr < dateFromStr) return false;
+                if (dateToStr && itemDateStr > dateToStr) return false;
+                return true;
+            };
             const keyword = filters.keyword ? filters.keyword.toLowerCase() : null;
             let dataFound = false;
 
@@ -7499,6 +8076,7 @@
             if (reportType === 'all' || reportType === 'tafsir') {
                 const items = (userData.tafsir || []).filter(t =>
                     (!filterSurah || t.surah === filterSurah) &&
+                    matchesDateRange(t.updatedAt) &&
                     (!keyword || (t.notes && t.notes.toLowerCase().includes(keyword)))
                 ).map(t => `<li>${makeAyahClickable(t.surah, t.ayah, `Surah ${t.surah}:${t.ayah}`)}<span class="item-notes">${t.notes}</span></li>`);
                 contentArea.innerHTML += createSection('Personal Tafsir Notes', items);
@@ -7506,26 +8084,29 @@
             if (reportType === 'all' || reportType === 'hifz') {
                 const items = (userData.hifz || []).filter(h =>
                     (!filterSurah || h.surah === filterSurah) &&
+                    matchesDateRange(h.updatedAt || h.lastReviewDate) &&
                     (!keyword || (h.notes && h.notes.toLowerCase().includes(keyword)))
                 ).map(h => `<li>${makeAyahClickable(h.surah, h.ayah, `Surah ${h.surah}:${h.ayah}`)} — <span class="hifz-ayah-status status-${h.status}">${h.status}</span></li>`);
                 contentArea.innerHTML += createSection('Memorization (Hifz) Progress', items);
             }
             if (reportType === 'all' || reportType === 'themes') {
-                const items = (userData.themes || []).filter(th => !keyword || th.name.toLowerCase().includes(keyword))
-                    .map(th => `<li>Theme: <span class="item-ref">${th.name}</span></li>`);
+                const items = (userData.themes || []).filter(th =>
+                    matchesDateRange(th.updatedAt) &&
+                    (!keyword || th.name.toLowerCase().includes(keyword) || (th.description && th.description.toLowerCase().includes(keyword)))
+                ).map(th => `<li>Theme: <span class="item-ref">${th.name}</span></li>`);
                 contentArea.innerHTML += createSection('Themes', items);
             }
             if (reportType === 'all' || reportType === 'roots') {
-                const items = (userData.roots || []).filter(r => !keyword || r.root.toLowerCase().includes(keyword) || (r.description && r.description.toLowerCase().includes(keyword)))
-                    .map(r => `<li>Root: <span class="item-ref">${r.root}</span><span class="item-notes">${r.description || ''}</span></li>`);
+                const items = (userData.roots || []).filter(r =>
+                    matchesDateRange(r.updatedAt) &&
+                    (!keyword || r.root.toLowerCase().includes(keyword) || (r.description && r.description.toLowerCase().includes(keyword)))
+                ).map(r => `<li>Root: <span class="item-ref">${r.root}</span><span class="item-notes">${r.description || ''}</span></li>`);
                 contentArea.innerHTML += createSection('Root Word Notes', items);
             }
             if (reportType === 'all' || reportType === 'recitations') {
                 const filteredRecs = (userData.recitations || []).filter(r => {
-                    const recDate = r.date ? new Date(r.date) : null;
                     if (filterSurah && r.surah !== filterSurah) return false;
-                    if (dateFrom && recDate && recDate < dateFrom) return false;
-                    if (dateTo && recDate && recDate > dateTo) return false;
+                    if (!matchesDateRange(r.date || r.updatedAt)) return false;
                     if (keyword && (!r.qari || !r.qari.toLowerCase().includes(keyword)) && (!r.notes || !r.notes.toLowerCase().includes(keyword))) return false;
                     return true;
                 });
@@ -7597,21 +8178,28 @@
 
         function applyClientSideTajweedColors(arabicText) {
             if (!arabicText) return '';
-            return arabicText
-                .replace(/(ٱل[تثدذرزسشصضطظلن]ّ)/g, '<span class="tajweed laam_shamsiyah" title="Laam Shamsiyyah">$1</span>')
-                .replace(/([قطبجد]ْ)/g, '<span class="tajweed qalqalah" title="Qalqalah (Echoing)">$1</span>')
-                .replace(/([نم]ّ)/g, '<span class="tajweed ghunnah" title="Ghunnah (Nasalization)">$1</span>')
-                .replace(/(نْ\s*ب|[ًٌٍ]\s*ب)/g, '<span class="tajweed iqlab" title="Iqlab">$1</span>')
-                .replace(/(نْ\s*[يرملون]|[ًٌٍ]\s*[يرملون])/g, '<span class="tajweed idgham_ghunnah" title="Idgham">$1</span>')
-                .replace(/(نْ\s*[تثجدذزسشصضطظفقك]|[ًٌٍ]\s*[تثجدذزسشصضطظفقك])/g, '<span class="tajweed ikhafa" title="Ikhfa (Concealment)">$1</span>')
-                .replace(/(ٓ)/g, '<span class="tajweed madda_obligatory" title="Madd Obligatory">$1</span>')
-                .replace(/(آ|ـٰ)/g, '<span class="tajweed madda_normal" title="Madd Normal">$1</span>');
+            const tajweedPattern = /(ٱل[تثدذرزسشصضطظلن]ّ)|(نْ\s*ب|[ًٌٍ]\s*ب)|(نْ\s*[يرملون]|[ًٌٍ]\s*[يرملون])|(نْ\s*[تثجدذزسشصضطظفقك]|[ًٌٍ]\s*[تثجدذزسشصضطظفقك])|([قطبجد]ْ)|([نم]ّ)|(ٓ)|(آ|ـٰ)/g;
+            return arabicText.replace(tajweedPattern, (match, shams, iqlab, idgham, ikhfa, qalqalah, ghunnah, maddaObl, maddaNorm) => {
+                if (shams) return `<span class="tajweed laam_shamsiyah" title="Laam Shamsiyyah">${match}</span>`;
+                if (iqlab) return `<span class="tajweed iqlab" title="Iqlab">${match}</span>`;
+                if (idgham) return `<span class="tajweed idgham_ghunnah" title="Idgham">${match}</span>`;
+                if (ikhfa) return `<span class="tajweed ikhafa" title="Ikhfa (Concealment)">${match}</span>`;
+                if (qalqalah) return `<span class="tajweed qalqalah" title="Qalqalah (Echoing)">${match}</span>`;
+                if (ghunnah) return `<span class="tajweed ghunnah" title="Ghunnah (Nasalization)">${match}</span>`;
+                if (maddaObl) return `<span class="tajweed madda_obligatory" title="Madd Obligatory">${match}</span>`;
+                if (maddaNorm) return `<span class="tajweed madda_normal" title="Madd Normal">${match}</span>`;
+                return match;
+            });
         }
 
         async function getAyahHTML(surah, ayah) {
             const ayahData = await getOrSynthesizeAyahRecord(surah, ayah);
             const rawText = ayahData.arabic.trim();
-            return fullScreenReaderSettings.showTajweedColors ? applyClientSideTajweedColors(rawText) : rawText;
+            const arabicHTML = fullScreenReaderSettings.showTajweedColors ? applyClientSideTajweedColors(rawText) : rawText;
+            if (fullScreenReaderSettings.showTransliteration && typeof transliterateArabicText === 'function') {
+                return `${arabicHTML}<span class="fsReaderTransliteration">${transliterateArabicText(rawText)}</span>`;
+            }
+            return arabicHTML;
         }
 
         async function loadTajMushafPageDataIfNeeded() {
@@ -7940,7 +8528,13 @@
             const themeListEl = document.getElementById('fsIndexThemeList');
             if (!themeListEl) return;
             let dbThemes = [];
-            try { if (db) dbThemes = await getAllData(STORE_THEMES); } catch (e) {}
+            let dbThemeAyahs = [];
+            try {
+                if (db) {
+                    dbThemes = await getAllData(STORE_THEMES);
+                    dbThemeAyahs = await getAllData(STORE_THEME_AYAHS);
+                }
+            } catch (e) {}
             const combined = [
                 ...staticQuranicThemes.map(st => ({ id: st.id, name: st.name, isStatic: true, exampleSurah: st.exampleSurah, exampleAyah: st.exampleAyah })),
                 ...(dbThemes || []).map(dbt => ({ id: dbt.id, name: dbt.name, isStatic: false }))
@@ -7954,9 +8548,25 @@
                 a.addEventListener('click', async (e) => {
                     e.preventDefault();
                     document.getElementById('fsReaderIndexPanel').style.display = 'none';
+                    let targetSurah = null;
+                    let targetAyah = 1;
                     if (theme.isStatic && theme.exampleSurah) {
-                        fullScreenReaderCurrentSurah = theme.exampleSurah;
-                        fullScreenReaderCurrentAyah = theme.exampleAyah || 1;
+                        targetSurah = theme.exampleSurah;
+                        targetAyah = theme.exampleAyah || 1;
+                    } else if (!theme.isStatic) {
+                        const links = (dbThemeAyahs || []).filter(ta => ta.themeId === theme.id);
+                        if (links.length > 0) {
+                            links.sort((x, y) => (x.surah - y.surah) || (x.ayah - y.ayah));
+                            targetSurah = links[0].surah;
+                            targetAyah = links[0].ayah || 1;
+                        } else {
+                            showToast(`No Ayahs linked to "${theme.name}" yet. Open Themes & Roots to link verses.`, 'info');
+                            return;
+                        }
+                    }
+                    if (targetSurah) {
+                        fullScreenReaderCurrentSurah = targetSurah;
+                        fullScreenReaderCurrentAyah = targetAyah;
                         if (fullScreenReaderViewMode === 'paged') {
                             fullScreenReaderCurrentPage = surahToPageEnhanced(fullScreenReaderCurrentSurah, fullScreenReaderCurrentAyah);
                             await renderQuranPageEnhanced(fullScreenReaderCurrentPage);
@@ -8057,16 +8667,25 @@
         }
 
         function toggleAudioPlaybackEnhanced() {
+            const fsPlayBtn = document.getElementById('fsReaderPlayPauseBtn');
+            const mainPlayBtn = document.getElementById('mainAudioPlayPauseBtn');
+            const mainStopBtn = document.getElementById('mainAudioStopBtn');
+            const mainStatus = document.getElementById('mainAudioStatusLabel');
             if (!fullScreenReaderAudioPlayer || fullScreenReaderAudioPlayer.ended) {
                 playAudioForAyahEnhanced(fullScreenReaderCurrentSurah, fullScreenReaderCurrentAyah);
             } else if (fullScreenReaderIsPlayingAudio) {
                 fullScreenReaderAudioPlayer.pause();
                 fullScreenReaderIsPlayingAudio = false;
-                document.getElementById('fsReaderPlayPauseBtn').textContent = '🔊';
+                if (fsPlayBtn) fsPlayBtn.textContent = '🔊';
+                if (mainPlayBtn) mainPlayBtn.textContent = '▶️ Play Ayah';
+                if (mainStatus) mainStatus.textContent = `Paused ${fullScreenReaderCurrentSurah}:${fullScreenReaderCurrentAyah}`;
             } else {
                 fullScreenReaderAudioPlayer.play();
                 fullScreenReaderIsPlayingAudio = true;
-                document.getElementById('fsReaderPlayPauseBtn').textContent = '❚❚';
+                if (fsPlayBtn) fsPlayBtn.textContent = '❚❚';
+                if (mainPlayBtn) mainPlayBtn.textContent = '⏸ Pause';
+                if (mainStopBtn) mainStopBtn.disabled = false;
+                if (mainStatus) mainStatus.textContent = `Playing ${fullScreenReaderCurrentSurah}:${fullScreenReaderCurrentAyah}`;
             }
         }
 
@@ -8079,6 +8698,12 @@
             removeHighlightEnhanced();
             const playPauseBtn = document.getElementById('fsReaderPlayPauseBtn');
             if (playPauseBtn) playPauseBtn.textContent = '🔊';
+            const mainPlayBtn = document.getElementById('mainAudioPlayPauseBtn');
+            const mainStopBtn = document.getElementById('mainAudioStopBtn');
+            const mainStatus = document.getElementById('mainAudioStatusLabel');
+            if (mainPlayBtn) mainPlayBtn.textContent = '▶️ Play Ayah';
+            if (mainStopBtn) mainStopBtn.disabled = true;
+            if (mainStatus) mainStatus.textContent = `Ready (${currentSurah}:${currentAyah})`;
         }
 
         function highlightAyahEnhanced(surah, ayah) {
@@ -8109,6 +8734,7 @@
         }
 
         function saveFullScreenReaderSettings() {
+            fullScreenReaderSettings.viewMode = fullScreenReaderViewMode;
             safeSetStorage('fsReaderSettingsEnhanced', JSON.stringify(fullScreenReaderSettings));
         }
 
@@ -8117,6 +8743,34 @@
             if (saved) {
                 try { Object.assign(fullScreenReaderSettings, JSON.parse(saved)); } catch (e) {}
             }
+            if (fullScreenReaderSettings.viewMode === 'paged' || fullScreenReaderSettings.viewMode === 'continuous-scroll') {
+                fullScreenReaderViewMode = fullScreenReaderSettings.viewMode;
+            }
+            const fontEl = document.getElementById('fsArabicFontSelect');
+            if (fontEl && fullScreenReaderSettings.arabicFont) fontEl.value = fullScreenReaderSettings.arabicFont;
+            const sizeSlider = document.getElementById('fsFontSizeSlider');
+            const sizeValEl = document.getElementById('fsFontSizeValue');
+            const parsedFontSize = parseFloat(fullScreenReaderSettings.fontSize) || 2.2;
+            if (sizeSlider) sizeSlider.value = parsedFontSize;
+            if (sizeValEl) sizeValEl.textContent = `${parsedFontSize}rem`;
+            const linesSlider = document.getElementById('fsLinesPerPageSlider');
+            const linesValEl = document.getElementById('fsLinesPerPageValue');
+            if (linesSlider) linesSlider.value = fullScreenReaderSettings.linesPerPage || 15;
+            if (linesValEl) linesValEl.textContent = String(fullScreenReaderSettings.linesPerPage || 15);
+            const tajweedCheck = document.getElementById('fsShowTajweedCheck');
+            if (tajweedCheck) tajweedCheck.checked = !!fullScreenReaderSettings.showTajweedColors;
+            const translitCheck = document.getElementById('fsShowTransliterationCheck');
+            if (translitCheck) translitCheck.checked = !!fullScreenReaderSettings.showTransliteration;
+            const audioSrcEl = document.getElementById('fsAudioSourceSelect');
+            if (audioSrcEl && fullScreenReaderSettings.audioSource) audioSrcEl.value = fullScreenReaderSettings.audioSource;
+            const contAudioEl = document.getElementById('fsContinuousAudioCheck');
+            if (contAudioEl) contAudioEl.checked = !!fullScreenReaderSettings.continuousAudio;
+            const autoScrollEl = document.getElementById('fsAutoScrollAudioCheck');
+            if (autoScrollEl) autoScrollEl.checked = fullScreenReaderSettings.autoScrollAudio !== false;
+            const hlColorEl = document.getElementById('fsHighlightColorPicker');
+            if (hlColorEl && fullScreenReaderSettings.highlightColor) hlColorEl.value = fullScreenReaderSettings.highlightColor;
+            const viewModeEl = document.getElementById('fsViewModeSelect');
+            if (viewModeEl) viewModeEl.value = fullScreenReaderViewMode;
         }
 
         function saveLastReadPosition() {
@@ -8200,6 +8854,7 @@
             if (selArea) selArea.style.display = 'block';
             if (playArea) {
                 playArea.style.display = 'none';
+                playArea.onclick = null;
                 playArea.innerHTML = '';
             }
             if (scoreArea) scoreArea.style.display = 'none';
@@ -8300,8 +8955,9 @@
                 return;
             }
             const q = wordWhizQuestions[currentWordWhizQuestionIndex];
+            const escHtml = (str) => String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const optionsHTML = q.options.map(option =>
-                `<li><button type="button" data-answer="${option}" style="font-family: ${q.fontPreference}; direction: ${q.translationLangDir};">${option}</button></li>`
+                `<li><button type="button" data-answer="${escHtml(option)}" style="font-family: ${q.fontPreference}; direction: ${q.translationLangDir};">${escHtml(option)}</button></li>`
             ).join('');
             gamePlayArea.innerHTML = `
                 <p>What is the Quranic meaning of this word?</p>
@@ -8613,13 +9269,47 @@
             `;
             document.getElementById('startTypingGameBtn_Engine').onclick = loadNextAyahForTyping_Engine;
             document.getElementById('resetTypingGameBtn_Engine').onclick = loadNextAyahForTyping_Engine;
-            document.getElementById('diacriticModeSelect_Engine').onchange = (e) => { ayahTypingDiacriticMode = e.target.value; };
+            document.getElementById('diacriticModeSelect_Engine').onchange = (e) => {
+                ayahTypingDiacriticMode = e.target.value;
+                if (ayahTypingTargetText) {
+                    renderTypingTargetSpans_Engine();
+                    handleTypingInput_Engine();
+                }
+            };
             document.getElementById('playAyahAudioBtn_Engine').onclick = () => {
                 if (ayahTypingCurrentAyahData) playAudioForAyahEnhanced(ayahTypingCurrentAyahData.surah, ayahTypingCurrentAyahData.ayah);
             };
             document.getElementById('typingInputArea_Engine').addEventListener('input', handleTypingInput_Engine);
         }
         window.startAyahTyping_Engine = startAyahTyping_Engine;
+
+        function renderTypingTargetSpans_Engine() {
+            const ayahDisplay = document.getElementById('ayahDisplayContainer_Engine');
+            if (!ayahDisplay) return;
+            ayahDisplay.innerHTML = '';
+            ayahTypingTargetSpans = [];
+            const tokens = [];
+            if (ayahTypingDiacriticMode === 'strict') {
+                for (const ch of ayahTypingTargetText) tokens.push(ch);
+            } else {
+                for (const ch of ayahTypingTargetText) {
+                    if (normalizeArabicCharForTyping(ch) === '' && tokens.length > 0) {
+                        tokens[tokens.length - 1] += ch;
+                    } else {
+                        tokens.push(ch);
+                    }
+                }
+            }
+            tokens.forEach(tok => {
+                const span = document.createElement('span');
+                span.textContent = tok;
+                span.dataset.norm = ayahTypingDiacriticMode === 'strict' ? tok : normalizeArabicCharForTyping(tok);
+                span.className = 'char-pending';
+                ayahDisplay.appendChild(span);
+                ayahTypingTargetSpans.push(span);
+            });
+            if (ayahTypingTargetSpans[0]) ayahTypingTargetSpans[0].classList.add('char-current');
+        }
 
         async function loadNextAyahForTyping_Engine() {
             if (ayahTypingTimerInterval) clearInterval(ayahTypingTimerInterval);
@@ -8629,18 +9319,7 @@
             ayahTypingCurrentAyahData = { surah: picked.surah, ayah: picked.ayah };
             ayahTypingTargetText = picked.arabic.trim();
             ayahTypingTargetCleanText = normalizeArabicCharForTyping(ayahTypingTargetText);
-
-            const ayahDisplay = document.getElementById('ayahDisplayContainer_Engine');
-            ayahDisplay.innerHTML = '';
-            ayahTypingTargetSpans = [];
-            for (let i = 0; i < ayahTypingTargetText.length; i++) {
-                const span = document.createElement('span');
-                span.textContent = ayahTypingTargetText[i];
-                span.className = 'char-pending';
-                ayahDisplay.appendChild(span);
-                ayahTypingTargetSpans.push(span);
-            }
-            if (ayahTypingTargetSpans[0]) ayahTypingTargetSpans[0].classList.add('char-current');
+            renderTypingTargetSpans_Engine();
 
             const input = document.getElementById('typingInputArea_Engine');
             input.value = '';
@@ -8650,10 +9329,14 @@
             document.getElementById('resetTypingGameBtn_Engine').style.display = 'inline-flex';
             document.getElementById('playAyahAudioBtn_Engine').style.display = 'inline-flex';
             document.getElementById('typingResultsArea_Engine').style.display = 'none';
+            document.getElementById('typingTimer_Engine').textContent = '0s';
+            document.getElementById('typingWPM_Engine').textContent = '0';
+            document.getElementById('typingAccuracy_Engine').textContent = '100%';
         }
 
         function handleTypingInput_Engine() {
             const input = document.getElementById('typingInputArea_Engine');
+            if (!input || !ayahTypingTargetText) return;
             const userInput = input.value;
             if (!ayahTypingGameActive && userInput.length > 0) {
                 ayahTypingGameActive = true;
@@ -8664,28 +9347,29 @@
                     if (tEl) tEl.textContent = `${elapsed}s`;
                 }, 1000);
             }
-            const compareTarget = ayahTypingDiacriticMode === 'strict' ? ayahTypingTargetText : ayahTypingTargetCleanText;
-            const compareUser = ayahTypingDiacriticMode === 'strict' ? userInput : normalizeArabicCharForTyping(userInput);
+            const compareTarget = ayahTypingDiacriticMode === 'strict'
+                ? ayahTypingTargetText
+                : ayahTypingTargetSpans.map(s => s.dataset.norm).join('');
+            const compareUser = ayahTypingDiacriticMode === 'strict'
+                ? userInput
+                : normalizeArabicCharForTyping(userInput);
 
             let correctCount = 0;
             for (let i = 0; i < compareUser.length; i++) {
-                if (compareUser[i] === compareTarget[i]) correctCount++;
+                if (i < compareTarget.length && compareUser[i] === compareTarget[i]) correctCount++;
             }
 
-            // Update visual character spans
             ayahTypingTargetSpans.forEach((span, idx) => {
                 span.className = 'char-pending';
-                if (idx < userInput.length) {
-                    const uChar = ayahTypingDiacriticMode === 'strict' ? userInput[idx] : normalizeArabicCharForTyping(userInput[idx]);
-                    const tChar = ayahTypingDiacriticMode === 'strict' ? ayahTypingTargetText[idx] : normalizeArabicCharForTyping(ayahTypingTargetText[idx]);
-                    span.className = (uChar === tChar) ? 'char-correct' : 'char-incorrect';
-                } else if (idx === userInput.length) {
+                if (idx < compareUser.length) {
+                    span.className = (compareUser[idx] === span.dataset.norm) ? 'char-correct' : 'char-incorrect';
+                } else if (idx === compareUser.length) {
                     span.className = 'char-current';
                 }
             });
 
-            const elapsedMin = Math.max((Date.now() - ayahTypingStartTime) / 60000, 0.01);
-            const wpm = Math.round((correctCount / 5) / elapsedMin);
+            const elapsedMin = ayahTypingStartTime ? Math.max((Date.now() - ayahTypingStartTime) / 60000, 0.01) : 0.01;
+            const wpm = userInput.length > 0 ? Math.round((correctCount / 5) / elapsedMin) : 0;
             const acc = compareUser.length > 0 ? Math.round((correctCount / compareUser.length) * 100) : 100;
             document.getElementById('typingWPM_Engine').textContent = wpm;
             document.getElementById('typingAccuracy_Engine').textContent = `${acc}%`;
@@ -8930,7 +9614,16 @@
             tray.innerHTML = '';
             msg.textContent = '';
             const allAyahs = await getAllData(STORE_QURAN);
-            const picked = allAyahs[Math.floor(Math.random() * allAyahs.length)] || BUILTIN_FALLBACK_QURAN[0];
+            const difficultyFilter = (a) => {
+                const wc = a.arabic ? a.arabic.trim().split(/\s+/).filter(Boolean).length : 0;
+                if (jigsawState.difficulty === 'easy') return wc >= 3 && wc <= 6;
+                if (jigsawState.difficulty === 'medium') return wc >= 7 && wc <= 10;
+                if (jigsawState.difficulty === 'hard') return wc >= 11;
+                return wc >= 3;
+            };
+            const matchingAyahs = allAyahs.filter(difficultyFilter);
+            const candidatePool = matchingAyahs.length > 0 ? matchingAyahs : allAyahs.filter(a => a.arabic && a.arabic.trim().split(/\s+/).filter(Boolean).length >= 2);
+            const picked = candidatePool[Math.floor(Math.random() * candidatePool.length)] || BUILTIN_FALLBACK_QURAN[0];
             const words = picked.arabic.trim().split(/\s+/).filter(Boolean);
             jigsawState.totalPieces = words.length;
             jigsawState.piecesCorrect = 0;
@@ -9050,8 +9743,10 @@
             if (!masterContainer || !iframe) return;
             await ensureSeedDataIfEmpty();
             const allAyahs = await getAllData(STORE_QURAN);
-            const examCorpusJSON = JSON.stringify((allAyahs.length >= 10 ? allAyahs.slice(0, 60) : BUILTIN_FALLBACK_QURAN));
-            const sNamesJSON = JSON.stringify(surahNames);
+            const examPool = allAyahs.length >= 10 ? shuffleArray([...allAyahs]).slice(0, 120) : BUILTIN_FALLBACK_QURAN;
+            const examCorpusJSON = JSON.stringify(examPool).replace(/</g, '\\u003c');
+            const sNamesJSON = JSON.stringify(surahNames).replace(/</g, '\\u003c');
+            const savedCandidate = (safeGetStorage('examCandidateName') || 'Student').replace(/"/g, '&quot;').replace(/</g, '&lt;');
             masterContainer.style.display = 'flex';
             iframe.srcdoc = `<!DOCTYPE html>
 <html lang="en">
@@ -9060,6 +9755,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
         * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.3); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(13, 148, 136, 0.6); }
         html, body { max-width: 100%; overflow-x: hidden; }
         body { font-family: 'Inter', -apple-system, sans-serif; background: #f1f5f3; color: #0f172a; padding: 28px 18px; max-width: 820px; margin: 0 auto; }
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 16px; }
@@ -9089,7 +9788,7 @@
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin:16px 0;">
             <div>
                 <label style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:#475569;">Candidate Name</label>
-                <input type="text" id="candidateName" value="Yasin Ullah" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; margin-top:4px;">
+                <input type="text" id="candidateName" value="${savedCandidate}" placeholder="Enter your name" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; margin-top:4px;">
             </div>
             <div>
                 <label style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:#475569;">Number of Questions</label>
@@ -9146,6 +9845,7 @@
         }
 
         function startExam() {
+            try { localStorage.setItem('examCandidateName', document.getElementById('candidateName').value.trim() || 'Student'); } catch (e) {}
             const count = parseInt(document.getElementById('qCountSelect').value, 10) || 8;
             const lang = document.getElementById('examLangSelect').value;
             const pool = shuffle(corpus);
@@ -9245,7 +9945,8 @@
                 clearInterval(timerInt);
                 const maxScore = questions.length * 10;
                 const pct = Math.round((score / maxScore) * 100);
-                const name = document.getElementById('candidateName').value || 'Student';
+                const rawName = document.getElementById('candidateName').value || 'Student';
+                const name = rawName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 document.getElementById('examView').style.display = 'none';
                 const res = document.getElementById('resultView');
                 res.style.display = 'block';
@@ -9690,7 +10391,10 @@
 
             const targetDays = Math.max(1, parseInt(daysInput.value, 10) || 30);
             const curS = Math.max(1, Math.min(114, parseInt(surahSel.value, 10) || 1));
-            const curA = Math.max(1, Math.min(surahAyahCounts[curS] || 7, parseInt(ayahInput.value, 10) || 1));
+            const maxAyahInSurah = surahAyahCounts[curS] || 7;
+            ayahInput.max = maxAyahInSurah;
+            const curA = Math.max(1, Math.min(maxAyahInSurah, parseInt(ayahInput.value, 10) || 1));
+            ayahInput.value = curA;
             const dailyQuota = Math.ceil(6236 / targetDays);
             const absPos = getAbsoluteAyahIndex(curS, curA);
             const pct = Math.min(100, Math.round(((absPos - 1) / 6236) * 100));
@@ -9710,30 +10414,146 @@
             try {
                 const text = await file.text();
                 const data = JSON.parse(text);
-                const userStores = [STORE_TAFSIR, STORE_THEMES, STORE_THEME_AYAHS, STORE_ROOTS, STORE_ROOT_AYAHS, STORE_RECITATIONS, STORE_HIFZ, 'goals'];
                 let mergedRecords = 0;
-                for (const storeName of userStores) {
-                    if (Array.isArray(data[storeName])) {
-                        for (const item of data[storeName]) {
-                            if ([STORE_TAFSIR, STORE_HIFZ].includes(storeName)) {
-                                await putData(storeName, item);
-                            } else {
-                                const copy = { ...item };
-                                delete copy.id;
-                                await addData(storeName, copy);
-                            }
+
+                if (Array.isArray(data[STORE_TAFSIR])) {
+                    for (const item of data[STORE_TAFSIR]) {
+                        await putData(STORE_TAFSIR, item);
+                        mergedRecords++;
+                    }
+                }
+                if (Array.isArray(data[STORE_HIFZ])) {
+                    for (const item of data[STORE_HIFZ]) {
+                        await putData(STORE_HIFZ, item);
+                        mergedRecords++;
+                    }
+                }
+
+                const themeIdMap = new Map();
+                if (Array.isArray(data[STORE_THEMES])) {
+                    const existingThemes = await getAllData(STORE_THEMES);
+                    const themeByName = new Map(existingThemes.map(t => [(t.name || '').trim().toLowerCase(), t]));
+                    const newlyAddedThemes = [];
+                    for (const item of data[STORE_THEMES]) {
+                        const key = (item.name || '').trim().toLowerCase();
+                        if (!key) continue;
+                        if (themeByName.has(key)) {
+                            const ex = themeByName.get(key);
+                            if (item.id !== undefined) themeIdMap.set(item.id, ex.id);
+                        } else {
+                            const copy = { ...item };
+                            delete copy.id;
+                            const newId = await addData(STORE_THEMES, copy);
+                            const saved = { ...copy, id: newId };
+                            if (item.id !== undefined) themeIdMap.set(item.id, newId);
+                            themeByName.set(key, saved);
+                            newlyAddedThemes.push(saved);
+                            mergedRecords++;
+                        }
+                    }
+                    for (const t of newlyAddedThemes) {
+                        if (t.parentId !== null && t.parentId !== undefined && themeIdMap.has(t.parentId)) {
+                            t.parentId = themeIdMap.get(t.parentId);
+                            await putData(STORE_THEMES, t);
+                        }
+                    }
+                }
+
+                if (Array.isArray(data[STORE_THEME_AYAHS])) {
+                    const existingLinks = await getAllData(STORE_THEME_AYAHS);
+                    const linkSet = new Set(existingLinks.map(l => `${l.themeId}:${l.surah}:${l.ayah}`));
+                    for (const item of data[STORE_THEME_AYAHS]) {
+                        const mappedThemeId = themeIdMap.has(item.themeId) ? themeIdMap.get(item.themeId) : item.themeId;
+                        const sig = `${mappedThemeId}:${item.surah}:${item.ayah}`;
+                        if (!linkSet.has(sig)) {
+                            const copy = { ...item, themeId: mappedThemeId };
+                            delete copy.id;
+                            await addData(STORE_THEME_AYAHS, copy);
+                            linkSet.add(sig);
                             mergedRecords++;
                         }
                     }
                 }
+
+                const rootIdMap = new Map();
+                if (Array.isArray(data[STORE_ROOTS])) {
+                    const existingRoots = await getAllData(STORE_ROOTS);
+                    const rootByName = new Map(existingRoots.map(r => [(r.root || '').trim().toLowerCase(), r]));
+                    for (const item of data[STORE_ROOTS]) {
+                        const key = (item.root || '').trim().toLowerCase();
+                        if (!key) continue;
+                        if (rootByName.has(key)) {
+                            if (item.id !== undefined) rootIdMap.set(item.id, rootByName.get(key).id);
+                        } else {
+                            const copy = { ...item };
+                            delete copy.id;
+                            const newId = await addData(STORE_ROOTS, copy);
+                            if (item.id !== undefined) rootIdMap.set(item.id, newId);
+                            rootByName.set(key, { ...copy, id: newId });
+                            mergedRecords++;
+                        }
+                    }
+                }
+
+                if (Array.isArray(data[STORE_ROOT_AYAHS])) {
+                    const existingRA = await getAllData(STORE_ROOT_AYAHS);
+                    const raSet = new Set(existingRA.map(r => `${r.rootId}:${r.surah}:${r.ayah}:${r.wordIndex ?? ''}`));
+                    for (const item of data[STORE_ROOT_AYAHS]) {
+                        const mappedRootId = rootIdMap.has(item.rootId) ? rootIdMap.get(item.rootId) : item.rootId;
+                        const sig = `${mappedRootId}:${item.surah}:${item.ayah}:${item.wordIndex ?? ''}`;
+                        if (!raSet.has(sig)) {
+                            const copy = { ...item, rootId: mappedRootId };
+                            delete copy.id;
+                            await addData(STORE_ROOT_AYAHS, copy);
+                            raSet.add(sig);
+                            mergedRecords++;
+                        }
+                    }
+                }
+
+                if (Array.isArray(data[STORE_RECITATIONS])) {
+                    const existingRecs = await getAllData(STORE_RECITATIONS);
+                    const recSet = new Set(existingRecs.map(r => `${r.date || ''}|${r.surah}|${r.ayahStart || 1}|${r.ayahEnd || ''}|${r.type || ''}|${r.qari || ''}`));
+                    for (const item of data[STORE_RECITATIONS]) {
+                        const sig = `${item.date || ''}|${item.surah}|${item.ayahStart || 1}|${item.ayahEnd || ''}|${item.type || ''}|${item.qari || ''}`;
+                        if (!recSet.has(sig)) {
+                            const copy = { ...item };
+                            delete copy.id;
+                            await addData(STORE_RECITATIONS, copy);
+                            recSet.add(sig);
+                            mergedRecords++;
+                        }
+                    }
+                }
+
+                if (Array.isArray(data['goals'])) {
+                    const existingGoals = await getAllData('goals');
+                    const goalSet = new Set(existingGoals.map(g => `${g.title || ''}|${g.type || ''}|${g.targetSurah || ''}|${g.targetCount || ''}`));
+                    for (const item of data['goals']) {
+                        const sig = `${item.title || ''}|${item.type || ''}|${item.targetSurah || ''}|${item.targetCount || ''}`;
+                        if (!goalSet.has(sig)) {
+                            const copy = { ...item };
+                            if (copy.targetTheme !== undefined && themeIdMap.has(copy.targetTheme)) {
+                                copy.targetTheme = themeIdMap.get(copy.targetTheme);
+                            }
+                            delete copy.id;
+                            await addData('goals', copy);
+                            goalSet.add(sig);
+                            mergedRecords++;
+                        }
+                    }
+                }
+
                 setStatusMessage('import-status', `Smart Merge complete! Merged ${mergedRecords} records without losing local data.`, false);
                 await loadAyah(currentSurah, currentAyah);
                 await seedCuratedQuranicThemes(true);
                 await displayThemesList();
                 await displaySavedRootsList();
-                await renderSavedTafsirNotebook();
+                await renderSavedTafsirNotebook(document.getElementById('tafsir-notebook-search')?.value || '');
                 await loadRecitationLogs();
-                await renderSavedTafsirNotebook();
+                await renderGoalsUI();
+                await updateQuickWorkflowBarState();
+                await updateOfflineCorpusStatsBadge();
             } catch (error) {
                 setStatusMessage('import-status', 'Invalid JSON file for Smart Merge.', true);
             } finally {
@@ -10648,8 +11468,48 @@
             });
 
             // Offline Corpus Downloader in Data Management
+            document.getElementById('hifzStartDueReviewBtn')?.addEventListener('click', async () => {
+                if (!db) return;
+                const today = getISODateString(new Date());
+                const allHifz = await getAllData(STORE_HIFZ);
+                const dueItems = allHifz.filter(h => h.status === 'memorized' && h.nextReviewDate && h.nextReviewDate <= today);
+                if (dueItems.length === 0) {
+                    showToast("Masha'Allah! All due reviews are caught up for today.", 'success');
+                    return;
+                }
+                const surahSelect = document.getElementById('hifz-surah-select');
+                const currentSelectedS = parseInt(surahSelect?.value, 10) || currentSurah;
+                const hasDueInCurrent = dueItems.some(h => h.surah === currentSelectedS);
+                const targetSurah = hasDueInCurrent ? currentSelectedS : dueItems[0].surah;
+                if (surahSelect) surahSelect.value = targetSurah;
+                const filterSelect = document.getElementById('hifz-filter-select');
+                if (filterSelect) filterSelect.value = 'due';
+                const blindfoldSelect = document.getElementById('hifz-blindfold-select');
+                if (blindfoldSelect && blindfoldSelect.value === 'visible') blindfoldSelect.value = 'first_last';
+                await loadHifzForSurah(targetSurah);
+                showToast(`${dueItems.length} Ayah(s) due for review today. Showing Surah ${targetSurah} (${surahNames[targetSurah - 1]}).`, 'info');
+            });
+
             document.getElementById('downloadOfflineSurahBtn')?.addEventListener('click', async () => {
                 const mode = document.getElementById('cacheSurahSelect')?.value || 'popular';
+                if (mode === 'all') {
+                    showLoading('Caching Full Quran Offline...', 'Importing local .AM corpus...', 10);
+                    const loadedCount = await loadLocalAmCorpus(true, false);
+                    let missingOk = 0;
+                    if (loadedCount < 6236 && navigator.onLine) {
+                        const existingSurahs = new Set((await getAllData(STORE_QURAN)).map(q => q.surah));
+                        for (let s = 1; s <= 114; s++) {
+                            if (!existingSurahs.has(s)) {
+                                if (await fetchAndCacheSurahFromAPI(s)) missingOk++;
+                            }
+                        }
+                    }
+                    hideLoading();
+                    await updateOfflineCorpusStatsBadge();
+                    await loadAyah(currentSurah, currentAyah);
+                    setStatusMessage('offline-cache-status', `Full Quran ready offline (${loadedCount} Ayahs loaded cleanly${missingOk ? `, +${missingOk} synced from API` : ''}).`, false);
+                    return;
+                }
                 const targetSurahs = mode === 'juz30'
                     ? Array.from({ length: 37 }, (_, i) => 78 + i)
                     : [1, 18, 36, 55, 56, 67, 112, 113, 114];
@@ -10661,12 +11521,18 @@
                     if (ok) okCount++;
                 }
                 hideLoading();
+                await updateOfflineCorpusStatsBadge();
                 if (okCount > 0) {
                     setStatusMessage('offline-cache-status', `Successfully cached ${okCount} Surahs into IndexedDB for offline access!`, false);
                     await loadAyah(currentSurah, currentAyah);
                 } else {
                     setStatusMessage('offline-cache-status', 'Offline mode active: using built-in Quran corpus.', false);
                 }
+            });
+            document.getElementById('loadLocalAmCorpusBtn')?.addEventListener('click', async () => {
+                const total = await loadLocalAmCorpus(true, false);
+                await loadAyah(currentSurah, currentAyah);
+                setStatusMessage('offline-cache-status', `Loaded local .AM offline corpus (${total} Ayah records indexed).`, false);
             });
 
             // Header Quick Buttons
@@ -10864,6 +11730,20 @@
                     keyword: document.getElementById('reportKeywordSearch').value
                 });
             });
+            document.getElementById('clearReportFiltersBtn')?.addEventListener('click', () => {
+                const rt = document.getElementById('reportTypeFilter');
+                const rs = document.getElementById('reportSurahFilter');
+                const df = document.getElementById('reportDateFromFilter');
+                const dt = document.getElementById('reportDateToFilter');
+                const kw = document.getElementById('reportKeywordSearch');
+                if (rt) rt.value = 'all';
+                if (rs) rs.value = '';
+                if (df) df.value = '';
+                if (dt) dt.value = '';
+                if (kw) kw.value = '';
+                renderReportDetails(currentReportingUserData, { reportType: 'all' });
+                showToast('Report filters reset.', 'info');
+            });
             document.querySelectorAll('.reporting-quick-date-filters button').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const period = btn.dataset.period;
@@ -10991,15 +11871,18 @@
                 fullScreenReaderSettings.fontSize = `${e.target.value}rem`;
                 document.getElementById('fsFontSizeValue').textContent = fullScreenReaderSettings.fontSize;
                 document.getElementById('fsReaderContent').style.fontSize = fullScreenReaderSettings.fontSize;
+                saveFullScreenReaderSettings();
             });
             document.getElementById('fsLinesPerPageSlider')?.addEventListener('change', async (e) => {
                 fullScreenReaderSettings.linesPerPage = parseInt(e.target.value, 10);
                 document.getElementById('fsLinesPerPageValue').textContent = fullScreenReaderSettings.linesPerPage;
+                saveFullScreenReaderSettings();
                 await loadTajMushafPageDataIfNeeded();
                 if (fullScreenReaderViewMode === 'paged') await renderQuranPageEnhanced(fullScreenReaderCurrentPage);
             });
             document.getElementById('fsShowTajweedCheck')?.addEventListener('change', async (e) => {
                 fullScreenReaderSettings.showTajweedColors = e.target.checked;
+                saveFullScreenReaderSettings();
                 if (fullScreenReaderViewMode === 'paged') await renderQuranPageEnhanced(fullScreenReaderCurrentPage);
                 else await initializeContinuousScroll();
             });
@@ -11027,13 +11910,19 @@
             });
             document.getElementById('fsViewModeSelect')?.addEventListener('change', async (e) => {
                 fullScreenReaderViewMode = e.target.value;
+                saveFullScreenReaderSettings();
                 if (fullScreenReaderViewMode === 'paged') {
                     document.getElementById('fsLinesPerPageSettingDiv').style.display = 'block';
+                    fullScreenReaderCurrentPage = surahToPageEnhanced(fullScreenReaderCurrentSurah, fullScreenReaderCurrentAyah);
                     await renderQuranPageEnhanced(fullScreenReaderCurrentPage);
                 } else {
                     document.getElementById('fsLinesPerPageSettingDiv').style.display = 'none';
                     await initializeContinuousScroll();
                 }
+            });
+            document.getElementById('fsReaderSaveSpotBtn')?.addEventListener('click', () => {
+                saveLastReadPosition();
+                showToast(`Saved reading spot: Surah ${fullScreenReaderCurrentSurah}:${fullScreenReaderCurrentAyah}`, 'success');
             });
             document.getElementById('fsReaderScrubSlider')?.addEventListener('change', async (e) => {
                 const val = parseInt(e.target.value, 10);
@@ -11124,8 +12013,14 @@
             }
 
             // Inline Display Toggles & Font Size Controls
-            ['inlineTajweedToggle', 'parallelTranslationToggle'].forEach(id => {
+            ['inlineTajweedToggle', 'inlineTransliterationToggle', 'parallelTranslationToggle'].forEach(id => {
                 document.getElementById(id)?.addEventListener('change', () => {
+                    const prefs = {
+                        tajweed: !!document.getElementById('inlineTajweedToggle')?.checked,
+                        transliteration: !!document.getElementById('inlineTransliterationToggle')?.checked,
+                        parallel: !!document.getElementById('parallelTranslationToggle')?.checked
+                    };
+                    safeSetStorage('viewerTogglePrefs', JSON.stringify(prefs));
                     loadAyah(currentSurah, currentAyah);
                 });
             });
@@ -11207,7 +12102,21 @@
                 showToast(`Cleared Tafsir for ${currentSurah}:${currentAyah}`, 'info');
             });
             document.getElementById('tafsir-notebook-search')?.addEventListener('input', (e) => {
-                renderSavedTafsirNotebook(e.target.value);
+                const qVal = e.target.value;
+                document.querySelectorAll('#tafsirNotebookTagFilterBar .tafsir-filter-chip').forEach(chip => {
+                    chip.classList.toggle('active', chip.dataset.tagFilter === qVal.trim());
+                });
+                renderSavedTafsirNotebook(qVal);
+            });
+            document.getElementById('tafsirNotebookTagFilterBar')?.addEventListener('click', (e) => {
+                const chip = e.target.closest('.tafsir-filter-chip');
+                if (!chip) return;
+                const tag = chip.dataset.tagFilter || '';
+                document.querySelectorAll('#tafsirNotebookTagFilterBar .tafsir-filter-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                const searchInput = document.getElementById('tafsir-notebook-search');
+                if (searchInput) searchInput.value = tag;
+                renderSavedTafsirNotebook(tag);
             });
 
             // Curated Themes Seeder & Curated Roots Lexicon
@@ -11221,6 +12130,20 @@
             });
 
             // Comparative Qari Studio Controls
+            document.getElementById('comparePrevVerseBtn')?.addEventListener('click', goToPrevAyah);
+            document.getElementById('compareNextVerseBtn')?.addEventListener('click', goToNextAyah);
+            document.getElementById('recUseCurrentAyahBtn')?.addEventListener('click', () => {
+                const sEl = document.getElementById('rec-surah-select');
+                const aStartEl = document.getElementById('rec-ayah-start');
+                const aEndEl = document.getElementById('rec-ayah-end');
+                const dEl = document.getElementById('rec-date');
+                if (sEl) sEl.value = currentSurah;
+                if (aStartEl) aStartEl.value = currentAyah;
+                if (aEndEl) aEndEl.value = currentAyah;
+                if (dEl) dEl.value = getISODateString(new Date());
+                document.getElementById('rec-notes')?.focus();
+                showToast(`Populated form with Surah ${currentSurah}:${currentAyah}`, 'info');
+            });
             document.getElementById('playCompareQariABtn')?.addEventListener('click', () => {
                 const qari = document.getElementById('compareQariASelect')?.value || 'Alafasy_128kbps';
                 const mainQari = document.getElementById('mainQariSelect');
@@ -11291,6 +12214,10 @@
                 const payload = {
                     tafsir: await getAllData(STORE_TAFSIR),
                     themes: await getAllData(STORE_THEMES),
+                    theme_ayahs: await getAllData(STORE_THEME_AYAHS),
+                    roots: await getAllData(STORE_ROOTS),
+                    root_ayahs: await getAllData(STORE_ROOT_AYAHS),
+                    recitations: await getAllData(STORE_RECITATIONS),
                     hifz: await getAllData(STORE_HIFZ),
                     goals: await getAllData('goals')
                 };
@@ -11441,13 +12368,21 @@
                 const nextStatus = cycleOrder[(cycleOrder.indexOf(cur) + 1) % cycleOrder.length];
                 const existing = await getData(STORE_HIFZ, [currentSurah, currentAyah]) || { surah: currentSurah, ayah: currentAyah, status: 'not-started', notes: '' };
                 existing.status = nextStatus;
-                if (nextStatus === 'memorized' && !existing.lastReviewDate) {
-                    existing.lastReviewDate = new Date().toISOString().split('T')[0];
+                if (nextStatus === 'memorized') {
+                    if (!existing.lastReviewDate) {
+                        existing.lastReviewDate = getISODateString(new Date());
+                        existing.reviewCount = 0;
+                        existing.nextReviewDate = calculateNextReview(existing.lastReviewDate, 0);
+                    }
+                } else {
+                    existing.lastReviewDate = null;
+                    existing.nextReviewDate = null;
                     existing.reviewCount = 0;
-                    existing.nextReviewDate = calculateNextReview(existing.lastReviewDate, 0);
                 }
                 await putData(STORE_HIFZ, existing);
                 await updateQuickWorkflowBarState();
+                const hifzSurahSel = parseInt(document.getElementById('hifz-surah-select')?.value, 10);
+                if (hifzSurahSel === currentSurah) await loadHifzForSurah(currentSurah);
                 showToast(`Surah ${currentSurah}:${currentAyah} Hifz → ${nextStatus.replace('-', ' ')}`, 'success');
             });
             document.getElementById('uxShortcutsHelpBtn')?.addEventListener('click', () => {
@@ -11509,14 +12444,41 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                // Parse initial URL hash if present
                 const hash = window.location.hash.substring(1);
+                let restoredFromHash = false;
                 if (hash && hash.includes(':')) {
                     const [s, a] = hash.split(':').map(n => parseInt(n, 10));
                     if (s >= 1 && s <= 114 && a >= 1 && a <= surahAyahCounts[s]) {
                         currentSurah = s;
                         currentAyah = a;
+                        restoredFromHash = true;
                     }
+                }
+                if (!restoredFromHash) {
+                    const savedPos = safeGetStorage('lastViewedPosition');
+                    if (savedPos) {
+                        try {
+                            const parsedPos = JSON.parse(savedPos);
+                            const ps = parseInt(parsedPos?.surah, 10);
+                            const pa = parseInt(parsedPos?.ayah, 10);
+                            if (ps >= 1 && ps <= 114 && pa >= 1 && pa <= surahAyahCounts[ps]) {
+                                currentSurah = ps;
+                                currentAyah = pa;
+                            }
+                        } catch (e) {}
+                    }
+                }
+                const savedToggles = safeGetStorage('viewerTogglePrefs');
+                if (savedToggles) {
+                    try {
+                        const parsedToggles = JSON.parse(savedToggles);
+                        const tajEl = document.getElementById('inlineTajweedToggle');
+                        const trEl = document.getElementById('inlineTransliterationToggle');
+                        const parEl = document.getElementById('parallelTranslationToggle');
+                        if (tajEl && typeof parsedToggles.tajweed === 'boolean') tajEl.checked = parsedToggles.tajweed;
+                        if (trEl && typeof parsedToggles.transliteration === 'boolean') trEl.checked = parsedToggles.transliteration;
+                        if (parEl && typeof parsedToggles.parallel === 'boolean') parEl.checked = parsedToggles.parallel;
+                    } catch (e) {}
                 }
                 await openDB();
                 await loadThemePreference();
@@ -11538,7 +12500,7 @@
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v11').catch(() => {});
+                navigator.serviceWorker.register('./sw.js?v15').catch(() => {});
             });
         }
     </script>
