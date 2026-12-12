@@ -1426,20 +1426,87 @@
             -webkit-backdrop-filter: blur(4px);
             justify-content: center;
             align-items: center;
-            padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+            padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(12px + var(--safe-left));
         }
 
         .modal-content {
             background-color: var(--color-bg-secondary);
-            padding: 20px;
+            padding: 14px 18px;
             border-radius: var(--border-radius-lg);
             border: 1px solid var(--color-border);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
             max-width: 580px;
             width: 100%;
-            max-height: 90dvh;
+            max-height: 94dvh;
             overflow-y: auto;
             position: relative;
+        }
+
+        .modal-content > *:first-child {
+            margin-top: 0;
+        }
+
+        .modal-content > *:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-content h2,
+        .modal-content h3,
+        .modal-content h4 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            padding-right: 36px;
+        }
+
+        @media (min-width: 1025px) {
+            #quranGameModal,
+            #quranicDuasModal,
+            #connectSyncModal,
+            #themeSynthesisModal,
+            #themeAyahsModal,
+            #rootOccurrencesModal,
+            #goalDetailsModal {
+                padding: 0;
+            }
+            #quranGameModal .modal-content,
+            #quranicDuasModal .modal-content,
+            #connectSyncModal .modal-content,
+            #themeSynthesisModal .modal-content,
+            #themeAyahsModal .modal-content,
+            #rootOccurrencesModal .modal-content,
+            #goalDetailsModal .modal-content {
+                width: 100%;
+                max-width: 100% !important;
+                height: 100dvh;
+                max-height: 100dvh;
+                border-radius: 0;
+                border: none;
+                padding: 18px 28px;
+                display: flex;
+                flex-direction: column;
+            }
+            #quranGameModal .game-selection-area {
+                margin: auto 0;
+            }
+            #quranGameModal .games-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 12px;
+                max-width: 1120px;
+                margin: 14px auto 0;
+            }
+            #quranGameModal .game-select-btn {
+                min-height: 88px;
+                font-size: 0.96rem;
+            }
+            #duasListContainer,
+            #synthesisModalContent,
+            #modal-linked-ayahs-list,
+            #modal-root-occurrences-list,
+            #modalGoalContent {
+                flex: 1;
+                min-height: 0;
+                max-height: none !important;
+            }
         }
 
         .close-button {
@@ -1537,27 +1604,35 @@
         .game-modal .modal-content {
             max-width: 860px;
             width: 96%;
-            max-height: 90dvh;
+            max-height: 92dvh;
             background-color: var(--color-bg-secondary);
             display: flex;
             flex-direction: column;
         }
-        .game-selection-area { text-align: center; padding: 6px 0; }
+        .game-selection-area { text-align: center; padding: 2px 0; }
+        .game-selection-area p { margin: 4px 0 8px; }
         .games-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
             gap: 10px;
-            margin-top: 10px;
+            margin-top: 8px;
         }
         .game-select-btn { padding: 12px 14px; font-size: 0.88rem; border-radius: 10px; width: 100%; white-space: normal; text-align: center; }
         .game-play-area {
-            padding: 16px;
+            padding: 14px;
             border: 1px solid var(--color-border);
             border-radius: var(--border-radius-lg);
             background-color: var(--color-surface-muted);
             text-align: center;
             flex-grow: 1;
             overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .game-controls { margin-top: 0; }
+        #quitGameButton { margin-top: 8px; }
         }
         .game-question-arabic { font-family: var(--font-arabic); font-size: 2.1rem; margin-bottom: 12px; direction: rtl; }
         .game-options-list { list-style: none; padding: 0; margin: 0 auto; max-width: 420px; }
@@ -4457,7 +4532,7 @@
                 <span>Score: <strong id="gameCurrentScore">0</strong></span>
                 <span>Session High: <strong id="gameHighScore">0</strong></span>
             </div>
-            <div class="game-controls text-center mt-10">
+            <div class="game-controls text-center">
                 <button type="button" id="quitGameButton" class="btn-danger" style="display:none;">Quit Current Game</button>
             </div>
         </div>
@@ -10832,6 +10907,13 @@
             });
         }
 
+        function resetExamView() {
+            clearInterval(timerInt);
+            document.getElementById('resultView').style.display = 'none';
+            document.getElementById('examView').style.display = 'none';
+            document.getElementById('setupView').style.display = 'block';
+        }
+
         function nextQuestion() {
             curIdx++;
             if (curIdx >= questions.length) {
@@ -10850,7 +10932,7 @@
                     '<p>Completed in ' + timerSec + ' seconds • Date: ' + new Date().toLocaleDateString() + '</p>' +
                     '<div style="margin-top:16px; display:flex; gap:10px; justify-content:center;">' +
                     '<button class="primary-btn" onclick="window.print()">🖨 Print Certificate</button>' +
-                    '<button class="primary-btn" style="background:#334155;" onclick="document.getElementById(\'resultView\').style.display=\'none\'; document.getElementById(\'setupView\').style.display=\'block\';">New Exam</button>' +
+                    '<button class="primary-btn" style="background:#334155;" onclick="resetExamView()">New Exam</button>' +
                     '</div></div>';
             } else {
                 renderQ();
@@ -13540,7 +13622,7 @@
         syncPlatformSafeAreas();
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v19').catch(() => {});
+                navigator.serviceWorker.register('./sw.js?v20').catch(() => {});
             });
         }
     </script>
