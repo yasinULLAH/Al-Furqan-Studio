@@ -3785,6 +3785,7 @@
             <button type="button" id="uxShortcutsHelpBtn" class="btn-icon-only" title="Keyboard Shortcuts &amp; Quick Guide (?)" aria-label="Keyboard Shortcuts">⌨️</button>
             <button type="button" id="openCommandPaletteBtn" class="btn-icon-only" title="Quick Jump &amp; Commands (Ctrl+K)" aria-label="Open Command Palette">⌘</button>
             <button type="button" id="launchFullScreenReaderBtnEnhanced" class="btn-icon-only" title="Open Immersive Mushaf Reader">📖 <span class="sr-only">Open Full Screen Reader</span></button>
+            <button type="button" id="toggleAppFullscreenBtn" class="btn-icon-only" title="Toggle Full Screen App" aria-label="Toggle Full Screen App" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
             <label for="theme-switcher" class="sr-only">Choose Theme</label>
             <select id="theme-switcher" aria-label="Choose Theme">
                 <option value="serene">Serene Mosque</option>
@@ -12841,6 +12842,40 @@
             // Header Quick Buttons
             document.getElementById('openCommandPaletteBtn')?.addEventListener('click', openCommandPalette);
             document.getElementById('launchFullScreenReaderBtnEnhanced')?.addEventListener('click', launchFullScreenQuranReaderEnhanced);
+            const appFsBtn = document.getElementById('toggleAppFullscreenBtn');
+            const syncAppFsBtnUI = () => {
+                if (!appFsBtn) return;
+                const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+                appFsBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+                appFsBtn.title = isFs ? 'Exit Full Screen App' : 'Toggle Full Screen App';
+                appFsBtn.innerHTML = isFs
+                    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>'
+                    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+            };
+            if (appFsBtn) {
+                appFsBtn.addEventListener('click', async () => {
+                    const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+                    try {
+                        if (!fsEl) {
+                            const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || document.documentElement.msRequestFullscreen;
+                            if (req) {
+                                await req.call(document.documentElement);
+                            } else {
+                                showToast('Fullscreen mode is not supported in this browser.', 'info');
+                            }
+                        } else {
+                            const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                            if (exit) await exit.call(document);
+                        }
+                    } catch (e) {
+                        showToast('Could not toggle fullscreen mode.', 'info');
+                    }
+                    syncAppFsBtnUI();
+                });
+                document.addEventListener('fullscreenchange', syncAppFsBtnUI);
+                document.addEventListener('webkitfullscreenchange', syncAppFsBtnUI);
+                syncAppFsBtnUI();
+            }
             document.getElementById('theme-switcher')?.addEventListener('change', (e) => applyTheme(e.target.value));
 
             // Quran Viewer Controls
@@ -13817,7 +13852,7 @@
         syncPlatformSafeAreas();
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v21').catch(() => {});
+                navigator.serviceWorker.register('./sw.js?v22').catch(() => {});
             });
         }
     </script>

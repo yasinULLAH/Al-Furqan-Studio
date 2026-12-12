@@ -233,14 +233,14 @@ On first open, Nur Al-Quran loads the active translation `.AM` file immediately 
 ## Architecture & Project Structure
 
 - **Architecture**: Single-file HTML/CSS/JS studio with responsive light (`Serene Mosque`), warm (`Manuscript`), and dark (`Holo Dark`) themes, minimal custom scrollbars, mobile bottom navigation bar, and IndexedDB v8 storage (`quran`, `tafsir`, `themes`, `theme_ayahs`, `roots`, `root_ayahs`, `recitations`, `hifz`, `settings`, `word_translations`, `word_metadata`, `goals`).
-- **PWA Cache**: Service worker [`sw.js`](sw.js) (cache `v21`) registered via [`pwa-register.js`](pwa-register.js) and [`manifest.json`](manifest.json).
+- **PWA Cache**: Service worker [`sw.js`](sw.js) (cache `v22`) registered via [`pwa-register.js`](pwa-register.js) and [`manifest.json`](manifest.json).
 - **Client Libraries**: `vis-network`, `docx`, `diff-match-patch`, `html2canvas`, `html2pdf.js`, `jszip`, `gun`, `mqtt`, `peerjs`, `qrcodejs`, `html5-qrcode`, and Google Fonts (Arabic, Urdu, Bengali, Latin).
 
 ```text
 Al-Furqan-Studio/
 ├── index.html                  Complete single-file studio application (UI, styles, logic)
 ├── manifest.json               PWA manifest, icons, and home-screen shortcuts
-├── sw.js                       Service worker (cache v21) for offline shell caching
+├── sw.js                       Service worker (cache v22) for offline shell caching
 ├── pwa-register.js             Service-worker registration helper
 ├── info.csv                    Surah metadata & corpus manifest configuration
 ├── data new.AM                 Primary Arabic + Urdu corpus
