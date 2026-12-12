@@ -151,6 +151,8 @@
             --safe-bottom: env(safe-area-inset-bottom, 0px);
             --safe-left: env(safe-area-inset-left, 0px);
             --safe-right: env(safe-area-inset-right, 0px);
+            --viewer-arabic-size: 2.1rem;
+            --fs-font-size: 2.2rem;
             --scrollbar-size: 6px;
             --scrollbar-thumb: rgba(100, 116, 139, 0.28);
             --scrollbar-thumb-hover: rgba(13, 148, 136, 0.58);
@@ -890,12 +892,21 @@
 
         .ayah-arabic {
             font-family: var(--font-arabic);
-            font-size: clamp(1.85rem, 3.2vw, 2.4rem);
+            font-size: var(--viewer-arabic-size, 2.1rem);
             text-align: right;
             direction: rtl;
             margin-bottom: 16px;
             line-height: 2.2;
             color: var(--color-text-primary);
+        }
+
+        #quran-continuous-display .ayah,
+        #hifz-ayahs-list .ayah,
+        #root-occurrences-list li,
+        #tafsir-notebook-list > div,
+        .search-results li {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 200px;
         }
 
         .ayah-arabic span.arabic-word {
@@ -1651,6 +1662,7 @@
             overflow-y: auto;
             overflow-x: hidden;
             padding: 16px;
+            font-size: var(--fs-font-size, 2.2rem);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1946,10 +1958,24 @@
             }
             .mobile-bottom-nav {
                 display: flex;
-                height: calc(64px + var(--safe-bottom));
+                height: calc(var(--bottom-nav-height) + var(--safe-bottom));
                 padding-left: max(8px, var(--safe-left), calc(50% - 300px));
                 padding-right: max(8px, var(--safe-right), calc(50% - 300px));
-                box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+                background-color: var(--color-bg-secondary);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+            }
+            .modal,
+            #loading-overlay {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+            .ayah,
+            .quran-toolbar-card,
+            .quran-audio-bar,
+            .ux-quick-workflow-bar {
+                contain: layout style;
             }
             .mobile-tab-btn {
                 min-height: 50px;
@@ -1975,9 +2001,9 @@
                 display: block;
                 position: fixed;
                 inset: 0;
-                background: rgba(15, 23, 42, 0.48);
-                backdrop-filter: blur(3px);
-                -webkit-backdrop-filter: blur(3px);
+                background: rgba(15, 23, 42, 0.56);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
                 z-index: 1890;
                 opacity: 0;
                 pointer-events: none;
@@ -2112,11 +2138,11 @@
                 margin: 0 auto;
                 padding: 8px 12px;
                 border-radius: 16px;
-                background-color: rgba(var(--color-bg-secondary-rgb), 0.96);
-                backdrop-filter: blur(18px);
-                -webkit-backdrop-filter: blur(18px);
+                background-color: var(--color-bg-secondary);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
                 border: 1px solid var(--color-accent);
-                box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
                 z-index: 940;
                 transform: translateY(150%);
                 opacity: 0;
@@ -2791,8 +2817,29 @@
         }
 
         @media (max-width: 640px) {
+            :root {
+                --bottom-nav-height: 56px;
+            }
+            body {
+                font-size: 14px;
+            }
+            main h2 {
+                font-size: 1.08rem;
+            }
+            main h3 {
+                font-size: 0.94rem;
+            }
+            .mobile-tab-btn {
+                min-height: 44px;
+                font-size: 0.65rem;
+                gap: 2px;
+            }
+            .mobile-tab-btn .tab-icon {
+                font-size: 1.05rem;
+                padding: 2px 10px;
+            }
             header.app-header {
-                height: calc(54px + var(--safe-top));
+                height: calc(50px + var(--safe-top));
                 padding: var(--safe-top) max(10px, var(--safe-right)) 0 max(10px, var(--safe-left));
                 gap: 6px;
             }
@@ -2855,33 +2902,43 @@
                 display: none;
             }
             .ux-quick-workflow-bar {
-                padding: 8px 10px;
-                border-radius: 14px;
+                padding: 6px 8px;
+                border-radius: 12px;
                 gap: 6px;
-                margin-bottom: 10px;
+                margin-bottom: 8px;
             }
             #uxActiveAyahBadge {
-                max-width: 132px;
+                max-width: 114px;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
-                font-size: 0.74rem;
-                padding: 5px 10px;
+                font-size: 0.68rem;
+                padding: 4px 8px;
                 flex-shrink: 0;
             }
             .ux-quick-jump-group {
-                flex: 1 1 130px;
+                flex: 1 1 115px;
             }
             .ux-quick-jump-group input {
-                padding: 4px 6px !important;
-                font-size: 14px !important;
+                padding: 3px 6px !important;
+                font-size: 13px !important;
+            }
+            .ux-quick-jump-group button {
+                min-height: 28px;
+                padding: 3px 9px;
+                font-size: 0.74rem;
+            }
+            .ux-workflow-right button {
+                min-height: 28px;
+                padding: 3px 9px;
+                font-size: 0.72rem;
             }
             #quran-heading {
-                gap: 8px;
-                margin-bottom: 10px;
+                gap: 6px;
+                margin-bottom: 8px;
             }
             #quranHeadingText {
-                font-size: 1.08rem;
+                font-size: 1.02rem;
             }
             #quranHeadingDownloadButtons {
                 margin-left: 0;
@@ -2899,8 +2956,9 @@
             #quranHeadingDownloadButtons button {
                 flex: 0 0 auto;
                 border-radius: 9999px;
-                min-height: 34px;
-                padding: 5px 12px;
+                min-height: 30px;
+                padding: 4px 10px;
+                font-size: 0.76rem;
             }
             #quran .mobile-secondary-tool-btn {
                 display: none;
@@ -2924,66 +2982,73 @@
                 border-color: var(--color-accent);
             }
             .quran-toolbar-card {
-                padding: 10px;
-                gap: 8px;
-                margin-bottom: 10px;
-                border-radius: 14px;
+                padding: 8px 10px;
+                gap: 6px;
+                margin-bottom: 8px;
+                border-radius: 12px;
             }
             .quran-controls-grid {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 6px 8px;
+                gap: 5px 7px;
                 width: 100%;
                 min-width: 0;
             }
             .quran-controls-grid label {
-                font-size: 0.68rem;
+                font-size: 0.65rem;
                 margin-bottom: 2px;
             }
             .quran-controls-grid select {
-                min-height: 36px;
-                padding: 4px 8px;
-                font-size: 0.84rem;
-                border-radius: 10px;
+                min-height: 33px;
+                padding: 3px 7px;
+                font-size: 0.78rem;
+                border-radius: 9px;
             }
             .quran-subtoolbar {
                 width: 100%;
                 flex-direction: column;
                 align-items: stretch;
-                gap: 8px;
+                gap: 6px;
             }
             .segmented-control {
                 width: 100%;
                 display: flex;
-                border-radius: 11px;
-                min-height: 38px;
+                border-radius: 10px;
+                min-height: 34px;
             }
             .segmented-control label {
                 flex: 1;
                 justify-content: center;
-                padding: 6px 8px;
-                font-size: 0.78rem;
+                padding: 4px 6px;
+                font-size: 0.74rem;
             }
             .quran-subtoolbar > div:last-child {
                 display: grid !important;
                 grid-template-columns: 1fr 1fr;
-                gap: 8px;
+                gap: 6px;
                 width: 100%;
             }
             .quran-subtoolbar > div:last-child button {
-                min-height: 38px;
-                border-radius: 11px;
+                min-height: 34px;
+                font-size: 0.78rem;
+                padding: 4px 8px;
+                border-radius: 10px;
             }
             .quran-audio-bar {
-                padding: 9px 10px;
-                gap: 8px;
-                margin-bottom: 10px;
-                border-radius: 14px;
+                padding: 7px 10px;
+                gap: 6px;
+                margin-bottom: 8px;
+                border-radius: 12px;
             }
             .quran-audio-bar > .flex-group:first-child {
                 width: 100%;
                 gap: 6px;
                 justify-content: space-between;
+            }
+            .quran-audio-bar button {
+                min-height: 32px;
+                padding: 4px 9px;
+                font-size: 0.76rem;
             }
             #mainAudioStatusLabel {
                 flex: 1;
@@ -2991,7 +3056,7 @@
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                font-size: 0.75rem !important;
+                font-size: 0.72rem !important;
             }
             .quran-audio-bar > .flex-group:last-child {
                 width: 100%;
@@ -3004,19 +3069,28 @@
             #mainAudioSpeedSelect {
                 width: 100%;
                 min-width: 0;
-                min-height: 34px;
-                border-radius: 10px;
-                font-size: 0.76rem;
+                min-height: 30px;
+                border-radius: 9px;
+                font-size: 0.72rem;
+            }
+            .bookmarks-strip {
+                padding: 3px 0;
+                margin-bottom: 6px;
+            }
+            .bookmark-chip {
+                padding: 3px 8px;
+                font-size: 0.72rem;
             }
             .viewer-toggles-bar {
-                padding: 10px;
-                gap: 8px;
-                border-radius: 14px;
+                padding: 8px 10px;
+                gap: 6px;
+                border-radius: 12px;
             }
             .ayah {
-                padding: 14px;
-                border-radius: 16px;
-                box-shadow: 0 2px 10px var(--color-shadow);
+                padding: 11px 12px;
+                border-radius: 14px;
+                margin-bottom: 10px;
+                box-shadow: 0 1px 4px var(--color-shadow);
             }
             #quran-display .ayah,
             #quran-continuous-display .ayah {
@@ -3031,19 +3105,28 @@
             #quran-continuous-display .ayah-number {
                 order: 1;
                 align-self: flex-start;
-                margin-bottom: 12px;
-                font-size: 0.76rem;
-                padding: 4px 10px;
+                margin-bottom: 8px;
+                font-size: 0.72rem;
+                padding: 3px 9px;
             }
+            .ayah-arabic,
             #quran-display .ayah-arabic,
             #quran-continuous-display .ayah-arabic {
                 order: 2;
-                line-height: 2.15;
-                margin-bottom: 12px;
+                font-size: clamp(1.36rem, calc(var(--viewer-arabic-size, 2.1rem) * 0.72), 1.8rem);
+                line-height: 1.92;
+                margin-bottom: 8px;
+            }
+            .ayah-arabic span.arabic-word {
+                padding: 1px 3px;
             }
             #quran-display .ayah-transliteration,
             #quran-continuous-display .ayah-transliteration {
                 order: 3;
+                font-size: 0.8rem;
+                line-height: 1.5;
+                padding: 6px 9px;
+                margin: 4px 0 6px;
             }
             #quran-display .ayah-translation,
             #quran-continuous-display .ayah-translation,
@@ -3058,26 +3141,44 @@
                 order: 5;
                 width: 100%;
                 justify-content: space-between;
-                margin-top: 12px;
-                padding-top: 10px;
+                margin-top: 10px;
+                padding-top: 8px;
                 border-top: 1px solid var(--color-border);
             }
             #quran-display .ayah-quick-actions,
             #quran-continuous-display .ayah-quick-actions {
                 flex: 1;
                 justify-content: space-between;
-                gap: 6px;
+                gap: 5px;
             }
             .action-icon, button.generate-image-btn {
-                width: 38px;
-                height: 38px;
-                min-height: 38px;
-                border-radius: 11px;
-                font-size: 0.98rem;
+                width: 34px;
+                height: 34px;
+                min-height: 34px;
+                border-radius: 9px;
+                font-size: 0.88rem;
             }
-            .ayah-translation {
-                font-size: 0.98rem;
-                line-height: 1.78;
+            .ayah-translation,
+            .parallel-trans-text {
+                font-size: 0.88rem !important;
+                line-height: 1.68 !important;
+                padding-top: 8px;
+            }
+            .hifz-arabic-preview {
+                font-size: 1.24rem;
+                line-height: 1.85;
+                padding: 8px 10px;
+                margin: 6px 0 8px;
+            }
+            .dua-arabic-text {
+                font-size: 1.28rem !important;
+                line-height: 1.88 !important;
+            }
+            .word-inspector-arabic {
+                font-size: 1.4rem !important;
+            }
+            .word-breakdown-item .wb-val {
+                font-size: 0.88rem;
             }
             .tafsir-editor,
             .theme-manager,
@@ -3186,6 +3287,12 @@
             .reporting-dashboard {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+            .dashboard-card {
+                padding: 10px;
+            }
+            .dashboard-card .stat-value {
+                font-size: 1.22rem;
+            }
             .reporting-quick-date-filters {
                 flex-wrap: nowrap;
                 overflow-x: auto;
@@ -3265,15 +3372,26 @@
                 margin: 0 2px;
             }
             #fsReaderContent {
-                padding: 10px;
+                padding: 8px;
+                font-size: clamp(1.22rem, calc(var(--fs-font-size, 2.2rem) * 0.68), 1.72rem);
             }
             .fsReaderPage {
-                padding: 16px 14px;
-                border-radius: 16px;
+                padding: 12px 11px;
+                border-radius: 14px;
+            }
+            .fsReaderAyah {
+                line-height: 1.98;
+            }
+            .bismillahText {
+                font-size: 1.12em;
+                margin: 0.35em 0;
+            }
+            .fsReaderTransliteration {
+                font-size: 0.78rem;
             }
             .continuousSurahBlock {
-                padding: 14px 12px;
-                border-radius: 16px;
+                padding: 12px 10px;
+                border-radius: 14px;
             }
             .fsReaderSlidingPanel {
                 left: max(8px, var(--safe-left)) !important;
@@ -3286,23 +3404,36 @@
                 border-radius: 20px;
             }
             .game-play-area {
-                padding: 12px 10px;
+                padding: 10px 8px;
             }
             .game-question-arabic {
-                font-size: 1.65rem;
+                font-size: 1.38rem;
             }
             .ayah-match-question-arabic {
-                font-size: 1.45rem;
-                padding: 10px;
+                font-size: 1.22rem;
+                line-height: 1.85;
+                padding: 9px;
+            }
+            .jigsaw-slot,
+            .jigsaw-piece {
+                font-size: 1.18rem;
+                min-height: 36px;
+                padding: 3px 8px;
+            }
+            .flashcard-front {
+                font-size: 1.5rem;
+            }
+            .word-table .arabic-word-cell {
+                font-size: 1.15em;
             }
             #ayahDisplayContainer_Engine,
             #recitationAyahDisplay_Engine {
-                font-size: 1.5rem;
-                line-height: 2;
-                padding: 10px;
+                font-size: 1.32rem;
+                line-height: 1.85;
+                padding: 8px;
             }
             #typingInputArea_Engine {
-                font-size: 1.35rem;
+                font-size: 1.15rem;
             }
             .recitation-controls-bar > div {
                 flex: 1 1 110px;
@@ -5370,7 +5501,7 @@
                     tx.onerror = (e) => reject(e.target.error);
                 });
             }
-            const chunkSize = 2500;
+            const chunkSize = 1000;
             for (let i = 0; i < records.length; i += chunkSize) {
                 const chunk = records.slice(i, i + chunkSize);
                 await new Promise((resolve, reject) => {
@@ -5382,6 +5513,9 @@
                     tx.oncomplete = () => resolve();
                     tx.onerror = (e) => reject(e.target.error);
                 });
+                if (i + chunkSize < records.length) {
+                    await new Promise(r => setTimeout(r, 8));
+                }
             }
         }
 
@@ -5389,8 +5523,8 @@
             const response = await fetch(config.url, { cache: "no-store" });
             if (!response.ok) throw new Error(`HTTP error ${response.status} for ${config.url}`);
             const text = await response.text();
-            const lines = text.split('\n').filter(line => line.trim());
-            const totalLines = lines.length;
+            const rawLines = text.split('\n');
+            const totalLines = rawLines.length;
             const storeNameMap = {
                 'quran_translation': STORE_QURAN,
                 'word_translation': STORE_WORD_TRANSLATIONS,
@@ -5403,8 +5537,10 @@
                 const existing = await getAllData(STORE_QURAN);
                 const quranMap = new Map(existing.map(r => [`${r.surah}:${r.ayah}`, r]));
                 const toWrite = [];
-                for (let i = 0; i < lines.length; i++) {
-                    const parts = lines[i].split(' ترجمہ: ');
+                for (let i = 0; i < rawLines.length; i++) {
+                    const line = rawLines[i];
+                    if (!line || !line.trim()) continue;
+                    const parts = line.split(' ترجمہ: ');
                     if (parts.length < 2) continue;
                     const metaMatch = parts[1].match(/<br\/>\s*(?:s|س)\s*\.?\s*(\d{1,3})\s*(?:a|آ)\s*\.?\s*(\d{1,3})\s*$/i);
                     if (!metaMatch) continue;
@@ -5416,26 +5552,39 @@
                     entry[config.key] = parts[1].substring(0, metaMatch.index).trim();
                     quranMap.set(mapKey, entry);
                     toWrite.push(entry);
-                    if (i % 500 === 0) progressCallback(i / Math.max(totalLines, 1));
+                    if (i % 1000 === 0) {
+                        progressCallback(i / Math.max(totalLines, 1));
+                        await new Promise(r => setTimeout(r, 0));
+                    }
                 }
                 await writeStoreBatch(STORE_QURAN, toWrite, false);
                 progressCallback(1);
                 return toWrite.length;
             }
 
-            const headers = lines.shift().split(',').map(h => h.trim());
+            let headerIdx = 0;
+            while (headerIdx < rawLines.length && !rawLines[headerIdx].trim()) headerIdx++;
+            if (headerIdx >= rawLines.length) return 0;
+            const headers = rawLines[headerIdx].split(',').map(h => h.trim());
+            const headerLen = headers.length;
             const records = [];
-            for (let i = 0; i < lines.length; i++) {
-                const values = lines[i].split(',');
-                const entry = headers.reduce((obj, h, idx) => ({ ...obj, [h]: values[idx] ? values[idx].trim() : '' }), {});
-                Object.keys(entry).forEach(k => {
-                    if (!isNaN(entry[k]) && entry[k] !== '') entry[k] = parseInt(entry[k], 10);
-                });
+            for (let i = headerIdx + 1; i < rawLines.length; i++) {
+                const raw = rawLines[i];
+                if (!raw || !raw.trim()) continue;
+                const values = raw.split(',');
+                const entry = {};
+                for (let k = 0; k < headerLen; k++) {
+                    const v = values[k] ? values[k].trim() : '';
+                    entry[headers[k]] = (v !== '' && !isNaN(v)) ? parseInt(v, 10) : v;
+                }
                 if (config.file_type === 'word_translation' && entry.quran_text) {
                     entry.arabic_word = entry.quran_text;
                 }
                 records.push(entry);
-                if (i % 2500 === 0) progressCallback(i / Math.max(totalLines, 1));
+                if (i % 3000 === 0) {
+                    progressCallback(i / Math.max(totalLines, 1));
+                    await new Promise(r => setTimeout(r, 0));
+                }
             }
             await writeStoreBatch(storeName, records, true);
             progressCallback(1);
@@ -5570,11 +5719,16 @@
                 safeSetStorage('lastUpdateCheck', new Date().toISOString());
                 await loadAyah(currentSurah, currentAyah);
                 await updateOfflineCorpusStatsBadge();
-                setTimeout(() => {
+                const scheduleBgHydration = () => {
                     loadLocalAmCorpus(false, true).then((cnt) => {
                         if (cnt > 0) loadAyah(currentSurah, currentAyah);
                     }).catch(() => {});
-                }, 400);
+                };
+                if ('requestIdleCallback' in window) {
+                    window.requestIdleCallback(scheduleBgHydration, { timeout: 3000 });
+                } else {
+                    setTimeout(scheduleBgHydration, 1800);
+                }
             } catch (e) {
                 console.warn("Initialization fallback:", e);
                 populateSurahAyahSelects();
@@ -5776,7 +5930,10 @@
             } else {
                 await renderContinuousView(surah, ayah);
             }
-            await updateTafsirAndThemeViews();
+            const activeTab = document.body.dataset.activeSection || 'quran';
+            if (activeTab === 'tafsir' || activeTab === 'themes') {
+                await updateTafsirAndThemeViews();
+            }
             await updateQuickWorkflowBarState();
 
             const compareRefEl = document.getElementById('compareStudioVerseRef');
@@ -5833,6 +5990,7 @@
         // Surah Revelation Metadata (Makki / Madani)
         const MADANI_SURAHS = new Set([2, 3, 4, 5, 8, 9, 13, 22, 24, 33, 47, 48, 49, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 76, 98, 99, 110]);
         let viewerCustomFontSizeRem = parseFloat(safeGetStorage('viewerCustomFontSizeRem', '2.1')) || 2.1;
+        document.documentElement.style.setProperty('--viewer-arabic-size', `${viewerCustomFontSizeRem}rem`);
 
         const TAJWEED_RULES_GUIDE = [
             { cls: 'qalqalah', color: '#ef4444', name: 'Qalqalah', desc: 'Echoing bounce on sukoon of ق ط ب ج د', example: 'قُلْ هُوَ ٱللَّهُ أَحَدٌ', surah: 112, ayah: 1 },
@@ -5991,11 +6149,11 @@
                                 <button type="button" class="action-icon" data-action="copy" title="Copy Verse &amp; Translation">📋</button>
                             </div>
                         </div>
-                        <div class="ayah-arabic" style="font-size:${viewerCustomFontSizeRem}rem;">${wordsHTML}</div>
+                        <div class="ayah-arabic">${wordsHTML}</div>
                         ${transliterationHTML}
                         ${translationBlockHTML}
                     </div>`;
-                addWordClickListeners();
+                ensureQuranDisplayDelegation(displayArea);
                 const firstWordSpan = displayArea.querySelector('.arabic-word');
                 if (firstWordSpan) {
                     handleWordClick({ currentTarget: firstWordSpan, target: firstWordSpan, isAutoPreview: true });
@@ -6005,15 +6163,72 @@
             }
         }
 
+        let continuousRenderToken = 0;
+
+        function ensureQuranDisplayDelegation(container, withTooltips = false) {
+            if (!container || container.dataset.delegatedBound === '1') return;
+            container.dataset.delegatedBound = '1';
+            container.addEventListener('click', (e) => {
+                const wordSpan = e.target?.closest ? e.target.closest('.arabic-word') : null;
+                if (wordSpan) {
+                    e.stopPropagation();
+                    handleWordClick({ currentTarget: wordSpan, target: wordSpan });
+                    if (withTooltips && window.innerWidth > 1024) {
+                        showWordTooltip({ currentTarget: wordSpan, target: wordSpan }, true);
+                    }
+                    return;
+                }
+                if (withTooltips && !e.target.closest('button')) {
+                    const ayahDiv = e.target?.closest ? e.target.closest('.ayah') : null;
+                    if (ayahDiv) {
+                        const s = parseInt(ayahDiv.dataset.surah, 10);
+                        const a = parseInt(ayahDiv.dataset.ayah, 10);
+                        if (s && a) {
+                            currentSurah = s;
+                            currentAyah = a;
+                            safeSetStorage('lastViewedPosition', JSON.stringify({ surah: currentSurah, ayah: currentAyah }));
+                            container.querySelectorAll('.ayah.ayah-card-active').forEach(c => c.classList.remove('ayah-card-active'));
+                            ayahDiv.classList.add('ayah-card-active');
+                            const ayahSel = document.getElementById('ayah-select');
+                            if (ayahSel) ayahSel.value = a;
+                            updateQuickWorkflowBarState();
+                        }
+                    }
+                }
+            });
+            container.addEventListener('focusin', (e) => {
+                const wordSpan = e.target?.closest ? e.target.closest('.arabic-word') : null;
+                if (wordSpan) handleWordClick({ currentTarget: wordSpan, target: wordSpan });
+            });
+            container.addEventListener('focusout', (e) => {
+                const wordSpan = e.target?.closest ? e.target.closest('.arabic-word') : null;
+                if (wordSpan) wordSpan.style.backgroundColor = '';
+            });
+            if (withTooltips && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+                container.addEventListener('mouseover', (e) => {
+                    const wordSpan = e.target?.closest ? e.target.closest('.arabic-word') : null;
+                    if (wordSpan) showWordTooltip({ currentTarget: wordSpan, target: wordSpan });
+                });
+                container.addEventListener('mouseout', (e) => {
+                    const wordSpan = e.target?.closest ? e.target.closest('.arabic-word') : null;
+                    if (wordSpan) hideWordTooltip();
+                });
+            }
+        }
+
         async function renderContinuousView(surah, targetAyah) {
             const displayArea = document.getElementById('quran-continuous-display');
             if (!displayArea) return;
+            const myToken = ++continuousRenderToken;
             showLoading(`Loading Surah ${surah}...`);
             displayArea.innerHTML = '';
+            ensureQuranDisplayDelegation(displayArea, true);
             try {
                 let allAyahsInSurah = await getAllDataInRange(STORE_QURAN, IDBKeyRange.bound([surah, 1], [surah, surahAyahCounts[surah]]));
+                if (myToken !== continuousRenderToken) return;
                 if (!allAyahsInSurah || allAyahsInSurah.length < (surahAyahCounts[surah] || 1)) {
                     const fetched = await fetchAndCacheSurahFromAPI(surah);
+                    if (myToken !== continuousRenderToken) return;
                     if (fetched) {
                         allAyahsInSurah = await getAllDataInRange(STORE_QURAN, IDBKeyRange.bound([surah, 1], [surah, surahAyahCounts[surah]]));
                     }
@@ -6022,7 +6237,9 @@
                     const fallbackAyah = await getOrSynthesizeAyahRecord(surah, targetAyah || 1);
                     allAyahsInSurah = [fallbackAyah];
                 }
+                if (myToken !== continuousRenderToken) return;
                 const allMetadataForSurah = await getAllDataInRange(STORE_WORD_METADATA, IDBKeyRange.bound([surah, 1, 0], [surah, surahAyahCounts[surah], Infinity]), 'location_idx');
+                if (myToken !== continuousRenderToken) return;
                 const translationInfo = getTranslationConfig(document.getElementById('translation-select').value);
                 const showTajweed = document.getElementById('inlineTajweedToggle')?.checked;
                 const showTransliteration = document.getElementById('inlineTransliterationToggle')?.checked;
@@ -6036,7 +6253,7 @@
                     });
                 }
 
-                allAyahsInSurah.forEach(quran => {
+                const buildAyahCard = (quran) => {
                     const ayahMeta = metaByAyah.get(quran.ayah) || [];
                     const words = quran.arabic.split(/\s+/).filter(w => w.trim());
                     const alignedIds = alignWordsToMetadata(words, ayahMeta);
@@ -6060,27 +6277,37 @@
                                 <button type="button" class="action-icon" data-action="copy" title="Copy Verse">📋</button>
                             </div>
                         </div>
-                        <div class="ayah-arabic" style="font-size:${viewerCustomFontSizeRem}rem;">${wordsHTML}</div>
+                        <div class="ayah-arabic">${wordsHTML}</div>
                         ${transliterationHTML}
                         ${translationBlockHTML}
                     `;
-                    ayahDiv.addEventListener('click', (e) => {
-                        if (e.target.closest('button')) return;
-                        currentSurah = quran.surah;
-                        currentAyah = quran.ayah;
-                        safeSetStorage('lastViewedPosition', JSON.stringify({ surah: currentSurah, ayah: currentAyah }));
-                        displayArea.querySelectorAll('.ayah.ayah-card-active').forEach(c => c.classList.remove('ayah-card-active'));
-                        ayahDiv.classList.add('ayah-card-active');
-                        const ayahSel = document.getElementById('ayah-select');
-                        if (ayahSel) ayahSel.value = quran.ayah;
-                        updateQuickWorkflowBarState();
-                        updateTafsirAndThemeViews();
-                    });
-                    displayArea.appendChild(ayahDiv);
-                });
-                addWordTooltipListeners();
-                const targetElement = document.getElementById(`s${surah}a${targetAyah}`);
-                if (targetElement) targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return ayahDiv;
+                };
+
+                const chunkSize = 24;
+                const total = allAyahsInSurah.length;
+                let idx = 0;
+                const appendChunk = () => {
+                    if (myToken !== continuousRenderToken) return;
+                    const frag = document.createDocumentFragment();
+                    const end = Math.min(idx + chunkSize, total);
+                    for (; idx < end; idx++) {
+                        frag.appendChild(buildAyahCard(allAyahsInSurah[idx]));
+                    }
+                    displayArea.appendChild(frag);
+                    if (idx >= total || (targetAyah && document.getElementById(`s${surah}a${targetAyah}`))) {
+                        const targetElement = document.getElementById(`s${surah}a${targetAyah}`);
+                        if (targetElement && !displayArea.dataset.scrolledTarget) {
+                            displayArea.dataset.scrolledTarget = '1';
+                            targetElement.scrollIntoView({ behavior: 'auto', block: 'center' });
+                        }
+                    }
+                    if (idx < total) {
+                        requestAnimationFrame(appendChunk);
+                    }
+                };
+                delete displayArea.dataset.scrolledTarget;
+                appendChunk();
             } catch (e) {
                 console.error(e);
             } finally {
@@ -6089,14 +6316,8 @@
         }
 
         function addWordClickListeners() {
-            document.querySelectorAll('.ayah-arabic span.arabic-word').forEach(wordSpan => {
-                wordSpan.removeEventListener('click', handleWordClick);
-                wordSpan.addEventListener('click', handleWordClick);
-                wordSpan.removeEventListener('focus', handleWordFocus);
-                wordSpan.addEventListener('focus', handleWordFocus);
-                wordSpan.removeEventListener('blur', handleWordBlur);
-                wordSpan.addEventListener('blur', handleWordBlur);
-            });
+            const displayArea = document.getElementById('quran-display');
+            if (displayArea) ensureQuranDisplayDelegation(displayArea, false);
         }
 
         function openWordInspectorSheet() {
@@ -6167,7 +6388,7 @@
                         <button type="button" id="inspectWordRootBtn" class="compact-pill-btn btn-secondary" data-word="${rawWordText}" title="Find Occurrences in Root Analyzer" style="min-height:26px; padding:2px 8px;">🌱 Find Root</button>
                     </div>
                     <div style="text-align:right;">
-                        <div lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size: 1.85rem; color: var(--color-accent-dark); font-weight:700;">${rawWordText}</div>
+                        <div class="word-inspector-arabic" lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size: 1.85rem; color: var(--color-accent-dark); font-weight:700;">${rawWordText}</div>
                         ${wordTranslit ? `<div dir="ltr" style="font-size:0.74rem; color:var(--color-text-muted); font-style:italic;">${wordTranslit}</div>` : ''}
                     </div>
                 </div>
@@ -6226,15 +6447,8 @@
         }
 
         function addWordTooltipListeners() {
-            document.querySelectorAll('#quran-continuous-display .arabic-word').forEach(span => {
-                span.addEventListener('mouseenter', showWordTooltip);
-                span.addEventListener('mouseleave', hideWordTooltip);
-                span.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    handleWordClick(e);
-                    showWordTooltip(e, true);
-                });
-            });
+            const container = document.getElementById('quran-continuous-display');
+            if (container) ensureQuranDisplayDelegation(container, true);
         }
 
         async function showWordTooltip(event, isClick = false) {
@@ -6370,7 +6584,7 @@
                 setTimeout(() => rootNetwork.fit(), 100);
             }
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'auto' });
         }
         window.showSection = showSection;
 
@@ -7512,15 +7726,50 @@
         }
 
         let isLoadingHifzForSurahGlobalFlag = false;
+        let hifzRenderToken = 0;
+
+        function ensureHifzListDelegation(listEl) {
+            if (!listEl || listEl.dataset.delegatedBound === '1') return;
+            listEl.dataset.delegatedBound = '1';
+            listEl.addEventListener('click', async (e) => {
+                const masked = e.target?.closest ? e.target.closest('.hifz-masked-word') : null;
+                if (masked) {
+                    e.stopPropagation();
+                    masked.classList.toggle('revealed');
+                    return;
+                }
+                const btn = e.target?.closest ? e.target.closest('button') : null;
+                if (!btn) return;
+                if (btn.classList.contains('play-hifz-ayah-btn')) {
+                    const s = parseInt(btn.dataset.surah, 10);
+                    const a = parseInt(btn.dataset.ayah, 10);
+                    playAudioForAyahEnhanced(s, a);
+                } else if (btn.classList.contains('open-hifz-ayah-btn')) {
+                    const s = parseInt(btn.dataset.surah, 10);
+                    const a = parseInt(btn.dataset.ayah, 10);
+                    await loadAyah(s, a);
+                    showSection('quran');
+                } else if (btn.classList.contains('set-hifz-status-btn')) {
+                    handleSetHifzStatus({ currentTarget: btn });
+                } else if (btn.classList.contains('record-review-btn')) {
+                    handleRecordReview({ currentTarget: btn });
+                } else if (btn.classList.contains('view-hifz-notes-btn')) {
+                    handleViewHifzNotes({ currentTarget: btn });
+                }
+            });
+        }
+
         async function loadHifzForSurah(surah) {
             if (!db || isLoadingHifzForSurahGlobalFlag) return;
             isLoadingHifzForSurahGlobalFlag = true;
+            const myToken = ++hifzRenderToken;
             const listEl = document.getElementById('hifz-ayahs-list');
             if (!listEl) {
                 isLoadingHifzForSurahGlobalFlag = false;
                 return;
             }
             listEl.innerHTML = '';
+            ensureHifzListDelegation(listEl);
             if (isNaN(surah) || surah < 1 || surah > 114) {
                 listEl.innerHTML = '<p class="text-center">Select a valid Surah.</p>';
                 isLoadingHifzForSurahGlobalFlag = false;
@@ -7530,6 +7779,7 @@
             try {
                 const totalAyahs = surahAyahCounts[surah];
                 const hifzEntries = await getAllDataInRange(STORE_HIFZ, IDBKeyRange.bound([surah, 1], [surah, totalAyahs + 1]));
+                if (myToken !== hifzRenderToken) return;
                 const hifzMap = new Map(hifzEntries.map(e => [e.ayah, e]));
                 const filterVal = document.getElementById('hifz-filter-select')?.value || 'all';
                 const todayISO = new Date().toISOString().split('T')[0];
@@ -7558,13 +7808,20 @@
 
                 const blindfoldMode = document.getElementById('hifz-blindfold-select')?.value || 'visible';
                 const surahQuranRecords = await getAllDataInRange(STORE_QURAN, IDBKeyRange.bound([surah, 1], [surah, totalAyahs]));
+                if (myToken !== hifzRenderToken) return;
                 const quranMap = new Map((surahQuranRecords || []).map(q => [q.ayah, q.arabic]));
 
+                const filteredAyahNums = [];
                 for (let i = 1; i <= totalAyahs; i++) {
-                    const ayahData = hifzMap.get(i) || { surah, ayah: i, status: 'not-started', lastReviewDate: null, nextReviewDate: null, reviewCount: 0, notes: '' };
+                    const ayahData = hifzMap.get(i) || { surah, ayah: i, status: 'not-started', nextReviewDate: null };
                     const isDue = ayahData.status === 'memorized' && ayahData.nextReviewDate && ayahData.nextReviewDate <= todayISO;
                     if (filterVal === 'due' && !isDue) continue;
                     if (filterVal !== 'all' && filterVal !== 'due' && ayahData.status !== filterVal) continue;
+                    filteredAyahNums.push(i);
+                }
+
+                const buildHifzCard = (i) => {
+                    const ayahData = hifzMap.get(i) || { surah, ayah: i, status: 'not-started', lastReviewDate: null, nextReviewDate: null, reviewCount: 0, notes: '' };
                     const card = document.createElement('div');
                     card.className = 'ayah';
                     card.setAttribute('data-ayah-ref', `${surah}:${i}`);
@@ -7598,32 +7855,24 @@
                             <button type="button" data-surah="${surah}" data-ayah="${i}" class="open-hifz-ayah-btn compact-pill-btn btn-secondary" title="Open in Quran Viewer">Open →</button>
                         </div>
                     `;
-                    listEl.appendChild(card);
-                }
-                listEl.querySelectorAll('.hifz-masked-word').forEach(span => {
-                    span.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        e.currentTarget.classList.toggle('revealed');
-                    });
-                });
-                listEl.querySelectorAll('.play-hifz-ayah-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        const s = parseInt(e.currentTarget.dataset.surah, 10);
-                        const a = parseInt(e.currentTarget.dataset.ayah, 10);
-                        playAudioForAyahEnhanced(s, a);
-                    });
-                });
-                listEl.querySelectorAll('.open-hifz-ayah-btn').forEach(btn => {
-                    btn.addEventListener('click', async (e) => {
-                        const s = parseInt(e.currentTarget.dataset.surah, 10);
-                        const a = parseInt(e.currentTarget.dataset.ayah, 10);
-                        await loadAyah(s, a);
-                        showSection('quran');
-                    });
-                });
-                listEl.querySelectorAll('.set-hifz-status-btn').forEach(btn => btn.addEventListener('click', handleSetHifzStatus));
-                listEl.querySelectorAll('.record-review-btn').forEach(btn => btn.addEventListener('click', handleRecordReview));
-                listEl.querySelectorAll('.view-hifz-notes-btn').forEach(btn => btn.addEventListener('click', handleViewHifzNotes));
+                    return card;
+                };
+
+                const batchSize = 30;
+                let idx = 0;
+                const renderBatch = () => {
+                    if (myToken !== hifzRenderToken) return;
+                    const frag = document.createDocumentFragment();
+                    const end = Math.min(idx + batchSize, filteredAyahNums.length);
+                    for (; idx < end; idx++) {
+                        frag.appendChild(buildHifzCard(filteredAyahNums[idx]));
+                    }
+                    listEl.appendChild(frag);
+                    if (idx < filteredAyahNums.length) {
+                        requestAnimationFrame(renderBatch);
+                    }
+                };
+                renderBatch();
             } catch (error) {
                 listEl.innerHTML = `<p>Error loading Hifz data: ${error.message}</p>`;
             } finally {
@@ -8933,7 +9182,7 @@
             const contentDiv = document.getElementById('fsReaderContent');
             if (!contentDiv || !tajMushafPageData.length) return;
             contentDiv.innerHTML = '';
-            contentDiv.style.fontSize = fullScreenReaderSettings.fontSize;
+            contentDiv.style.setProperty('--fs-font-size', fullScreenReaderSettings.fontSize);
             const pageData = tajMushafPageData.find(p => p.page === pageNumber) || tajMushafPageData[0];
             fullScreenReaderCurrentPage = pageData.page;
             fullScreenReaderCurrentSurah = pageData.startSurah;
@@ -8983,7 +9232,7 @@
             const contentDiv = document.getElementById('fsReaderContent');
             if (!contentDiv) return;
             contentDiv.innerHTML = '';
-            contentDiv.style.fontSize = fullScreenReaderSettings.fontSize;
+            contentDiv.style.setProperty('--fs-font-size', fullScreenReaderSettings.fontSize);
             continuousScrollSurahContainer = document.createElement('div');
             continuousScrollSurahContainer.id = 'continuousScrollSurahContainer';
             contentDiv.appendChild(continuousScrollSurahContainer);
@@ -10996,7 +11245,7 @@
                             <button type="button" class="compact-pill-btn open-dua-ayah-btn" data-surah="${dua.surah}" data-ayah="${dua.ayah}">Open in Viewer →</button>
                         </div>
                     </div>
-                    <div class="ayah-arabic" style="font-size:1.6rem; margin-bottom:8px;">${dua.arabic}</div>
+                    <div class="ayah-arabic dua-arabic-text" style="font-size:1.6rem; margin-bottom:8px;">${dua.arabic}</div>
                     <div dir="ltr" style="font-size:0.9rem; color:var(--color-text-secondary); margin-bottom:6px; text-align:left;">${dua.en}</div>
                     <div lang="ur" dir="rtl" style="font-family:var(--font-urdu); font-size:1rem; color:var(--color-text-primary); text-align:right; line-height:1.85;">${dua.ur}</div>
                 </div>
@@ -12108,8 +12357,12 @@
                     syncPlatformSafeAreas();
                 });
             }
-            window.addEventListener('resize', syncPlatformSafeAreas);
-            window.addEventListener('orientationchange', () => setTimeout(syncPlatformSafeAreas, 150));
+            let safeAreaResizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(safeAreaResizeTimer);
+                safeAreaResizeTimer = setTimeout(syncPlatformSafeAreas, 180);
+            });
+            window.addEventListener('orientationchange', () => setTimeout(syncPlatformSafeAreas, 180));
 
             const mobileOptionsBtn = document.getElementById('mobileReaderOptionsToggleBtn');
             const quranSectionEl = document.getElementById('quran');
@@ -12643,7 +12896,7 @@
             document.getElementById('fsFontSizeSlider')?.addEventListener('input', (e) => {
                 fullScreenReaderSettings.fontSize = `${e.target.value}rem`;
                 document.getElementById('fsFontSizeValue').textContent = fullScreenReaderSettings.fontSize;
-                document.getElementById('fsReaderContent').style.fontSize = fullScreenReaderSettings.fontSize;
+                document.getElementById('fsReaderContent').style.setProperty('--fs-font-size', fullScreenReaderSettings.fontSize);
                 saveFullScreenReaderSettings();
             });
             document.getElementById('fsLinesPerPageSlider')?.addEventListener('change', async (e) => {
@@ -12802,12 +13055,12 @@
             document.getElementById('decreaseArabicFontBtn')?.addEventListener('click', () => {
                 viewerCustomFontSizeRem = Math.max(1.4, +(viewerCustomFontSizeRem - 0.2).toFixed(1));
                 safeSetStorage('viewerCustomFontSizeRem', String(viewerCustomFontSizeRem));
-                document.querySelectorAll('.ayah-arabic').forEach(el => { el.style.fontSize = `${viewerCustomFontSizeRem}rem`; });
+                document.documentElement.style.setProperty('--viewer-arabic-size', `${viewerCustomFontSizeRem}rem`);
             });
             document.getElementById('increaseArabicFontBtn')?.addEventListener('click', () => {
                 viewerCustomFontSizeRem = Math.min(3.6, +(viewerCustomFontSizeRem + 0.2).toFixed(1));
                 safeSetStorage('viewerCustomFontSizeRem', String(viewerCustomFontSizeRem));
-                document.querySelectorAll('.ayah-arabic').forEach(el => { el.style.fontSize = `${viewerCustomFontSizeRem}rem`; });
+                document.documentElement.style.setProperty('--viewer-arabic-size', `${viewerCustomFontSizeRem}rem`);
             });
 
             // Tajweed Legend Drawer & Duas Modal
@@ -13287,7 +13540,7 @@
         syncPlatformSafeAreas();
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v18').catch(() => {});
+                navigator.serviceWorker.register('./sw.js?v19').catch(() => {});
             });
         }
     </script>

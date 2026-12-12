@@ -29,16 +29,79 @@
 
 ## Screenshots
 
+### Desktop Workspace & 604-Page Mushaf Reader
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/media/screenshots/01-quran-viewer-desktop.png" alt="Quran Viewer — Serene Mosque Theme with Tajweed and Word Inspector" /><br />
+      <strong>Quran Viewer &amp; Word Inspector (Serene Mosque)</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/media/screenshots/02-mushaf-reader-holo-dark.png" alt="604-Page Immersive Mushaf Reader in Holo Dark Theme" /><br />
+      <strong>604-Page Fullscreen Mushaf Reader (Holo Dark)</strong>
+    </td>
+  </tr>
+</table>
+
+### Tafsir, Themes, Root Analysis, Hifz, Khatam & Analytics
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/03-personal-tafsir-manuscript.png" alt="Personal Tafsir Builder in Manuscript Theme" /><br />
+      <strong>Personal Tafsir (Manuscript Theme)</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/04-thematic-linker.png" alt="Thematic Linker Pro Workspace" /><br />
+      <strong>Thematic Linker Pro</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/05-root-analyzer.png" alt="Arabic Root Word Analyzer & Concordance" /><br />
+      <strong>Root Word Analyzer &amp; Concordance</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/06-memorization-hub.png" alt="Memorization Hub (Hifz 2.0) SRS Cards" /><br />
+      <strong>Memorization Hub (Hifz 2.0)</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/07-goals-khatam-planner.png" alt="Study Goals & Interactive Khatam-ul-Quran Planner" /><br />
+      <strong>Goals &amp; Khatam Planner</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/08-reporting-analytics.png" alt="Visual Reporting & Study Analytics Dashboard" /><br />
+      <strong>Visual Reporting &amp; Analytics</strong>
+    </td>
+  </tr>
+</table>
+
+### Duas, Games, Multi-Tier Sync & Mobile PWA / Android
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/09-curated-quranic-duas.png" alt="81 Curated Rabbana and Prophetic Duas" /><br />
+      <strong>81 Verified Quranic Duas</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/10-quranic-games-suite.png" alt="7 Offline Quranic Games Suite and Exam Studio" /><br />
+      <strong>Quranic Games &amp; Exam Studio</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/media/screenshots/11-connect-sync-hub.png" alt="Zero-Backend Multi-Tier CRDT Device Sync Hub" /><br />
+      <strong>Connect &amp; Sync Hub (QR / CRDT)</strong>
+    </td>
+  </tr>
+</table>
+
 <div align="center">
-<img src="docs/media/screenshots/pic (1).png" width="32%" alt="Quran Studio Screenshot 1" />
-<img src="docs/media/screenshots/pic (2).png" width="32%" alt="Quran Studio Screenshot 2" />
-<img src="docs/media/screenshots/pic (3).png" width="32%" alt="Quran Studio Screenshot 3" />
-<img src="docs/media/screenshots/pic (4).png" width="32%" alt="Quran Studio Screenshot 4" />
-<img src="docs/media/screenshots/pic (5).png" width="32%" alt="Quran Studio Screenshot 5" />
-<img src="docs/media/screenshots/pic (6).png" width="32%" alt="Quran Studio Screenshot 6" />
-<img src="docs/media/screenshots/pic (7).png" width="32%" alt="Quran Studio Screenshot 7" />
-<img src="docs/media/screenshots/pic (8).png" width="32%" alt="Quran Studio Screenshot 8" />
-<img src="docs/media/screenshots/pic (9).png" width="32%" alt="Quran Studio Screenshot 9" />
+  <img src="docs/media/screenshots/12-mobile-quran-viewer.png" width="270" alt="Mobile Responsive PWA — Quran Viewer with Bottom Tab Bar" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/media/screenshots/13-mobile-mushaf-reader.png" width="270" alt="Mobile Responsive PWA — Fullscreen Mushaf Reader (Holo Dark)" />
+  <br />
+  <sub><strong>Mobile PWA &amp; Android Safe-Area UI</strong> — Native bottom navigation bar &amp; cutout-aware fullscreen Mushaf reader</sub>
 </div>
 
 ---
@@ -116,6 +179,7 @@
 ### Data Management & Offline Corpus Manager
 - **Offline Corpus Importer**: Live local-corpus status pill (`indexed Ayahs & words`) plus chunked batch loading for all bundled `.AM` files (`Load Full Local .AM Corpus`) and Full Quran / Juz 30 / Popular Surah caching.
 - **Full Backup & Smart Merge**: Overwrite restore or relational-safe non-destructive `Smart Merge` (deduplicating themes, sub-themes, links, roots, logs, and goals cleanly).
+- **Mobile Display & Safe Area Controls**: Automatic Android PWA / WebView front-camera cutout and system-bar clearance plus a manual offset selector (`Auto Detect`, `+36px`, `+44px`, or `0px`) persisted locally.
 - **App Bundle Export**: Package the offline shell (`Zip` / individual files) directly from the UI.
 
 ---
@@ -169,14 +233,14 @@ On first open, Nur Al-Quran loads the active translation `.AM` file immediately 
 ## Architecture & Project Structure
 
 - **Architecture**: Single-file HTML/CSS/JS studio with responsive light (`Serene Mosque`), warm (`Manuscript`), and dark (`Holo Dark`) themes, minimal custom scrollbars, mobile bottom navigation bar, and IndexedDB v8 storage (`quran`, `tafsir`, `themes`, `theme_ayahs`, `roots`, `root_ayahs`, `recitations`, `hifz`, `settings`, `word_translations`, `word_metadata`, `goals`).
-- **PWA Cache**: Service worker [`sw.js`](sw.js) (cache `v16`) registered via [`pwa-register.js`](pwa-register.js) and [`manifest.json`](manifest.json).
+- **PWA Cache**: Service worker [`sw.js`](sw.js) (cache `v19`) registered via [`pwa-register.js`](pwa-register.js) and [`manifest.json`](manifest.json).
 - **Client Libraries**: `vis-network`, `docx`, `diff-match-patch`, `html2canvas`, `html2pdf.js`, `jszip`, `gun`, `mqtt`, `peerjs`, `qrcodejs`, `html5-qrcode`, and Google Fonts (Arabic, Urdu, Bengali, Latin).
 
 ```text
 Al-Furqan-Studio/
 ├── index.html                  Complete single-file studio application (UI, styles, logic)
 ├── manifest.json               PWA manifest, icons, and home-screen shortcuts
-├── sw.js                       Service worker (cache v16) for offline shell caching
+├── sw.js                       Service worker (cache v19) for offline shell caching
 ├── pwa-register.js             Service-worker registration helper
 ├── info.csv                    Surah metadata & corpus manifest configuration
 ├── data new.AM                 Primary Arabic + Urdu corpus
@@ -191,7 +255,7 @@ Al-Furqan-Studio/
 │   ├── electron/               Electron wrapper for portable Windows EXE
 │   └── build-scripts/          Asset bundler & offline dependency packaging
 ├── .github/workflows/          Automated CI builds for APK & Windows EXE releases
-├── archive/                    Historical HTML/PHP editions kept for reference
+├── archive/                    Historical HTML/PHP editions & legacy screenshots
 └── tools/                      Repository helper & maintenance scripts
 ```
 
