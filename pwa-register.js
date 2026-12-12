@@ -1,5 +1,5 @@
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v17').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v18').catch(() => {});
     });
 }
