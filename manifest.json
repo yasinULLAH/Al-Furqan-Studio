@@ -2,10 +2,14 @@
     "id": "./",
     "name": "Nur-Ul-Quran Offline — Al-Furqan Studio",
     "short_name": "Nur-Ul-Quran",
-    "description": "Offline-first Quran study suite with Arabic & Tajweed text, Urdu/English/Bengali/Pashto translations, personal Tafsir, thematic linking, root analysis, Hifz tracking, games, and P2P sync.",
+    "description": "Offline-first Quran study suite with Arabic & Tajweed text, Urdu/English/Bengali/Pashto translations, 30 Tafsirs, personal Tafsir, thematic linking, root analysis, Hifz SRS, games, Tasbih, and P2P sync.",
     "start_url": "./index.html",
     "scope": "./",
     "display": "standalone",
+    "display_override": [
+        "standalone",
+        "minimal-ui"
+    ],
     "orientation": "any",
     "lang": "en",
     "dir": "ltr",
@@ -25,10 +29,22 @@
             "purpose": "any"
         },
         {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
             "src": "icon-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
         }
     ],
     "shortcuts": [
@@ -46,8 +62,21 @@
             ]
         },
         {
+            "name": "Tafsir Hub",
+            "short_name": "Tafsir Hub",
+            "description": "Read 30 classical Tafsirs and 25 translations",
+            "url": "./index.html#maktaba",
+            "icons": [
+                {
+                    "src": "icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
             "name": "Personal Tafsir",
-            "short_name": "Tafsir",
+            "short_name": "My Tafsir",
             "description": "Open your personal Tafsir notebook",
             "url": "./index.html#tafsir",
             "icons": [

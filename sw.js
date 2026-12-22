@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nur-ul-quran-cache-v24';
+const CACHE_NAME = 'nur-ul-quran-cache-v26';
 const APP_SHELL_FILES = [
     './',
     './index.html',
@@ -10,11 +10,25 @@ const APP_SHELL_FILES = [
     './pwa-register.js'
 ];
 
+const BYPASS_HOSTS = [
+    'broker.emqx.io',
+    'test.mosquitto.org',
+    'gun-manhattan.herokuapp.com',
+    'peerjs.com',
+    '0.peerjs.com',
+    'everyayah.com',
+    'cdn.islamic.network'
+];
+
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then(cache => {
-                return cache.addAll(APP_SHELL_FILES.map(url => new Request(url, { cache: 'reload' })));
+                return Promise.allSettled(
+                    APP_SHELL_FILES.map(url =>
+                        cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+                    )
+                );
             })
             .then(() => self.skipWaiting())
     );
@@ -26,7 +40,6 @@ self.addEventListener('activate', event => {
             return Promise.all(
                 cacheNames.map(cacheName => {
                     if (cacheName.startsWith('nur-ul-quran-cache-') && cacheName !== CACHE_NAME) {
-                        console.log('[SW] Deleting old cache:', cacheName);
                         return caches.delete(cacheName);
                     }
                 })
@@ -35,23 +48,51 @@ self.addEventListener('activate', event => {
     );
 });
 
+self.addEventListener('message', event => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
+});
+
 self.addEventListener('fetch', event => {
     const { request } = event;
 
+    // Only cache safe GET requests
+    if (request.method !== 'GET') return;
+
+    let urlObj = null;
+    try {
+        urlObj = new URL(request.url);
+    } catch (e) {
+        return;
+    }
+
+    if (urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') return;
+
     // Maktaba tafsir chunks are cached in IndexedDB by the app itself;
     // keep them out of Cache Storage so we don't store the corpus twice.
-    try {
-        if (new URL(request.url).pathname.indexOf('/data/maktaba/') !== -1) return;
-    } catch (e) { /* non-URL request (e.g. extension scheme) */ }
+    if (urlObj.pathname.indexOf('/data/maktaba/') !== -1) return;
 
+    // Never intercept or cache live P2P sync brokers or streaming audio servers
+    if (BYPASS_HOSTS.some(h => urlObj.hostname === h || urlObj.hostname.endsWith('.' + h))) return;
+
+    // Network-first for HTML navigations so reloads always pick up fresh releases when online
     if (request.mode === 'navigate') {
         event.respondWith(
             fetch(request)
-            .catch(() => caches.match('./index.html'))
+                .then(networkResponse => {
+                    if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+                        const clone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put('./index.html', clone)).catch(() => {});
+                    }
+                    return networkResponse;
+                })
+                .catch(() => caches.match('./index.html'))
         );
         return;
     }
 
+    // Cache-first with safe OK-response validation for static assets and CDN libraries
     event.respondWith(
         caches.match(request).then(cachedResponse => {
             if (cachedResponse) {
@@ -59,17 +100,20 @@ self.addEventListener('fetch', event => {
             }
 
             return fetch(request).then(networkResponse => {
-                if (!networkResponse || !networkResponse.url.startsWith('http')) {
+                if (!networkResponse || !networkResponse.ok || networkResponse.status !== 200) {
+                    return networkResponse;
+                }
+                if (networkResponse.type !== 'basic' && networkResponse.type !== 'cors') {
                     return networkResponse;
                 }
 
                 const responseToCache = networkResponse.clone();
                 caches.open(CACHE_NAME).then(cache => {
-                    cache.put(request, responseToCache);
+                    cache.put(request, responseToCache).catch(() => {});
                 });
 
                 return networkResponse;
-            });
+            }).catch(() => cachedResponse);
         })
     );
 });

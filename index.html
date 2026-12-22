@@ -39,6 +39,30 @@
                     rootStyle.setProperty('--tafsir-notes-size', tNoteFont + 'rem');
                 }
             } catch (e) {}
+            try {
+                var rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+                window.__INITIAL_HASH_SNAPSHOT = window.location.hash || '';
+                var validSections = ['quran', 'maktaba', 'tafsir', 'themes', 'roots', 'recitation', 'hifz', 'goals', 'reporting', 'search', 'data'];
+                var hashLower = rawHash.toLowerCase();
+                var bootSec = '';
+                if (hashLower.indexOf('quran/') === 0 || /^\d+:\d+$/.test(hashLower)) {
+                    bootSec = 'quran';
+                } else if (validSections.indexOf(hashLower) !== -1) {
+                    bootSec = hashLower;
+                } else {
+                    var savedSec = localStorage.getItem('lastActiveSection') || 'quran';
+                    bootSec = validSections.indexOf(savedSec) !== -1 ? savedSec : 'quran';
+                }
+                window.__BOOT_SECTION = bootSec;
+                document.documentElement.dataset.bootSection = bootSec;
+                if (bootSec !== 'quran') {
+                    var bootStyle = document.createElement('style');
+                    bootStyle.id = 'prepaint-boot-section-style';
+                    bootStyle.textContent = 'html[data-boot-section]:not([data-app-hydrated="1"]) #quran.section{display:none!important;}' +
+                        'html[data-boot-section="' + bootSec + '"]:not([data-app-hydrated="1"]) #' + bootSec + '.section{display:block!important;}';
+                    document.head.appendChild(bootStyle);
+                }
+            } catch (e) {}
             document.documentElement.classList.add('sidebar-no-anim');
         })();
     </script>
@@ -140,6 +164,7 @@
             --color-bg-primary: #f1f5f3;
             --color-bg-secondary: #ffffff;
             --color-bg-Secondary-rgb: 255, 255, 255;
+            --color-bg-secondary-rgb: 255, 255, 255;
             --color-bg-secondary-rgb: 255, 255, 255;
             --color-surface-elevated: #ffffff;
             --color-surface-muted: #f8faf9;
@@ -1521,6 +1546,13 @@
         /* ==========================================================================
            9. MODALS, TOASTS & COMMAND PALETTE
            ========================================================================== */
+        html:has(.modal[style*="display: flex"]),
+        html:has(.modal[style*="display:flex"]),
+        html:has(.modal[style*="display: flex"]) body,
+        html:has(.modal[style*="display:flex"]) body {
+            overflow: hidden;
+        }
+
         .modal {
             display: none;
             position: fixed;
@@ -1531,6 +1563,8 @@
             -webkit-backdrop-filter: blur(4px);
             justify-content: center;
             align-items: center;
+            overflow: hidden;
+            overscroll-behavior: contain;
             padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(12px + var(--safe-left));
         }
 
@@ -1544,7 +1578,51 @@
             width: 100%;
             max-height: 94dvh;
             overflow-y: auto;
+            overscroll-behavior: contain;
             position: relative;
+        }
+
+        #quranGameModal .modal-content,
+        #quranicDuasModal .modal-content,
+        #themeSynthesisModal .modal-content,
+        #themeAyahsModal .modal-content,
+        #rootOccurrencesModal .modal-content,
+        #goalDetailsModal .modal-content {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #quranGameModal .modal-content > :not(.game-play-area):not(.game-selection-area),
+        #quranicDuasModal .modal-content > :not(#duasListContainer):not(#duasMaktabaPane):not(#duasTasbihPane),
+        #themeSynthesisModal .modal-content > :not(#synthesisModalContent),
+        #themeAyahsModal .modal-content > :not(#modal-linked-ayahs-list),
+        #rootOccurrencesModal .modal-content > :not(#modal-root-occurrences-list),
+        #goalDetailsModal .modal-content > :not(#modalGoalContent) {
+            flex-shrink: 0;
+        }
+
+        #quranGameModal .game-selection-area {
+            flex: 0 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        #quranGameModal .game-play-area,
+        #duasListContainer,
+        #duasMaktabaPane,
+        #duasTasbihPane,
+        #synthesisModalContent,
+        #modal-linked-ayahs-list,
+        #modal-root-occurrences-list,
+        #modalGoalContent {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: none !important;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
         }
 
         .modal-content > *:first-child {
@@ -1602,17 +1680,6 @@
             #quranGameModal .game-select-btn {
                 min-height: 88px;
                 font-size: 0.96rem;
-            }
-            #duasListContainer,
-            #synthesisModalContent,
-            #modal-linked-ayahs-list,
-            #modal-root-occurrences-list,
-            #modalGoalContent,
-            #duasListContainer,
-            #duasMaktabaPane {
-                flex: 1;
-                min-height: 0;
-                max-height: none !important;
             }
         }
 
@@ -1732,6 +1799,7 @@
             background-color: var(--color-surface-muted);
             text-align: center;
             flex-grow: 1;
+            min-height: 0;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -1840,6 +1908,7 @@
         #fsReaderHeader .page-info { font-size: 0.78rem; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         #fsReaderContent {
             flex-grow: 1;
+            min-height: 0;
             overflow-y: auto;
             overflow-x: hidden;
             padding: 16px;
@@ -2410,6 +2479,11 @@
 
         @media print {
             body > *:not(#themeSynthesisModal) { display: none !important; }
+            #themeSynthesisModal .modal-content {
+                overflow: visible !important;
+                height: auto !important;
+                max-height: none !important;
+            }
             #themeSynthesisModal, #synthesisModalContent, #synthesisModalContent * {
                 display: block !important;
                 visibility: visible !important;
@@ -3671,6 +3745,7 @@
             .modal-content::before {
                 content: "";
                 display: block;
+                flex-shrink: 0;
                 width: 38px;
                 height: 4px;
                 border-radius: 9999px;
@@ -5519,6 +5594,336 @@
             }
         }
 
+    
+        /* =====================================================================
+           V25 PRODUCTION: GOOGLE MATERIAL 3 & REACT-NATIVE-LIKE MOBILE-FIRST UX
+           ===================================================================== */
+        :root {
+            --m3-radius-sm: 12px;
+            --m3-radius-md: 16px;
+            --m3-radius-lg: 24px;
+            --m3-radius-pill: 9999px;
+            --m3-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --m3-elevation-1: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+            --m3-elevation-2: 0 4px 14px rgba(15, 23, 42, 0.10), 0 2px 4px rgba(15, 23, 42, 0.05);
+            --m3-elevation-3: 0 12px 32px rgba(15, 23, 42, 0.16), 0 4px 10px rgba(15, 23, 42, 0.08);
+        }
+
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        /* Crisp section transition */
+        .section.active {
+            animation: m3SectionFadeIn 0.22s var(--m3-spring);
+        }
+
+        @keyframes m3SectionFadeIn {
+            from { opacity: 0.72; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Elevated translucent header with crisp glassmorphism */
+        .app-header {
+            backdrop-filter: saturate(180%) blur(14px);
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+        }
+
+        /* Offline / Install header chips */
+        .pwa-install-pill {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: var(--m3-radius-pill);
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+            color: #ffffff !important;
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--m3-elevation-1);
+            transition: transform 0.14s var(--m3-spring), box-shadow 0.14s ease;
+        }
+        .pwa-install-pill.visible {
+            display: inline-flex;
+        }
+        .pwa-install-pill:active {
+            transform: scale(0.95);
+        }
+
+        .streak-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: var(--m3-radius-pill);
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: rgba(13, 148, 136, 0.12);
+            color: var(--color-accent-dark);
+            border: 1px solid rgba(13, 148, 136, 0.28);
+            white-space: nowrap;
+        }
+        body.theme-holo .streak-pill-badge {
+            background: rgba(6, 182, 212, 0.16);
+            color: #67e8f9;
+            border-color: rgba(6, 182, 212, 0.35);
+        }
+        body.theme-manuscript .streak-pill-badge {
+            background: rgba(217, 119, 6, 0.14);
+            color: #92400e;
+            border-color: rgba(217, 119, 6, 0.30);
+        }
+
+        /* Global Hifz Due Reviews Banner */
+        .hifz-global-due-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            border-radius: var(--m3-radius-md);
+            background: var(--color-bg-secondary);
+            border: 1.5px solid var(--color-accent);
+            box-shadow: var(--m3-elevation-1);
+        }
+        .hifz-global-due-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .hifz-global-due-title {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--color-text-primary);
+        }
+        .hifz-global-due-sub {
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+        }
+        .hifz-srs-grade-row {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            align-items: center;
+        }
+        .srs-grade-btn {
+            font-size: 0.74rem !important;
+            font-weight: 700 !important;
+            padding: 4px 9px !important;
+            min-height: 30px !important;
+            border-radius: 999px !important;
+        }
+        .srs-grade-btn.srs-again { background: #fee2e2 !important; color: #991b1b !important; border: 1px solid #fca5a5 !important; }
+        .srs-grade-btn.srs-hard  { background: #fef3c7 !important; color: #92400e !important; border: 1px solid #fcd34d !important; }
+        .srs-grade-btn.srs-good  { background: #d1fae5 !important; color: #065f46 !important; border: 1px solid #6ee7b7 !important; }
+        .srs-grade-btn.srs-easy  { background: #dbeafe !important; color: #1e40af !important; border: 1px solid #93c5fd !important; }
+        body.theme-holo .srs-grade-btn.srs-again { background: rgba(239, 68, 68, 0.22) !important; color: #fecaca !important; border-color: rgba(248, 113, 113, 0.45) !important; }
+        body.theme-holo .srs-grade-btn.srs-hard  { background: rgba(245, 158, 11, 0.22) !important; color: #fde68a !important; border-color: rgba(251, 191, 36, 0.45) !important; }
+        body.theme-holo .srs-grade-btn.srs-good  { background: rgba(16, 185, 129, 0.22) !important; color: #a7f3d0 !important; border-color: rgba(52, 211, 153, 0.45) !important; }
+        body.theme-holo .srs-grade-btn.srs-easy  { background: rgba(59, 130, 246, 0.22) !important; color: #bfdbfe !important; border-color: rgba(96, 165, 250, 0.45) !important; }
+
+        /* Digital Tasbih Panel inside Duas Modal */
+        .tasbih-studio-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 14px 22px;
+            border-radius: var(--m3-radius-lg);
+            background: var(--color-bg-primary);
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+        .tasbih-preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tasbih-preset-chip {
+            padding: 6px 12px;
+            border-radius: var(--m3-radius-pill);
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .tasbih-preset-chip.active {
+            background: var(--color-accent);
+            color: #ffffff;
+            border-color: var(--color-accent);
+        }
+        .tasbih-arabic-phrase {
+            font-family: var(--font-arabic, 'Scheherazade New', serif);
+            font-size: 2rem;
+            line-height: 1.5;
+            color: var(--color-text-primary);
+            font-weight: 700;
+        }
+        .tasbih-tap-orb {
+            width: 156px;
+            height: 156px;
+            border-radius: 50%;
+            border: 4px solid var(--color-accent);
+            background: radial-gradient(circle at 32% 28%, var(--color-accent), var(--color-accent-dark));
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(13, 148, 136, 0.30), inset 0 2px 6px rgba(255,255,255,0.28);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.09s var(--m3-spring), box-shadow 0.12s ease;
+        }
+        .tasbih-tap-orb:active {
+            transform: scale(0.92);
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+        }
+        .tasbih-count-num {
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .tasbih-target-sub {
+            font-size: 0.78rem;
+            opacity: 0.9;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* Mobile-first React-Native-like Material 3 Polish */
+        @media (max-width: 1024px) {
+            /* Prevent iOS Safari zoom on input focus */
+            input[type="text"],
+            input[type="number"],
+            input[type="date"],
+            input[type="search"],
+            select,
+            textarea {
+                font-size: max(16px, 0.95rem);
+            }
+
+            /* Material 3 Active Pill Indicator in Bottom Navigation */
+            .sidebar {
+                backdrop-filter: saturate(180%) blur(18px);
+                -webkit-backdrop-filter: saturate(180%) blur(18px);
+                background-color: rgba(var(--color-bg-secondary-rgb, 255, 255, 255), 0.94) !important;
+                border-top: 1px solid var(--color-border);
+                box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.10);
+            }
+            body.theme-holo .sidebar {
+                background-color: rgba(15, 23, 42, 0.94) !important;
+            }
+            body.theme-manuscript .sidebar {
+                background-color: rgba(254, 252, 246, 0.95) !important;
+            }
+            .sidebar nav {
+                scrollbar-width: none;
+            }
+            .sidebar nav::-webkit-scrollbar {
+                display: none;
+            }
+            .sidebar nav a {
+                min-width: 68px;
+                min-height: 54px;
+                padding: 6px 10px 5px;
+                border-radius: 14px;
+                transition: transform 0.14s var(--m3-spring), color 0.16s ease, background-color 0.16s ease;
+            }
+            .sidebar nav a .nav-icon {
+                border-radius: 999px;
+                padding: 4px 12px;
+                transition: background-color 0.2s var(--m3-spring), transform 0.18s var(--m3-spring);
+            }
+            .sidebar nav a.active {
+                background: transparent !important;
+                color: var(--color-accent-dark) !important;
+                font-weight: 800;
+            }
+            body.theme-holo .sidebar nav a.active {
+                color: #22d3ee !important;
+            }
+            .sidebar nav a.active .nav-icon {
+                background: rgba(13, 148, 136, 0.16);
+                color: var(--color-accent-dark);
+                transform: translateY(-1px);
+            }
+            body.theme-holo .sidebar nav a.active .nav-icon {
+                background: rgba(6, 182, 212, 0.22);
+                color: #67e8f9;
+            }
+            body.theme-manuscript .sidebar nav a.active .nav-icon {
+                background: rgba(217, 119, 6, 0.18);
+                color: #92400e;
+            }
+
+            /* Crisp cards & touch targets */
+            .compact-pill-btn {
+                min-height: 36px;
+                border-radius: var(--m3-radius-pill);
+                transition: transform 0.12s var(--m3-spring), background-color 0.15s ease;
+            }
+            .compact-pill-btn:active {
+                transform: scale(0.95);
+            }
+        }
+
+        /* React-Native / Material 3 Bottom Sheet presentation for modals on mobile */
+        @media (max-width: 640px) {
+            .modal {
+                align-items: flex-end !important;
+                padding: 0 !important;
+            }
+            .modal .modal-content {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                border-radius: 24px 24px 0 0 !important;
+                max-height: 90dvh !important;
+                padding: 16px 16px calc(18px + var(--safe-bottom, 0px)) 16px !important;
+                box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.28) !important;
+                animation: m3BottomSheetUp 0.24s var(--m3-spring);
+            }
+            .modal .modal-content::before {
+                content: '';
+                display: block;
+                flex-shrink: 0;
+                width: 40px;
+                height: 4px;
+                border-radius: 999px;
+                background: var(--color-border);
+                margin: 0 auto 12px;
+                opacity: 0.9;
+            }
+            @keyframes m3BottomSheetUp {
+                from { transform: translateY(36px); opacity: 0.85; }
+                to { transform: translateY(0); opacity: 1; }
+            }
+            .app-header {
+                padding-left: max(10px, var(--safe-left, 0px));
+                padding-right: max(10px, var(--safe-right, 0px));
+            }
+            .quran-toolbar-card,
+            .quran-audio-bar,
+            .viewer-toggles-bar,
+            .hifz-summary-banner,
+            .qari-compare-card {
+                border-radius: 16px;
+            }
+        }
+
     </style>
 </head>
 
@@ -5553,6 +5958,8 @@
             <h1>Nur-Ul-Quran</h1>
         </div>
         <div class="header-controls">
+            <button type="button" id="pwaInstallHeaderBtn" class="pwa-install-pill" title="Install Nur-Ul-Quran App">⬇ Install</button>
+            <span id="headerReadingStreakBadge" class="streak-pill-badge" title="Daily Quran Reading Streak" style="display:none;">🔥 0d</span>
             <button type="button" id="openSyncModalHeaderBtn" class="sync-status-pill" title="Connect &amp; Sync Devices (Real-Time Multi-Tier P2P)">
                 <span id="headerSyncDot" class="sync-dot state-offline"></span>
                 <span class="sync-pill-icon" aria-hidden="true">📡</span>
@@ -5702,7 +6109,9 @@
                         <label for="mainAudioRepeatSelect" class="sr-only">Playback Mode</label>
                         <select id="mainAudioRepeatSelect" title="Playback Repeat / Auto-Advance">
                             <option value="single">Play Once</option>
-                            <option value="repeat_one">Repeat Ayah (Hifz Loop)</option>
+                            <option value="repeat_3">Repeat 3× (Hifz)</option>
+                            <option value="repeat_5">Repeat 5× (Hifz)</option>
+                            <option value="repeat_one">Repeat Ayah (∞ Loop)</option>
                             <option value="continuous_surah">Continuous Surah</option>
                         </select>
                         <label for="mainAudioSpeedSelect" class="sr-only">Playback Speed</label>
@@ -5711,6 +6120,14 @@
                             <option value="1" selected>1.0x</option>
                             <option value="1.25">1.25x</option>
                             <option value="1.5">1.5x</option>
+                        </select>
+                        <label for="mainAudioSleepTimerSelect" class="sr-only">Audio Sleep Timer</label>
+                        <select id="mainAudioSleepTimerSelect" title="Audio Sleep Timer">
+                            <option value="0">⏱ Sleep: Off</option>
+                            <option value="5">⏱ 5 min</option>
+                            <option value="15">⏱ 15 min</option>
+                            <option value="30">⏱ 30 min</option>
+                            <option value="60">⏱ 60 min</option>
                         </select>
                     </div>
                 </div>
@@ -6123,6 +6540,11 @@
                         <input type="number" id="rec-ayah-end" required placeholder="Ayah End" min="1" style="margin:0;">
                     </div>
                     <div class="flex-group responsive-stack mb-10">
+                        <label for="rec-type" class="sr-only">Session Mode</label>
+                        <select id="rec-type" aria-label="Session Mode" style="margin:0;">
+                            <option value="read">📖 Reading (Tilawat)</option>
+                            <option value="listen">🎧 Listening (Qari)</option>
+                        </select>
                         <label for="rec-qari" class="sr-only">Qari/Source</label>
                         <input type="text" id="rec-qari" placeholder="Qari or Source (e.g., Mishary Alafasy)" style="margin:0;">
                         <label for="rec-date" class="sr-only">Date</label>
@@ -6146,6 +6568,13 @@
             <section id="hifz" class="section" role="region" aria-labelledby="hifz-heading">
                 <h2 id="hifz-heading">Memorization Hub</h2>
                 <p>Track your Hifz progress and spaced-repetition review schedule.</p>
+                <div class="hifz-global-due-card" id="hifzGlobalDueCard">
+                    <div class="hifz-global-due-info">
+                        <span class="hifz-global-due-title" id="hifzGlobalDueTitle">🧠 Spaced Repetition Queue</span>
+                        <span class="hifz-global-due-sub" id="hifzGlobalDueSub">Checking due reviews across all 114 Surahs...</span>
+                    </div>
+                    <button type="button" id="hifzReviewAllDueGlobalBtn" class="compact-pill-btn">▶ Review All Due</button>
+                </div>
                 <div class="hifz-summary-banner">
                     <div class="hifz-toolbar-row">
                         <div class="hifz-selects-group">
@@ -6509,6 +6938,13 @@
             <h4>Log Recitation for <span class="modal-ayah-ref"></span></h4>
             <div class="ayah-context"></div>
             <div class="form-group">
+                <label for="quickRecitationType">Mode:</label>
+                <select id="quickRecitationType">
+                    <option value="read">📖 Reading (Tilawat)</option>
+                    <option value="listen">🎧 Listening (Qari)</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label for="quickRecitationQari">Qari/Source:</label>
                 <input type="text" id="quickRecitationQari" placeholder="e.g., Mishary Alafasy">
             </div>
@@ -6741,6 +7177,7 @@
                 <button type="button" class="mj-tab active" data-duas-tab="quranic" role="tab">Quranic Duas (81)</button>
                 <button type="button" class="mj-tab" data-duas-tab="adhkar" role="tab">Masnoon Adhkar</button>
                 <button type="button" class="mj-tab" data-duas-tab="hisn" role="tab">Hisn al-Hasin</button>
+                <button type="button" class="mj-tab" data-duas-tab="tasbih" role="tab">📿 Digital Tasbih</button>
             </div>
             <div id="duasFilterRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
                 <input type="text" id="duasSearchInput" placeholder="Search Duas (English, Urdu, Arabic, Prophet, Surah:Ayah)..." style="flex:1; min-width:210px; margin:0; min-height:34px; padding:6px 10px;">
@@ -6757,8 +7194,29 @@
                     <option value="Hereafter">Hereafter &amp; Paradise</option>
                 </select>
             </div>
-            <div id="duasListContainer" style="max-height: 68dvh; overflow-y: auto; display:flex; flex-direction:column; gap:10px;"></div>
-            <div id="duasMaktabaPane" style="display:none; max-height: 68dvh; overflow-y: auto;"></div>
+            <div id="duasListContainer" style="overflow-y: auto; display:flex; flex-direction:column; gap:10px;"></div>
+            <div id="duasMaktabaPane" style="display:none; overflow-y: auto;"></div>
+            <div id="duasTasbihPane" style="display:none;">
+                <div class="tasbih-studio-card">
+                    <div class="tasbih-preset-row" id="tasbihPresetRow">
+                        <button type="button" class="tasbih-preset-chip active" data-phrase="سُبْحَانَ اللَّهِ" data-meaning="SubhanAllah (Glory be to Allah)" data-target="33">SubhanAllah (33)</button>
+                        <button type="button" class="tasbih-preset-chip" data-phrase="الْحَمْدُ لِلَّهِ" data-meaning="Alhamdulillah (All praise is for Allah)" data-target="33">Alhamdulillah (33)</button>
+                        <button type="button" class="tasbih-preset-chip" data-phrase="اللَّهُ أَكْبَرُ" data-meaning="Allahu Akbar (Allah is the Greatest)" data-target="34">Allahu Akbar (34)</button>
+                        <button type="button" class="tasbih-preset-chip" data-phrase="أَسْتَغْفِرُ اللَّهَ" data-meaning="Astaghfirullah (I seek forgiveness from Allah)" data-target="100">Istighfar (100)</button>
+                        <button type="button" class="tasbih-preset-chip" data-phrase="لَا إِلَٰهَ إِلَّا اللَّهُ" data-meaning="La ilaha illallah" data-target="100">Tahlil (100)</button>
+                    </div>
+                    <div id="tasbihArabicPhrase" class="tasbih-arabic-phrase" lang="ar" dir="rtl">سُبْحَانَ اللَّهِ</div>
+                    <div id="tasbihMeaningLabel" style="font-size:0.86rem; color:var(--color-text-secondary); font-weight:600;">SubhanAllah (Glory be to Allah)</div>
+                    <button type="button" id="tasbihTapOrbBtn" class="tasbih-tap-orb" aria-label="Tap to increment Tasbih">
+                        <span id="tasbihCountNum" class="tasbih-count-num">0</span>
+                        <span id="tasbihTargetSub" class="tasbih-target-sub">Target: 33</span>
+                    </button>
+                    <div class="flex-group" style="gap:8px; justify-content:center; flex-wrap:wrap;">
+                        <span id="tasbihTodayTotalBadge" class="streak-pill-badge">Today Total: 0</span>
+                        <button type="button" id="tasbihResetBtn" class="compact-pill-btn btn-secondary">↺ Reset Count</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -6918,6 +7376,27 @@
                 console.warn('Storage unavailable:', e);
             }
         }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function parseLocalISODate(isoStr) {
+            if (!isoStr || typeof isoStr !== 'string') return new Date();
+            const parts = isoStr.split('-').map(n => parseInt(n, 10));
+            if (parts.length === 3 && !parts.some(isNaN)) {
+                return new Date(parts[0], parts[1] - 1, parts[2]);
+            }
+            const d = new Date(isoStr);
+            return isNaN(d.getTime()) ? new Date() : d;
+        }
+
+        let appBootHydrated = false;
 
         function showToast(message, type = 'info', duration = 3800) {
             const container = document.getElementById('app-toast-container');
@@ -8140,11 +8619,14 @@
             if (audioStatusEl && !fullScreenReaderIsPlayingAudio) {
                 audioStatusEl.textContent = `Ready (${surah}:${ayah} • ${surahNames[surah - 1]})`;
             }
-            const newHash = `${surah}:${ayah}`;
-            if (window.location.hash !== `#${newHash}`) {
-                try {
-                    history.replaceState(null, '', `#${newHash}`);
-                } catch (e) {}
+            const currentActiveSec = document.body.dataset.activeSection || 'quran';
+            if (appBootHydrated && currentActiveSec === 'quran') {
+                const newHash = `quran/${surah}:${ayah}`;
+                if (window.location.hash !== `#${newHash}`) {
+                    try {
+                        history.replaceState(null, '', `#${newHash}`);
+                    } catch (e) {}
+                }
             }
         }
 
@@ -9485,7 +9967,7 @@
         }
 
         function openMaktabaHub(surah, ayah) {
-            showSection('maktaba');
+            showSection('maktaba', { skipMaktabaInit: true });
             mjEnterHub(surah, ayah);
         }
         window.openMaktabaHub = openMaktabaHub;
@@ -10014,11 +10496,20 @@
             const quranicPane = document.getElementById('duasListContainer');
             const filterRow = document.getElementById('duasFilterRow');
             const mjPane = document.getElementById('duasMaktabaPane');
+            const tasbihPane = document.getElementById('duasTasbihPane');
             const isQuranic = tab === 'quranic';
+            const isTasbih = tab === 'tasbih';
             if (quranicPane) quranicPane.style.display = isQuranic ? 'flex' : 'none';
-            if (filterRow) filterRow.style.display = tab === 'hisn' ? 'none' : 'flex';
+            if (tasbihPane) tasbihPane.style.display = isTasbih ? 'block' : 'none';
+            if (mjPane && isTasbih) mjPane.style.display = 'none';
+            if (filterRow) filterRow.style.display = (tab === 'hisn' || isTasbih) ? 'none' : 'flex';
             const catEl = document.getElementById('duasCategoryFilter');
             if (catEl) catEl.style.display = isQuranic ? '' : 'none';
+            if (isTasbih) {
+                const badgeEl = document.getElementById('duasCountBadge');
+                if (badgeEl) badgeEl.textContent = 'Interactive Dhikr Counter';
+                return;
+            }
             const searchEl = document.getElementById('duasSearchInput');
             if (searchEl) {
                 searchEl.placeholder = isQuranic
@@ -10282,7 +10773,13 @@
             }, { once: true });
         }
 
-        function showSection(sectionId) {
+        function showSection(sectionId, opts = {}) {
+            if (!VALID_APP_SECTIONS.includes(sectionId)) {
+                sectionId = 'quran';
+            }
+            document.documentElement.dataset.appHydrated = '1';
+            document.documentElement.dataset.bootSection = sectionId;
+
             document.querySelectorAll('.section').forEach(section => {
                 section.classList.remove('active');
                 section.setAttribute('aria-hidden', 'true');
@@ -10302,13 +10799,24 @@
             });
 
             document.body.dataset.activeSection = sectionId;
-            if (VALID_APP_SECTIONS.includes(sectionId)) {
-                safeSetStorage('lastActiveSection', sectionId);
+            safeSetStorage('lastActiveSection', sectionId);
+            if (db && !opts.skipPersistDB) {
+                putData(STORE_SETTINGS, { name: 'lastActiveSection', value: sectionId }).catch(() => {});
             }
+            if (!opts.skipHashUpdate) {
+                const targetHash = sectionId === 'quran'
+                    ? `#quran/${currentSurah || 1}:${currentAyah || 1}`
+                    : `#${sectionId}`;
+                if (window.location.hash !== targetHash) {
+                    try {
+                        history.replaceState(null, '', targetHash);
+                    } catch (e) {}
+                }
+            }
+
             if (sectionId !== 'maktaba') mjStopAudio();
             document.body.classList.remove('nav-hidden');
             closeWordInspectorSheet();
-
             document.body.classList.remove('sidebar-open');
 
             if (activeNavEl) {
@@ -10317,39 +10825,44 @@
                 requestAnimationFrame(() => scrollActiveNavItemIntoView(activeNavEl, scrollBehavior));
             }
 
-            // Trigger Section-Specific Data Updates
-            if (sectionId === 'tafsir' || sectionId === 'themes') {
-                updateTafsirAndThemeViews();
-                if (sectionId === 'tafsir') renderSavedTafsirNotebook();
-            }
-            if (sectionId === 'themes') {
-                populateThemeSelects();
-                displayThemesList();
-                displayLinkedAyahsForCurrentTheme();
-            } else if (sectionId === 'recitation') {
-                const recDateEl = document.getElementById('rec-date');
-                if (recDateEl && !recDateEl.value) recDateEl.value = getISODateString(new Date());
-                loadRecitationLogs();
-            } else if (sectionId === 'hifz') {
-                const hifzSurahSelect = document.getElementById('hifz-surah-select');
-                if (hifzSurahSelect && hifzSurahSelect.value) {
-                    loadHifzForSurah(parseInt(hifzSurahSelect.value, 10));
+            if (!opts.skipDataRefresh) {
+                // Trigger Section-Specific Data Updates
+                if (sectionId === 'tafsir' || sectionId === 'themes') {
+                    updateTafsirAndThemeViews();
+                    if (sectionId === 'tafsir') renderSavedTafsirNotebook();
                 }
-            } else if (sectionId === 'goals') {
-                updateKhatamPlannerUI();
-                renderGoalsUI();
-            } else if (sectionId === 'reporting') {
-                loadAndDisplayReportData_Enhanced();
-            } else if (sectionId === 'data') {
-                updateOfflineCorpusStatsBadge();
-                mjUpdateCacheBadge();
-            } else if (sectionId === 'maktaba') {
-                mjEnterHub();
-            } else if (sectionId === 'roots' && rootNetwork && typeof rootNetwork.fit === 'function') {
-                setTimeout(() => rootNetwork.fit(), 100);
+                if (sectionId === 'themes') {
+                    populateThemeSelects();
+                    displayThemesList();
+                    displayLinkedAyahsForCurrentTheme();
+                } else if (sectionId === 'recitation') {
+                    const recDateEl = document.getElementById('rec-date');
+                    if (recDateEl && !recDateEl.value) recDateEl.value = getISODateString(new Date());
+                    loadRecitationLogs();
+                } else if (sectionId === 'hifz') {
+                    refreshGlobalHifzDueSummary();
+                    const hifzSurahSelect = document.getElementById('hifz-surah-select');
+                    if (hifzSurahSelect && hifzSurahSelect.value) {
+                        loadHifzForSurah(parseInt(hifzSurahSelect.value, 10));
+                    }
+                } else if (sectionId === 'goals') {
+                    updateKhatamPlannerUI();
+                    renderGoalsUI();
+                } else if (sectionId === 'reporting') {
+                    loadAndDisplayReportData_Enhanced();
+                } else if (sectionId === 'data') {
+                    updateOfflineCorpusStatsBadge();
+                    mjUpdateCacheBadge();
+                } else if (sectionId === 'maktaba' && !opts.skipMaktabaInit) {
+                    mjEnterHub();
+                } else if (sectionId === 'roots' && rootNetwork && typeof rootNetwork.fit === 'function') {
+                    setTimeout(() => rootNetwork.fit(), 100);
+                }
             }
 
-            window.scrollTo({ top: 0, behavior: 'auto' });
+            if (!opts.preserveScroll) {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            }
         }
         window.showSection = showSection;
 
@@ -10481,7 +10994,7 @@
                 const blob = await Packer.toBlob(doc);
                 const link = document.createElement("a");
                 link.href = URL.createObjectURL(blob);
-                link.download = `Personal-Tafsir-RTL-${new Date().toISOString().split('T')[0]}.docx`;
+                link.download = `Personal-Tafsir-RTL-${getISODateString(new Date())}.docx`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -10517,7 +11030,7 @@
                 const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' });
                 const link = document.createElement("a");
                 link.href = URL.createObjectURL(blob);
-                link.download = `Personal-Tafsir-${new Date().toISOString().split('T')[0]}.md`;
+                link.download = `Personal-Tafsir-${getISODateString(new Date())}.md`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -11445,8 +11958,9 @@
             const surah = parseInt(document.getElementById('rec-surah-select').value, 10);
             const ayahStart = document.getElementById('rec-ayah-start').value ? parseInt(document.getElementById('rec-ayah-start').value, 10) : null;
             const ayahEnd = document.getElementById('rec-ayah-end').value ? parseInt(document.getElementById('rec-ayah-end').value, 10) : null;
+            const type = document.getElementById('rec-type')?.value === 'listen' ? 'listen' : 'read';
             const qari = document.getElementById('rec-qari').value.trim();
-            const date = document.getElementById('rec-date').value || new Date().toISOString().split('T')[0];
+            const date = document.getElementById('rec-date').value || getISODateString(new Date());
             const notes = document.getElementById('rec-notes').value.trim();
 
             if (isNaN(surah)) { setStatusMessage('recitation-status', 'Select Surah.', true); return; }
@@ -11461,13 +11975,15 @@
             }
             showLoading("Saving recitation log...");
             try {
-                await addData(STORE_RECITATIONS, { surah, ayahStart, ayahEnd, qari, date, notes });
+                await addData(STORE_RECITATIONS, { surah, ayahStart, ayahEnd, type, qari, date, notes });
                 setStatusMessage('recitation-status', 'Log entry saved.', false);
                 ['rec-ayah-start', 'rec-ayah-end', 'rec-qari', 'rec-notes'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.value = '';
                 });
                 await loadRecitationLogs();
+                updateReadingStreakBadge();
+                if (document.body.dataset.activeSection === 'goals') await renderGoalsUI();
             } catch (error) {
                 setStatusMessage('recitation-status', 'Failed to save log.', true);
             } finally {
@@ -11505,6 +12021,13 @@
                 }
                 const btn = e.target?.closest ? e.target.closest('button') : null;
                 if (!btn) return;
+                if (btn.classList.contains('srs-grade-btn')) {
+                    const s = parseInt(btn.getAttribute('data-surah'), 10);
+                    const a = parseInt(btn.getAttribute('data-ayah'), 10);
+                    const q = btn.getAttribute('data-quality') || 'good';
+                    await handleRecordReviewQuality(s, a, q);
+                    return;
+                }
                 if (btn.classList.contains('play-hifz-ayah-btn')) {
                     const s = parseInt(btn.dataset.surah, 10);
                     const a = parseInt(btn.dataset.ayah, 10);
@@ -11525,9 +12048,10 @@
         }
 
         async function loadHifzForSurah(surah) {
-            if (!db || isLoadingHifzForSurahGlobalFlag) return;
-            isLoadingHifzForSurahGlobalFlag = true;
+            if (!db) return;
             const myToken = ++hifzRenderToken;
+            isLoadingHifzForSurahGlobalFlag = true;
+            safeSetStorage('hifzSelectedSurah', String(surah));
             const listEl = document.getElementById('hifz-ayahs-list');
             if (!listEl) {
                 isLoadingHifzForSurahGlobalFlag = false;
@@ -11547,7 +12071,7 @@
                 if (myToken !== hifzRenderToken) return;
                 const hifzMap = new Map(hifzEntries.map(e => [e.ayah, e]));
                 const filterVal = document.getElementById('hifz-filter-select')?.value || 'all';
-                const todayISO = new Date().toISOString().split('T')[0];
+                const todayISO = getISODateString(new Date());
 
                 let memorizedCount = 0;
                 let inProgressCount = 0;
@@ -11609,12 +12133,18 @@
                             </div>
                         </div>
                         <div class="hifz-arabic-preview" lang="ar" dir="rtl">${formattedArabicHTML}</div>
-                        ${ayahData.notes ? `<p style="font-size:0.88rem; font-style:italic; margin-bottom:10px;">Note: ${ayahData.notes}</p>` : ''}
+                        ${ayahData.notes ? `<p style="font-size:0.88rem; font-style:italic; margin-bottom:10px;">Note: ${escapeHtml(ayahData.notes)}</p>` : ''}
                         <div class="hifz-ayah-controls flex-group" style="justify-content: flex-start; flex-wrap:wrap; gap: 6px;">
                             <button type="button" data-surah="${surah}" data-ayah="${i}" data-status="not-started" class="set-hifz-status-btn compact-pill-btn btn-secondary" ${ayahData.status === 'not-started' ? 'disabled' : ''}>Not Started</button>
                             <button type="button" data-surah="${surah}" data-ayah="${i}" data-status="in-progress" class="set-hifz-status-btn compact-pill-btn btn-secondary" ${ayahData.status === 'in-progress' ? 'disabled' : ''}>In Progress</button>
                             <button type="button" data-surah="${surah}" data-ayah="${i}" data-status="memorized" class="set-hifz-status-btn compact-pill-btn" ${ayahData.status === 'memorized' ? 'disabled' : ''}>Memorized</button>
-                            ${ayahData.status === 'memorized' ? `<button type="button" data-surah="${surah}" data-ayah="${i}" class="record-review-btn compact-pill-btn btn-secondary">Record Review</button>` : ''}
+                            ${ayahData.status === 'memorized' ? `
+                                <span class="hifz-srs-grade-row">
+                                    <button type="button" data-surah="${surah}" data-ayah="${i}" data-quality="again" class="srs-grade-btn srs-again" title="Forgot — review tomorrow">Again (1d)</button>
+                                    <button type="button" data-surah="${surah}" data-ayah="${i}" data-quality="hard" class="srs-grade-btn srs-hard" title="Hesitated — short interval">Hard</button>
+                                    <button type="button" data-surah="${surah}" data-ayah="${i}" data-quality="good" class="srs-grade-btn srs-good" title="Solid recall — normal SRS interval">Good</button>
+                                    <button type="button" data-surah="${surah}" data-ayah="${i}" data-quality="easy" class="srs-grade-btn srs-easy" title="Effortless — boost interval">Easy</button>
+                                </span>` : ''}
                             <button type="button" data-surah="${surah}" data-ayah="${i}" class="view-hifz-notes-btn compact-pill-btn btn-secondary">Notes</button>
                             <button type="button" data-surah="${surah}" data-ayah="${i}" class="play-hifz-ayah-btn compact-pill-btn btn-secondary" title="Listen Recitation">🔊</button>
                             <button type="button" data-surah="${surah}" data-ayah="${i}" class="open-hifz-ayah-btn compact-pill-btn btn-secondary" title="Open in Quran Viewer">Open →</button>
@@ -11646,11 +12176,112 @@
             }
         }
 
-        function calculateNextReview(lastReviewDate, reviewCount) {
-            const date = new Date(lastReviewDate);
-            const daysToAdd = [1, 3, 7, 15, 30, 60, 90][Math.min(reviewCount, 6)] || 120;
+        function calculateNextReview(lastReviewDate, reviewCount, quality = 'good') {
+            const date = parseLocalISODate(lastReviewDate);
+            const schedule = [1, 3, 7, 15, 30, 60, 90, 120];
+            let daysToAdd = schedule[Math.min(Math.max(0, reviewCount || 0), schedule.length - 1)] || 120;
+            if (quality === 'again') daysToAdd = 1;
+            else if (quality === 'hard') daysToAdd = Math.max(1, Math.round(daysToAdd * 0.6));
+            else if (quality === 'easy') daysToAdd = Math.min(180, Math.round(daysToAdd * 1.4));
             date.setDate(date.getDate() + daysToAdd);
-            return date.toISOString().split('T')[0];
+            return getISODateString(date);
+        }
+
+        async function handleRecordReviewQuality(surah, ayah, quality = 'good') {
+            if (!db) return;
+            try {
+                const existing = await getData(STORE_HIFZ, [surah, ayah]);
+                if (!existing || existing.status !== 'memorized') return;
+                existing.lastReviewDate = getISODateString(new Date());
+                if (quality === 'again') existing.reviewCount = 0;
+                else if (quality === 'hard') existing.reviewCount = Math.max(0, existing.reviewCount || 0);
+                else if (quality === 'easy') existing.reviewCount = (existing.reviewCount || 0) + 2;
+                else existing.reviewCount = (existing.reviewCount || 0) + 1;
+                existing.nextReviewDate = calculateNextReview(existing.lastReviewDate, existing.reviewCount, quality);
+                await putData(STORE_HIFZ, existing);
+                setStatusMessage('hifz-status', `SRS (${quality.toUpperCase()}) saved for ${surah}:${ayah}. Next review: ${existing.nextReviewDate}`, false);
+                await refreshGlobalHifzDueSummary();
+                const currentSel = parseInt(document.getElementById('hifz-surah-select')?.value, 10);
+                if (currentSel === surah) {
+                    await loadHifzForSurah(surah);
+                }
+            } catch (error) {
+                setStatusMessage('hifz-status', 'Failed to record SRS review.', true);
+            }
+        }
+
+        async function refreshGlobalHifzDueSummary() {
+            if (!db) return;
+            const titleEl = document.getElementById('hifzGlobalDueTitle');
+            const subEl = document.getElementById('hifzGlobalDueSub');
+            const btnEl = document.getElementById('hifzReviewAllDueGlobalBtn');
+            if (!titleEl || !subEl) return;
+            try {
+                const allHifz = await getAllData(STORE_HIFZ);
+                const todayISO = getISODateString(new Date());
+                const memorized = allHifz.filter(h => h.status === 'memorized');
+                const due = memorized.filter(h => h.nextReviewDate && h.nextReviewDate <= todayISO);
+                const surahCount = new Set(due.map(d => d.surah)).size;
+                titleEl.textContent = due.length > 0
+                    ? `🧠 ${due.length} Ayah${due.length === 1 ? '' : 's'} Due for Review Today`
+                    : `✅ All Hifz Reviews Up to Date`;
+                subEl.textContent = due.length > 0
+                    ? `Across ${surahCount} Surah${surahCount === 1 ? '' : 's'} • ${memorized.length}/6,236 total Ayahs memorized`
+                    : `${memorized.length}/6,236 total Ayahs memorized — great consistency!`;
+                if (btnEl) {
+                    btnEl.disabled = due.length === 0;
+                    btnEl.textContent = due.length > 0 ? `▶ Review ${due.length} Due` : '✓ Caught Up';
+                }
+            } catch (e) {}
+        }
+
+        async function loadGlobalDueHifzQueue() {
+            if (!db) return;
+            const listEl = document.getElementById('hifz-ayahs-list');
+            if (!listEl) return;
+            ensureHifzListDelegation(listEl);
+            const allHifz = await getAllData(STORE_HIFZ);
+            const todayISO = getISODateString(new Date());
+            const dueList = allHifz
+                .filter(h => h.status === 'memorized' && h.nextReviewDate && h.nextReviewDate <= todayISO)
+                .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') || a.surah - b.surah || a.ayah - b.ayah);
+            if (!dueList.length) {
+                showToast('All Hifz reviews are caught up for today!', 'success');
+                return;
+            }
+            listEl.innerHTML = '';
+            const frag = document.createDocumentFragment();
+            const header = document.createElement('div');
+            header.style.cssText = 'padding:8px 12px; margin-bottom:10px; border-radius:10px; background:rgba(13,148,136,0.1); font-weight:700; font-size:0.86rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;';
+            header.innerHTML = `<span>Showing ${dueList.length} Due Review${dueList.length === 1 ? '' : 's'} Across All Surahs</span>`;
+            frag.appendChild(header);
+
+            for (const item of dueList.slice(0, 60)) {
+                const qRec = await getOrSynthesizeAyahRecord(item.surah, item.ayah);
+                const card = document.createElement('div');
+                card.className = 'hifz-ayah-card status-memorized';
+                card.innerHTML = `
+                    <div class="hifz-card-header">
+                        <strong>Surah ${item.surah}:${item.ayah} (${escapeHtml(surahNames[item.surah - 1] || '')})</strong>
+                        <span class="hifz-status-badge status-memorized">Due: ${escapeHtml(item.nextReviewDate)}</span>
+                    </div>
+                    <div class="hifz-arabic-preview" lang="ar" dir="rtl">${escapeHtml(qRec.arabic || '')}</div>
+                    ${item.notes ? `<p style="font-size:0.86rem; font-style:italic; margin-bottom:8px;">Note: ${escapeHtml(item.notes)}</p>` : ''}
+                    <div class="hifz-ayah-controls flex-group" style="justify-content:flex-start; flex-wrap:wrap; gap:6px;">
+                        <span class="hifz-srs-grade-row">
+                            <button type="button" data-surah="${item.surah}" data-ayah="${item.ayah}" data-quality="again" class="srs-grade-btn srs-again">Again (1d)</button>
+                            <button type="button" data-surah="${item.surah}" data-ayah="${item.ayah}" data-quality="hard" class="srs-grade-btn srs-hard">Hard</button>
+                            <button type="button" data-surah="${item.surah}" data-ayah="${item.ayah}" data-quality="good" class="srs-grade-btn srs-good">Good</button>
+                            <button type="button" data-surah="${item.surah}" data-ayah="${item.ayah}" data-quality="easy" class="srs-grade-btn srs-easy">Easy</button>
+                        </span>
+                        <button type="button" data-surah="${item.surah}" data-ayah="${item.ayah}" class="play-hifz-ayah-btn compact-pill-btn btn-secondary" title="Listen">🔊</button>
+                        <button type="button" data-surah="${item.surah}" data-ayah="${item.ayah}" class="open-hifz-ayah-btn compact-pill-btn btn-secondary">Open →</button>
+                    </div>
+                `;
+                frag.appendChild(card);
+            }
+            listEl.appendChild(frag);
+            showToast(`Loaded ${dueList.length} due review${dueList.length === 1 ? '' : 's'} across all Surahs.`, 'info');
         }
 
         async function handleSetHifzStatus(event) {
@@ -11666,7 +12297,7 @@
                     existing.nextReviewDate = null;
                     existing.reviewCount = 0;
                 } else if (!existing.lastReviewDate) {
-                    existing.lastReviewDate = new Date().toISOString().split('T')[0];
+                    existing.lastReviewDate = getISODateString(new Date());
                     existing.reviewCount = 0;
                     existing.nextReviewDate = calculateNextReview(existing.lastReviewDate, existing.reviewCount);
                 }
@@ -11686,7 +12317,7 @@
             try {
                 const existing = await getData(STORE_HIFZ, [surah, ayah]);
                 if (!existing || existing.status !== 'memorized') return;
-                existing.lastReviewDate = new Date().toISOString().split('T')[0];
+                existing.lastReviewDate = getISODateString(new Date());
                 existing.reviewCount = (existing.reviewCount || 0) + 1;
                 existing.nextReviewDate = calculateNextReview(existing.lastReviewDate, existing.reviewCount);
                 await putData(STORE_HIFZ, existing);
@@ -11927,11 +12558,19 @@
                 for (const storeName of userStores) {
                     data[storeName] = await getAllData(storeName);
                 }
+                const savedBookmarks = await getData(STORE_SETTINGS, 'bookmarks_list').catch(() => null);
+                data._studioMeta = {
+                    version: 25,
+                    exportedAt: new Date().toISOString(),
+                    khatamPlannerState: safeGetStorage('khatamPlannerState', null),
+                    lastViewedPosition: safeGetStorage('lastViewedPosition', null),
+                    bookmarks: savedBookmarks?.value || []
+                };
                 const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `nur-al-quran-studio-backup-${new Date().toISOString().split('T')[0]}.json`;
+                a.download = `nur-al-quran-studio-backup-${getISODateString(new Date())}.json`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -11953,8 +12592,24 @@
                 const text = await file.text();
                 const data = JSON.parse(text);
                 const userStores = [STORE_TAFSIR, STORE_THEMES, STORE_THEME_AYAHS, STORE_ROOTS, STORE_ROOT_AYAHS, STORE_RECITATIONS, STORE_HIFZ, 'goals'];
+                if (!data || typeof data !== 'object' || !userStores.some(s => Array.isArray(data[s]))) {
+                    throw new Error('Unrecognized backup structure. No valid Quran studio stores found.');
+                }
                 const transaction = db.transaction(userStores, 'readwrite');
+                transaction.onerror = (ev) => {
+                    console.error('Import transaction error:', ev.target?.error);
+                    setStatusMessage('import-status', 'Import failed during database write. Existing data preserved.', true);
+                    hideLoading();
+                };
                 transaction.oncomplete = async () => {
+                    if (data._studioMeta) {
+                        if (data._studioMeta.khatamPlannerState) safeSetStorage('khatamPlannerState', data._studioMeta.khatamPlannerState);
+                        if (data._studioMeta.lastViewedPosition) safeSetStorage('lastViewedPosition', data._studioMeta.lastViewedPosition);
+                        if (Array.isArray(data._studioMeta.bookmarks) && data._studioMeta.bookmarks.length) {
+                            await putData(STORE_SETTINGS, { name: 'bookmarks_list', value: data._studioMeta.bookmarks }).catch(() => {});
+                            renderBookmarksStrip();
+                        }
+                    }
                     setStatusMessage('import-status', 'Data imported successfully.', false);
                     await loadAyah(currentSurah, currentAyah);
                     await populateThemeSelects();
@@ -11963,6 +12618,8 @@
                     await renderSavedTafsirNotebook();
                     await loadRecitationLogs();
                     await renderGoalsUI();
+                    await refreshGlobalHifzDueSummary();
+                    updateReadingStreakBadge();
                     hideLoading();
                 };
                 for (const storeName of userStores) {
@@ -12083,17 +12740,20 @@
             document.getElementById('quickRecitationNotes').value = '';
             modal.style.display = 'flex';
             document.getElementById('saveQuickRecitationBtn').onclick = async () => {
+                const mode = document.getElementById('quickRecitationType')?.value === 'listen' ? 'listen' : 'read';
                 await addData(STORE_RECITATIONS, {
                     surah,
                     ayahStart: ayah,
                     ayahEnd: ayah,
-                    qari: document.getElementById('quickRecitationQari').value.trim() || 'Self Reading',
-                    date: new Date().toISOString().split('T')[0],
+                    type: mode,
+                    qari: document.getElementById('quickRecitationQari').value.trim() || (mode === 'listen' ? 'Qari Audio' : 'Self Reading'),
+                    date: getISODateString(new Date()),
                     notes: document.getElementById('quickRecitationNotes').value.trim()
                 });
                 showToast(`Recitation logged for ${surah}:${ayah}`, 'success');
                 modal.style.display = 'none';
                 await loadRecitationLogs();
+                updateReadingStreakBadge();
             };
         }
 
@@ -12118,7 +12778,7 @@
                         existing.nextReviewDate = null;
                         existing.reviewCount = 0;
                     } else if (!existing.lastReviewDate) {
-                        existing.lastReviewDate = new Date().toISOString().split('T')[0];
+                        existing.lastReviewDate = getISODateString(new Date());
                         existing.reviewCount = 0;
                         existing.nextReviewDate = calculateNextReview(existing.lastReviewDate, 0);
                     }
@@ -12293,9 +12953,10 @@
             switch (goal.type) {
                 case 'read_surah':
                 case 'listen_surah': {
+                    const mode = goal.type.startsWith('listen') ? 'listen' : 'read';
                     const total = surahAyahCounts[goal.targetSurah] || 7;
                     const ayahsReadInSurah = new Set();
-                    allReadingLogs.filter(r => r.surah === goal.targetSurah).forEach(r => {
+                    allReadingLogs.filter(r => r.surah === goal.targetSurah && ((mode === 'read' && !r.type) || r.type === mode)).forEach(r => {
                         const start = r.ayahStart || 1;
                         const end = r.ayahEnd || (r.ayahStart ? r.ayahStart : surahAyahCounts[r.surah]);
                         for (let i = start; i <= end; i++) ayahsReadInSurah.add(i);
@@ -12307,9 +12968,10 @@
                 }
                 case 'read_quran':
                 case 'listen_quran': {
+                    const mode = goal.type.startsWith('listen') ? 'listen' : 'read';
                     const total = 6236;
                     const ayahsRead = new Set();
-                    allReadingLogs.forEach(r => {
+                    allReadingLogs.filter(r => (mode === 'read' && !r.type) || r.type === mode).forEach(r => {
                         const start = r.ayahStart || 1;
                         const end = r.ayahEnd || (r.ayahStart ? r.ayahStart : surahAyahCounts[r.surah]);
                         for (let i = start; i <= end; i++) ayahsRead.add(`${r.surah}:${i}`);
@@ -12327,7 +12989,7 @@
                     for (let i = 0; i < 7; i++) {
                         const d = new Date();
                         d.setDate(d.getDate() - i);
-                        const dayKey = d.toISOString().split('T')[0];
+                        const dayKey = getISODateString(d);
                         if ((dailyCounts[dayKey] || 0) >= goal.targetCount) completed++;
                     }
                     progress = (completed / total) * 100;
@@ -12343,7 +13005,7 @@
                         checkDate.setDate(checkDate.getDate() - (i * 7));
                         const dayOfWeek = checkDate.getDay();
                         checkDate.setDate(checkDate.getDate() - (dayOfWeek - goal.targetDay));
-                        const dayKey = checkDate.toISOString().split('T')[0];
+                        const dayKey = getISODateString(checkDate);
                         if (logs.some(log => log.date === dayKey)) completed++;
                     }
                     progress = (completed / total) * 100;
@@ -12357,7 +13019,7 @@
                     for (let i = 0; i < total; i++) {
                         const checkDate = new Date();
                         checkDate.setDate(checkDate.getDate() - i);
-                        const dayKey = checkDate.toISOString().split('T')[0];
+                        const dayKey = getISODateString(checkDate);
                         if (logs.some(log => log.date === dayKey)) completed++;
                     }
                     progress = (completed / total) * 100;
@@ -12412,7 +13074,7 @@
             return `
                 <div class="goal-card ${goal.isComplete ? 'completed' : ''}">
                     <div>
-                        <h4>${goal.title}</h4>
+                        <h4>${escapeHtml(goal.title)}</h4>
                         <div class="goal-meta">${goalDescription} • ${deadlineText}</div>
                         <div class="progress-container">
                             <div class="progress-label"><span>Progress</span><span>${progressText}</span></div>
@@ -12515,7 +13177,7 @@
             } else if (goal.type === 'read_quran' || goal.type === 'listen_quran') {
                 const mode = goal.type.startsWith('listen') ? 'listen' : 'read';
                 const ayahsBySurah = new Map();
-                allReadingLogs.filter(r => r.type === mode).forEach(r => {
+                allReadingLogs.filter(r => (mode === 'read' && !r.type) || r.type === mode).forEach(r => {
                     if (!ayahsBySurah.has(r.surah)) ayahsBySurah.set(r.surah, new Set());
                     const set = ayahsBySurah.get(r.surah);
                     const start = r.ayahStart || 1;
@@ -12941,6 +13603,39 @@
             stopAndClearAudio();
             saveLastReadPosition();
             saveFullScreenReaderSettings();
+            if (visualReadingSession && visualReadingSession.active && db) {
+                const startIdx = getAbsoluteAyahIndex(visualReadingSession.startSurah || 1, visualReadingSession.startAyah || 1);
+                const endIdx = getAbsoluteAyahIndex(visualReadingSession.endSurah || fullScreenReaderCurrentSurah || 1, visualReadingSession.endAyah || fullScreenReaderCurrentAyah || 1);
+                if (endIdx - startIdx >= 3) {
+                    const sS = visualReadingSession.startSurah || 1;
+                    const sA = visualReadingSession.startAyah || 1;
+                    const eS = visualReadingSession.endSurah || sS;
+                    const eA = visualReadingSession.endAyah || sA;
+                    const todayISO = getISODateString(new Date());
+                    (async () => {
+                        try {
+                            let s = sS, a = sA;
+                            while (s <= eS && s <= 114) {
+                                const endA = (s === eS) ? eA : (surahAyahCounts[s] || 7);
+                                await addData(STORE_RECITATIONS, {
+                                    surah: s,
+                                    ayahStart: a,
+                                    ayahEnd: Math.max(a, endA),
+                                    type: 'read',
+                                    qari: 'Mushaf Reader (Auto-Logged)',
+                                    date: todayISO,
+                                    notes: `Mushaf visual reading session (${sS}:${sA} – ${eS}:${eA})`
+                                });
+                                s++;
+                                a = 1;
+                            }
+                            updateReadingStreakBadge();
+                            showToast(`Logged Mushaf reading session (${sS}:${sA} – ${eS}:${eA})`, 'success');
+                        } catch (e) {}
+                    })();
+                }
+                visualReadingSession.active = false;
+            }
         }
 
         async function renderQuranPageEnhanced(pageNumber) {
@@ -12952,6 +13647,10 @@
             fullScreenReaderCurrentPage = pageData.page;
             fullScreenReaderCurrentSurah = pageData.startSurah;
             fullScreenReaderCurrentAyah = pageData.startAyah;
+            if (visualReadingSession && visualReadingSession.active) {
+                visualReadingSession.endSurah = pageData.endSurah;
+                visualReadingSession.endAyah = pageData.endAyah;
+            }
 
             const pageDiv = document.createElement('div');
             pageDiv.className = 'fsReaderPage';
@@ -13284,6 +13983,23 @@
                     if (!isFullScreenReaderActive && mainRepeatMode === 'repeat_one') {
                         playAudioForAyahEnhanced(sNum, aNum);
                         return;
+                    }
+                    if (!isFullScreenReaderActive && (mainRepeatMode === 'repeat_3' || mainRepeatMode === 'repeat_5')) {
+                        const targetReps = mainRepeatMode === 'repeat_3' ? 3 : 5;
+                        const repKey = `${sNum}:${aNum}`;
+                        if (window._ayahRepeatKey !== repKey) {
+                            window._ayahRepeatKey = repKey;
+                            window._ayahRepeatDone = 1;
+                        } else {
+                            window._ayahRepeatDone = (window._ayahRepeatDone || 1) + 1;
+                        }
+                        if (window._ayahRepeatDone < targetReps) {
+                            playAudioForAyahEnhanced(sNum, aNum);
+                            return;
+                        } else {
+                            window._ayahRepeatKey = null;
+                            window._ayahRepeatDone = 0;
+                        }
                     }
                     if ((isFullScreenReaderActive && fullScreenReaderSettings.continuousAudio) || (!isFullScreenReaderActive && mainRepeatMode === 'continuous_surah')) {
                         let nextS = sNum;
@@ -16230,7 +16946,7 @@
             document.getElementById('hifzMarkSurahMemorizedBtn')?.addEventListener('click', async () => {
                 const s = parseInt(document.getElementById('hifz-surah-select')?.value, 10) || 1;
                 const total = surahAyahCounts[s] || 7;
-                const today = new Date().toISOString().split('T')[0];
+                const today = getISODateString(new Date());
                 const nextRev = calculateNextReview(today, 0);
                 for (let a = 1; a <= total; a++) {
                     await putData(STORE_HIFZ, { surah: s, ayah: a, status: 'memorized', lastReviewDate: today, nextReviewDate: nextRev, reviewCount: 0, notes: '' });
@@ -16517,7 +17233,7 @@
                     title: document.getElementById('goal-title').value,
                     type,
                     targetDate: document.getElementById('goal-date').value,
-                    creationDate: new Date().toISOString().split('T')[0],
+                    creationDate: getISODateString(new Date()),
                     isComplete: false
                 };
                 if (document.getElementById('goal-target-surah')) newGoal.targetSurah = parseInt(document.getElementById('goal-target-surah').value, 10);
@@ -17214,7 +17930,7 @@
                 document.getElementById('rec-ayah-start').value = currentAyah;
                 document.getElementById('rec-ayah-end').value = currentAyah;
                 document.getElementById('rec-qari').value = `${qA} vs. ${qB}`;
-                document.getElementById('rec-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('rec-date').value = getISODateString(new Date());
                 document.getElementById('rec-notes').focus();
                 showToast('Pre-filled comparison session in log form!', 'info');
             });
@@ -17240,14 +17956,28 @@
                 document.getElementById('khatamCurrentSurahSelect').value = nextPos.surah;
                 document.getElementById('khatamCurrentAyahInput').value = nextPos.ayah;
                 updateKhatamPlannerUI();
-                await addData(STORE_RECITATIONS, {
-                    surah: curS,
-                    ayahStart: curA,
-                    ayahEnd: Math.min(surahAyahCounts[curS], curA + quota - 1),
-                    qari: 'Daily Khatam Wird',
-                    date: new Date().toISOString().split('T')[0],
-                    notes: `Completed daily Khatam quota (${quota} Ayahs). Next: Surah ${nextPos.surah}:${nextPos.ayah}`
-                });
+                const todayISO = getISODateString(new Date());
+                let rem = quota;
+                let logS = curS;
+                let logA = curA;
+                while (rem > 0 && logS <= 114) {
+                    const maxInS = surahAyahCounts[logS] || 7;
+                    const endInS = Math.min(maxInS, logA + rem - 1);
+                    await addData(STORE_RECITATIONS, {
+                        surah: logS,
+                        ayahStart: logA,
+                        ayahEnd: endInS,
+                        type: 'read',
+                        qari: 'Daily Khatam Wird',
+                        date: todayISO,
+                        notes: `Completed daily Khatam quota (${quota} Ayahs). Next: Surah ${nextPos.surah}:${nextPos.ayah}`
+                    });
+                    rem -= (endInS - logA + 1);
+                    logS++;
+                    logA = 1;
+                }
+                await renderGoalsUI();
+                updateReadingStreakBadge();
                 showToast(`Masha'Allah! Daily Wird complete. Next stop: Surah ${nextPos.surah}:${nextPos.ayah}`, 'success');
             });
 
@@ -17511,25 +18241,206 @@
                 }
             });
 
-            // Hash Navigation Support
+            // Hash Navigation Support (handles #section, #quran/S:A, and legacy #S:A)
             window.addEventListener('hashchange', () => {
-                const hash = window.location.hash.substring(1);
-                const parts = hash.split(':').map(n => parseInt(n, 10));
-                if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+                if (!rawHash) return;
+                const lower = rawHash.toLowerCase();
+                if (VALID_APP_SECTIONS.includes(lower)) {
+                    if (document.body.dataset.activeSection !== lower) {
+                        showSection(lower, { skipHashUpdate: true });
+                    }
+                    return;
+                }
+                const versePart = lower.startsWith('quran/') ? rawHash.slice(6) : rawHash;
+                const parts = versePart.split(':').map(n => parseInt(n, 10));
+                if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1]) && parts[0] >= 1 && parts[0] <= 114 && parts[1] >= 1 && parts[1] <= (surahAyahCounts[parts[0]] || 7)) {
+                    if (document.body.dataset.activeSection !== 'quran') {
+                        showSection('quran', { skipHashUpdate: true });
+                    }
                     if (parts[0] !== currentSurah || parts[1] !== currentAyah) {
                         loadAyah(parts[0], parts[1]);
                     }
                 }
             });
+
+            // Persist Quran view mode (single vs continuous)
+            document.querySelectorAll('input[name="quran-view-mode"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.checked) safeSetStorage('quranViewMode', e.target.value);
+                });
+            });
+
+            // Global Hifz Due Review button
+            document.getElementById('hifzReviewAllDueGlobalBtn')?.addEventListener('click', () => {
+                loadGlobalDueHifzQueue();
+            });
+
+            // Audio Sleep Timer
+            let audioSleepTimerHandle = null;
+            document.getElementById('mainAudioSleepTimerSelect')?.addEventListener('change', (e) => {
+                if (audioSleepTimerHandle) {
+                    clearTimeout(audioSleepTimerHandle);
+                    audioSleepTimerHandle = null;
+                }
+                const mins = parseInt(e.target.value, 10) || 0;
+                if (mins > 0) {
+                    audioSleepTimerHandle = setTimeout(() => {
+                        stopAndClearAudio();
+                        const sel = document.getElementById('mainAudioSleepTimerSelect');
+                        if (sel) sel.value = '0';
+                        showToast(`Sleep timer (${mins}m) finished — audio paused.`, 'info');
+                    }, mins * 60 * 1000);
+                    showToast(`Audio sleep timer set for ${mins} minutes.`, 'info');
+                }
+            });
+
+            // Interactive Digital Tasbih Controller
+            initDigitalTasbihController();
+
+            // PWA Install Prompt & Live Connectivity Awareness
+            let deferredInstallPrompt = null;
+            const installBtn = document.getElementById('pwaInstallHeaderBtn');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (installBtn) installBtn.classList.add('visible');
+            });
+            installBtn?.addEventListener('click', async () => {
+                if (!deferredInstallPrompt) return;
+                deferredInstallPrompt.prompt();
+                try {
+                    const choice = await deferredInstallPrompt.userChoice;
+                    if (choice && choice.outcome === 'accepted') {
+                        installBtn.classList.remove('visible');
+                        showToast('Nur-Ul-Quran installed!', 'success');
+                    }
+                } catch (err) {}
+                deferredInstallPrompt = null;
+            });
+            window.addEventListener('appinstalled', () => {
+                if (installBtn) installBtn.classList.remove('visible');
+                deferredInstallPrompt = null;
+            });
+            window.addEventListener('online', () => showToast('Back online — sync & audio ready.', 'success', 2600));
+            window.addEventListener('offline', () => showToast('Offline mode active — all local Quran data works seamlessly.', 'info', 3000));
+        }
+
+        function initDigitalTasbihController() {
+            const orb = document.getElementById('tasbihTapOrbBtn');
+            const countEl = document.getElementById('tasbihCountNum');
+            const targetSubEl = document.getElementById('tasbihTargetSub');
+            const phraseEl = document.getElementById('tasbihArabicPhrase');
+            const meaningEl = document.getElementById('tasbihMeaningLabel');
+            const totalBadge = document.getElementById('tasbihTodayTotalBadge');
+            const resetBtn = document.getElementById('tasbihResetBtn');
+            const presetRow = document.getElementById('tasbihPresetRow');
+            if (!orb || !countEl) return;
+
+            const todayKey = getISODateString(new Date());
+            let state = { count: 0, target: 33, phrase: 'سُبْحَانَ اللَّهِ', meaning: 'SubhanAllah (Glory be to Allah)', todayDate: todayKey, todayTotal: 0 };
+            try {
+                const saved = JSON.parse(safeGetStorage('tasbihStateV1', 'null'));
+                if (saved && typeof saved === 'object') {
+                    state = { ...state, ...saved };
+                    if (state.todayDate !== todayKey) {
+                        state.todayDate = todayKey;
+                        state.todayTotal = 0;
+                    }
+                }
+            } catch (e) {}
+
+            const render = () => {
+                countEl.textContent = String(state.count);
+                if (targetSubEl) targetSubEl.textContent = `Target: ${state.target}`;
+                if (phraseEl) phraseEl.textContent = state.phrase;
+                if (meaningEl) meaningEl.textContent = state.meaning;
+                if (totalBadge) totalBadge.textContent = `Today Total: ${state.todayTotal}`;
+                safeSetStorage('tasbihStateV1', JSON.stringify(state));
+            };
+
+            orb.addEventListener('click', () => {
+                state.count += 1;
+                state.todayTotal += 1;
+                if (navigator.vibrate) {
+                    try { navigator.vibrate(state.count === state.target ? [30, 40, 30] : 12); } catch (e) {}
+                }
+                if (state.count === state.target) {
+                    showToast(`Masha'Allah! Completed ${state.target} × ${state.meaning.split('(')[0].trim()}`, 'success', 2600);
+                }
+                render();
+            });
+
+            resetBtn?.addEventListener('click', () => {
+                state.count = 0;
+                render();
+            });
+
+            presetRow?.addEventListener('click', (e) => {
+                const chip = e.target.closest('.tasbih-preset-chip');
+                if (!chip) return;
+                presetRow.querySelectorAll('.tasbih-preset-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                state.phrase = chip.dataset.phrase || state.phrase;
+                state.meaning = chip.dataset.meaning || state.meaning;
+                state.target = parseInt(chip.dataset.target, 10) || 33;
+                state.count = 0;
+                render();
+            });
+
+            render();
+        }
+
+        async function updateReadingStreakBadge() {
+            const badge = document.getElementById('headerReadingStreakBadge');
+            if (!badge || !db) return;
+            try {
+                const logs = await getAllData(STORE_RECITATIONS);
+                if (!logs || !logs.length) {
+                    badge.style.display = 'none';
+                    return;
+                }
+                const uniqueDays = new Set(logs.map(l => l.date).filter(Boolean));
+                let streak = 0;
+                const d = new Date();
+                // Check today; if not logged today yet, check starting from yesterday
+                if (!uniqueDays.has(getISODateString(d))) {
+                    d.setDate(d.getDate() - 1);
+                }
+                while (uniqueDays.has(getISODateString(d))) {
+                    streak++;
+                    d.setDate(d.getDate() - 1);
+                }
+                if (streak > 0) {
+                    badge.textContent = `🔥 ${streak}d`;
+                    badge.title = `${streak}-day Quran study streak!`;
+                    badge.style.display = 'inline-flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            } catch (e) {}
+        }
+
+        function resolveInitialSectionFromSnapshot() {
+            const rawHash = (window.__INITIAL_HASH_SNAPSHOT || window.location.hash || '').replace(/^#/, '').trim();
+            const lower = rawHash.toLowerCase();
+            if (lower.startsWith('quran/') || /^\d+:\d+$/.test(lower)) return 'quran';
+            if (VALID_APP_SECTIONS.includes(lower)) return lower;
+            const savedSection = safeGetStorage('lastActiveSection', '');
+            if (VALID_APP_SECTIONS.includes(savedSection)) return savedSection;
+            if (window.__BOOT_SECTION && VALID_APP_SECTIONS.includes(window.__BOOT_SECTION)) return window.__BOOT_SECTION;
+            return 'quran';
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            // 1. Resolve target section IMMEDIATELY before any async DB/Quran calls can overwrite hash
+            let initialSection = resolveInitialSectionFromSnapshot();
             try {
-                document.body.dataset.activeSection = 'quran';
-                const hash = window.location.hash.substring(1);
+                const rawHash = (window.__INITIAL_HASH_SNAPSHOT || window.location.hash || '').replace(/^#/, '').trim();
+                const versePart = rawHash.toLowerCase().startsWith('quran/') ? rawHash.slice(6) : rawHash;
                 let restoredFromHash = false;
-                if (hash && hash.includes(':')) {
-                    const [s, a] = hash.split(':').map(n => parseInt(n, 10));
+                if (versePart && versePart.includes(':')) {
+                    const [s, a] = versePart.split(':').map(n => parseInt(n, 10));
                     if (s >= 1 && s <= 114 && a >= 1 && a <= surahAyahCounts[s]) {
                         currentSurah = s;
                         currentAyah = a;
@@ -17550,6 +18461,15 @@
                         } catch (e) {}
                     }
                 }
+
+                // Restore Quran view mode (single vs continuous)
+                const savedViewMode = safeGetStorage('quranViewMode', 'single');
+                if (savedViewMode === 'continuous' || savedViewMode === 'single') {
+                    currentQuranView = savedViewMode;
+                    const radio = document.querySelector(`input[name="quran-view-mode"][value="${savedViewMode}"]`);
+                    if (radio) radio.checked = true;
+                }
+
                 const savedToggles = safeGetStorage('viewerTogglePrefs');
                 if (savedToggles) {
                     try {
@@ -17562,11 +18482,33 @@
                         if (parEl && typeof parsedToggles.parallel === 'boolean') parEl.checked = parsedToggles.parallel;
                     } catch (e) {}
                 }
+
+                // Activate the saved tab visually RIGHT AWAY (zero flash, even before DB/data loads)
+                showSection(initialSection, { skipDataRefresh: true, skipPersistDB: true, skipHashUpdate: true, preserveScroll: true });
+
                 syncPlatformSafeAreas();
                 await openDB();
+
+                // Fallback to IndexedDB lastActiveSection if localStorage was empty and no explicit hash was provided
+                if (initialSection === 'quran' && !rawHash && !safeGetStorage('lastActiveSection', '')) {
+                    const dbSec = await getData(STORE_SETTINGS, 'lastActiveSection').catch(() => null);
+                    if (dbSec && VALID_APP_SECTIONS.includes(dbSec.value) && dbSec.value !== 'quran') {
+                        initialSection = dbSec.value;
+                        showSection(initialSection, { skipDataRefresh: true, skipPersistDB: true, skipHashUpdate: true, preserveScroll: true });
+                    }
+                }
+
                 await loadThemePreference();
                 setupEventListeners();
                 await loadQuranData();
+
+                // Restore Hifz selected Surah if saved
+                const savedHifzSurah = parseInt(safeGetStorage('hifzSelectedSurah', ''), 10);
+                const hifzSurahSel = document.getElementById('hifz-surah-select');
+                if (hifzSurahSel && savedHifzSurah >= 1 && savedHifzSurah <= 114) {
+                    hifzSurahSel.value = String(savedHifzSurah);
+                }
+
                 loadMjManifest().catch(() => mjUpdateBannerBadge());
                 await seedCuratedQuranicThemes(true);
                 await displayThemesList();
@@ -17583,16 +18525,15 @@
                 window.rootNodePopupEl = document.getElementById('root-node-popup');
                 MultiTierSyncEngine.init();
                 await updateQuickWorkflowBarState();
-                const hashSection = window.location.hash ? window.location.hash.substring(1).toLowerCase() : '';
-                const savedSection = safeGetStorage('lastActiveSection', 'quran');
-                const initialSection = VALID_APP_SECTIONS.includes(hashSection)
-                    ? hashSection
-                    : (VALID_APP_SECTIONS.includes(savedSection) ? savedSection : 'quran');
-                if (initialSection !== 'quran') {
-                    showSection(initialSection);
-                }
+                updateReadingStreakBadge();
+                appBootHydrated = true;
+
+                // Now hydrate the active section's live data and sync URL hash cleanly
+                showSection(initialSection, { preserveScroll: true });
             } catch (error) {
                 console.error("App initialization error:", error);
+                appBootHydrated = true;
+                showSection(initialSection, { skipDataRefresh: true, skipPersistDB: true, preserveScroll: true });
                 hideLoading();
                 showToast("Initialized with offline fallback mode.", "info");
             }
@@ -17601,7 +18542,7 @@
         syncPlatformSafeAreas();
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v24').catch(() => {});
+                navigator.serviceWorker.register('./sw.js?v25').catch(() => {});
             });
         }
     </script>
