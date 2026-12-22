@@ -156,7 +156,20 @@
 - **Complete 40 Rabbana Set + Prophetic Duas**: Includes all **42 Rabbana supplications** (`2:127`–`66:8`) and **39 Prophetic & essential Qur'anic Duas** (Al-Fatihah, Ayatul Isti'adhah, Nuh, Ibrahim, Yusuf, Musa, Ayyub, Yunus, Sulaiman, Zakariyya, Lut, Parents, Al-Falaq, An-Nas).
 - **Filter, Search & Listen**: Filter by collection (`40 Rabbana Duas`, `Prophetic & Rabbi Duas`) or category (`Forgiveness`, `Guidance`, `Family`, `Relief`, `Protection`, `Gratitude`, `Hereafter`), search in Arabic/English/Urdu/`Surah:Ayah`, copy formatted text, listen to audio recitation, or jump directly to the verse.
 
-### Quranic Games Suite & Official Assessment Exam
+### Maktaba Jibreel Tafsir Hub (30 Tafsirs · 25 Translations)
+- **Parallel tafsir library**: Every one of the **6,348 ayah records** is aligned to **30 classical and modern tafsirs** — Ibn Kathir, Ma'arif al-Quran (Urdu + English), Bayan al-Quran, Tafsir Uthmani, Asan Quran (Taqi Usmani), Ashraf al-Tafasir, Qurtubi, Baghawi, Mazhari, Jalalayn, Madarik al-Tanzil, Dar Manthur, Ahkam al-Quran (Jassas), Mufradat al-Quran (Raghib), Ma'alim al-Irfan, Dhakhirat al-Jinan, Fawaid al-Quran, Siraj al-Bayan, Asrar al-Tanzil, Nukat al-Quran, Tafsir Mahmud, Mukhtasar Atiq, Tafsirat Ahmadiyya, Tafsir Ibn Abbas, Ma'arif al-Quran (Idris Kandhlawi) and more.
+- **25 translations**: 20 Urdu tarjumas (Jalandhari, Lahori, Shah Abdul Qadir, Nazr Ahmed literal, Majidi, Haqqani, Jawahir al-Quran, …) plus 4 English (Pickthall, Muhammad Ali, Daryabadi, Taqi Usmani, Ma'arif al-Quran) and a Sindhi tarjuma.
+- **On-demand chunk loading**: the corpus is split into **671 size-bounded chunk files**; the app fetches only the ayah range you are reading, then stores it in IndexedDB (`mj_quran`) so it keeps working offline.
+- **Single-source reader, All-Tafsirs mode, and surah-wide search**: read one tafsir at a time, expand every tafsir/translation for the ayah at once, or search the whole surah's tafsir text with highlighted matches and one-click jumps.
+- **Everywhere access**: open the hub from the sidebar, the Quran Viewer header, the command palette (`Ctrl + K`), or the 📚 button on any ayah. The 25 Maktaba translations are also selectable as the main viewer translation.
+- **Offline tools**: `⬇ Save Surah` caches a full surah, and **Data Management → Maktaba Jibreel Library Cache** shows cached ranges and can clear them.
+
+### Hisn al-Hasin & Masnoon Adhkar Collections
+- **Hisn al-Hasin ( Urdu )**: the complete book as a chaptered reader — **256 TOC chapters across 359 pages**, with Arabic duas rendered in a highlighted RTL panel and Urdu commentary around them.
+- **Masnoon Adhkar (Anwar-e-Subah-o-Sham)**: **76 structured morning & evening adhkar** with Arabic text, Urdu translation, the *faḍīlat* (virtue/hadith reference) block, repeat counts, section chips and one-click copy.
+- **Unified Dua modal**: a three-tab modal — `Quranic Duas (81)` · `Masnoon Adhkar` · `Hisn al-Hasin` — with search across Arabic/Urdu/English, copy buttons, and audio/jump links preserved for the Quranic set.
+
+
 - **7 Offline Study Games**:
   1. `Lughat-ul-Nur (Word Whiz)` — Multiple-choice Arabic word mastery.
   2. `Nazm-ul-Ayah (Ayah Jumble)` — Reorder shuffled verse words cleanly.
@@ -178,6 +191,7 @@
 
 ### Data Management & Offline Corpus Manager
 - **Offline Corpus Importer**: Live local-corpus status pill (`indexed Ayahs & words`) plus chunked batch loading for all bundled `.AM` files (`Load Full Local .AM Corpus`) and Full Quran / Juz 30 / Popular Surah caching.
+- **Maktaba Jibreel Library Cache**: Live count of cached tafsir ayah-ranges and surahs, refresh, and one-click cache clearing for the generated tafsir/translation pack.
 - **Full Backup & Smart Merge**: Overwrite restore or relational-safe non-destructive `Smart Merge` (deduplicating themes, sub-themes, links, roots, logs, and goals cleanly).
 - **Mobile Display & Safe Area Controls**: Automatic Android PWA / WebView front-camera cutout and system-bar clearance plus a manual offset selector (`Auto Detect`, `+36px`, `+44px`, or `0px`) persisted locally.
 - **App Bundle Export**: Package the offline shell (`Zip` / individual files) directly from the UI.
@@ -232,7 +246,7 @@ On first open, Nur Al-Quran loads the active translation `.AM` file immediately 
 
 ## Architecture & Project Structure
 
-- **Architecture**: Single-file HTML/CSS/JS studio with responsive light (`Serene Mosque`), warm (`Manuscript`), and dark (`Holo Dark`) themes, minimal custom scrollbars, mobile bottom navigation bar, and IndexedDB v8 storage (`quran`, `tafsir`, `themes`, `theme_ayahs`, `roots`, `root_ayahs`, `recitations`, `hifz`, `settings`, `word_translations`, `word_metadata`, `goals`).
+- **Architecture**: Single-file HTML/CSS/JS studio with responsive light (`Serene Mosque`), warm (`Manuscript`), and dark (`Holo Dark`) themes, minimal custom scrollbars, mobile bottom navigation bar, and IndexedDB v9 storage (`quran`, `tafsir`, `themes`, `theme_ayahs`, `roots`, `root_ayahs`, `recitations`, `hifz`, `settings`, `word_translations`, `word_metadata`, `goals`, `mj_quran`, `mj_duas`).
 - **PWA Cache**: Service worker [`sw.js`](sw.js) (cache `v23`) registered via [`pwa-register.js`](pwa-register.js) and [`manifest.json`](manifest.json).
 - **Client Libraries**: `vis-network`, `docx`, `diff-match-patch`, `html2canvas`, `html2pdf.js`, `jszip`, `gun`, `mqtt`, `peerjs`, `qrcodejs`, `html5-qrcode`, and Google Fonts (Arabic, Urdu, Bengali, Latin).
 
@@ -240,7 +254,7 @@ On first open, Nur Al-Quran loads the active translation `.AM` file immediately 
 Al-Furqan-Studio/
 ├── index.html                  Complete single-file studio application (UI, styles, logic)
 ├── manifest.json               PWA manifest, icons, and home-screen shortcuts
-├── sw.js                       Service worker (cache v23) for offline shell caching
+├── sw.js                       Service worker (cache v24) for offline shell caching
 ├── pwa-register.js             Service-worker registration helper
 ├── info.csv                    Surah metadata & corpus manifest configuration
 ├── data new.AM                 Primary Arabic + Urdu corpus
@@ -249,6 +263,9 @@ Al-Furqan-Studio/
 ├── dataPS.AM                   Pashto translation corpus
 ├── data5 new.AM                Word-level corpus & semantic metadata
 ├── word2.AM                    Word-by-word meanings & linguistic metadata
+├── data/
+│   ├── maktaba/quran/          Generated Tafsir Hub pack (manifest.json + 671 chunk files)
+│   └── maktaba/duas/           Generated Hisn al-Hasin + Masnoon Adhkar pack (duas.json)
 ├── docs/                       Screenshots, manuals, sample exports, and media
 ├── builds/
 │   ├── android/                Gradle Android WebView wrapper project
@@ -256,8 +273,30 @@ Al-Furqan-Studio/
 │   └── build-scripts/          Asset bundler & offline dependency packaging
 ├── .github/workflows/          Automated CI builds for APK & Windows EXE releases
 ├── archive/                    Historical HTML/PHP editions & legacy screenshots
-└── tools/                      Repository helper & maintenance scripts
+└── tools/
+    ├── scripts/build_maktaba_tafsir_data.py   Maktaba tafsir/translation pack builder
+    ├── scripts/build_maktaba_duas_data.py     Hisn al-Hasin & adhkar pack builder
+    └── scripts/                Repository helper & maintenance scripts
 ```
+
+### Regenerating the Maktaba Jibreel data pack
+
+The Tafsir Hub and Dua Collections read generated files under `data/maktaba/`. They are built from the
+[Maktaba Jibreel](https://github.com/yasinULLAH/Maktaba-Jibreel-Andriod-Version-With-Books-and-info) datasets
+(the scripts expect that repository next to this folder, or pass `--source`):
+
+```bash
+# 30 tafsirs + 25 translations, ayah-aligned, split into size-bounded chunks (~422 MB / 671 files)
+python tools/scripts/build_maktaba_tafsir_data.py
+python tools/scripts/build_maktaba_tafsir_data.py --max-chars 300000   # smaller chunks
+
+# Hisn al-Hasin chaptered book + 76 structured masnoon adhkar (~0.9 MB, one file)
+python tools/scripts/build_maktaba_duas_data.py
+```
+
+`data/maktaba/quran/chunks/` is deliberately git-ignored because of its size — host it with Git LFS,
+as a release asset, or on your own server. `data/maktaba/quran/manifest.json` (29 KB) stays in the repo so
+the app always knows which sources exist.
 
 ---
 
@@ -314,7 +353,14 @@ Al-Furqan-Studio/
 - **81 منتخب دعائیں**: تمام **42 ربنا دعائیں (`2:127` تا `66:8`)** اور **39 انبیائی و قرآنی دعائیں** عربی، انگریزی اور اردو ترجمے، کیٹیگری فلٹر، فوری تلاش، کاپی، آڈیو سماعت اور ویور لنک کے ساتھ۔
 - **رپورٹنگ اور سرچ**: چارٹس، تاریخ و سورہ فلٹرز، کلیدی لفظ تلاش، اور سات دائروں پر مشتمل ہوشمند سرچ انجن۔
 
-#### 7. سات قرآنی گیمز، امتحانی نظام اور بغیر سرور ڈیوائس سنک
+#### 7. مکتبہ جبریل تفسیر ہب (30 تفاسیر · 25 تراجم) اور حصن حصین
+- **مکمل متوازی تفسیر کتب خانہ**: قرآن کریم کی تمام **6,348 آیات** کے ساتھ **30 تفاسیر** (ابن کثیر، معارف القرآن اردو و انگریزی، بیان القرآن، تفسیر عثمانی، آسان قرآن، اشرف التفاسیر، قرطبی، بغوی، مظہری، جلالین، مدارک التنزیل، در منثور، احکام القرآن، مفردات القرآن، معالم العرفان، ذخیرۃ الجنان، فوائد القرآن، سراج البیان، اسرار التنزیل، نکات القرآن وغیرہ) اور **25 تراجم** (اردو، انگریزی، سندھی) شامل ہیں۔
+- **ضرورت کے مطابق ڈاؤن لوڈ**: یہ کتب خانہ **671 حصوں** میں تقسیم ہے؛ ایپ صرف اسی حصے کو ڈاؤن لوڈ کرتی ہے جس کی آپ کو ضرورت ہو اور اسے IndexedDB میں محفوظ کر لیتی ہے تاکہ آفلائن بھی پڑھا جا سکے۔
+- **ایک ماخذ، تمام تفاسیر اور سورت کی تلاش**: کسی ایک تفسیر کو پڑھیں، یا ایک ہی آیت کی تمام تفاسیر و تراجم ایک ساتھ کھولیں، یا پوری سورت کی تفسیر میں الفاظ تلاش کریں اور نتیجے پر ایک کلک میں پہنچیں۔
+- **حصن حصین**: مکمل کتاب **256 ابواب / 359 صفحات** کے ساتھ باب بہ باب پڑھیں، عربی دعائیں نمایاں انداز میں۔
+- **انوار صبح و شام**: **76 مسنون اذکار** عربی متن، اردو ترجمہ، فضیلت و حوالہ، تکرار کی تعداد اور ایک کلک کاپی کے ساتھ۔
+
+#### 8. سات قرآنی گیمز، امتحانی نظام اور بغیر سرور ڈیوائس سنک
 - تلاوت پریکٹس، آیت ٹائپنگ چیلنج (حرف اور اعراب موڈز کے ساتھ)، فلیش کارڈز و میموری میچ، تکمیل الآیۃ پزل (آسان/درمیانہ/مشکل)، نظم الآیۃ، ترجمہ میچ اور لغۃ النور گیمز۔
 - وقت کی پابندی کے ساتھ ملٹی کوئسچن امتحانی نظام اور سرٹیفکیٹ ویو۔
 - روم کوڈ یا QR اسکین کے ذریعے **Gun.js / MQTT**، **WebRTC / LAN** اور **Bluetooth / Sync Code** کی مدد سے تمام آلات پر CRDT سنک۔

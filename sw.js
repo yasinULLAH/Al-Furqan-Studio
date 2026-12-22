@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nur-ul-quran-cache-v23';
+const CACHE_NAME = 'nur-ul-quran-cache-v24';
 const APP_SHELL_FILES = [
     './',
     './index.html',
@@ -37,6 +37,12 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
     const { request } = event;
+
+    // Maktaba tafsir chunks are cached in IndexedDB by the app itself;
+    // keep them out of Cache Storage so we don't store the corpus twice.
+    try {
+        if (new URL(request.url).pathname.indexOf('/data/maktaba/') !== -1) return;
+    } catch (e) { /* non-URL request (e.g. extension scheme) */ }
 
     if (request.mode === 'navigate') {
         event.respondWith(

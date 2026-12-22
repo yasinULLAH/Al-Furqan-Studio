@@ -1,0 +1,124 @@
+# Maktaba Jibreel Modules — User & Maintenance Manual
+
+Two new research modules were added to **Nur Al-Quran Studio**, both fed by the
+[Maktaba Jibreel](https://github.com/yasinULLAH/Maktaba-Jibreel-Andriod-Version-With-Books-and-info) archive.
+
+| Module | What it adds | Source dataset | Generated pack |
+| :--- | :--- | :--- | :--- |
+| **Tafsir Hub** | 30 ayah-aligned tafsirs + 25 translations, surah-wide tafsir search, offline caching | `quran_dataset/quran_parallel.jsonl` | `data/maktaba/quran/` |
+| **Dua Collections** | Hisn al-Hasin chaptered book (256 chapters / 359 pages) + 76 structured masnoon adhkar | `duas_dataset/duas_books.jsonl` (books 3959, 5199) | `data/maktaba/duas/duas.json` |
+
+---
+
+## 1. Where to find it in the app
+
+**Tafsir Hub**
+- Sidebar → *Study & Read* → **📚 Tafsir Hub**
+- Quran Viewer header → **📚 Tafsir Hub** button
+- Any ayah → ⚙️ actions → **📚** (opens the hub on that exact ayah)
+- Command palette (`Ctrl + K`) → "Tafsir Hub (Maktaba Jibreel)"
+- `data.json`-free deep link: the hub follows `#surah:ayah` on load
+
+**Dua Collections**
+- Quran Viewer header → **🤲 Duas** → tabs: `Quranic Duas (81)` · `Masnoon Adhkar` · `Hisn al-Hasin`
+- Command palette → "Dua Collections (Hisn al-Hasin & Adhkar)"
+
+---
+
+## 2. Using the Tafsir Hub
+
+1. Pick a **Surah** and **Ayah** (or use `← Prev` / `Next →`).
+2. Pick a **Tafsir / Translation Source** — the list is grouped into *30 Tafsirs* and *25 Translations*.
+3. The ayah card shows the Arabic, the viewer's current translation, and quick actions:
+   - `📋 Copy All` — Arabic + translation + selected tafsir
+   - `✍️ My Tafsir` — jumps into your Personal Tafsir builder for that ayah
+   - `Open in Viewer →` — returns to the main reader
+4. **🧾 All Tafsirs** expands every tafsir *and* translation aligned to that ayah in one scrollable page.
+5. **Search Surah** searches the entire tafsir text of the current surah (all sources, or only the selected one) with highlighted snippets; click a result to jump straight to that ayah.
+6. **⬇ Save Surah** caches every ayah range of that surah into IndexedDB so it works with no network.
+7. **🧹 Clear Cache** (hub header or *Data Management → Maktaba Jibreel Library Cache*) frees the cached corpus.
+
+### Using Maktaba translations as the main translation
+Open the Quran Viewer's **Translation** dropdown — the last group is
+**Maktaba Jibreel — 25 Translations**. Pick any of them and the normal single/continuous
+viewer, copies, exports and games use that text. Your choice is saved.
+
+---
+
+## 3. Data layout
+
+```text
+data/maktaba/quran/
+├── manifest.json          # sources + per-surah chunk index (29 KB, committed)
+└── chunks/
+    ├── 001_01.json        # {"s":1,"id":"001_01","from":1,"to":7,
+    └── ...                #  "ay":{"1":{"t":{"t2990":"…"},"f":{"f3023":"…"}}}}
+```
+
+- 671 chunk files, ~403 MB, each ≤ ~450 k characters of ayah payload.
+- `t*` ids are translations, `f*` ids are tafsirs (same book id can exist as both).
+- `ay["0"]` is the basmala record for surahs that have one.
+- The app loads only the chunk containing the current ayah, keeps ~14 chunks in memory,
+  and mirrors every chunk into IndexedDB store **`mj_quran`** (keyed by chunk id).
+
+```text
+data/maktaba/duas/duas.json   # ~0.9 MB, cached in IndexedDB store mj_duas
+{
+  "collections": [
+    { "id":"adhkar", "kind":"entries", "sections":[…],
+      "entries":[{"n":1,"section":"…","title":"…","ar":"…","ur":"…","virtue":"…","repeat":"…","page":10}] },
+    { "id":"hisn", "kind":"book", "toc":[{"h":"…","p":77}], "pages":[{"p":77,"t":"…"}] }
+  ]
+}
+```
+
+Hisn al-Hasin pages use two markers that the app converts after escaping:
+`[[AR]]…[[/AR]]` → Arabic block, `[[H]]…[[/H]]` → heading.
+
+---
+
+## 4. Regenerating the packs
+
+The builder scripts read the Maktaba Jibreel repo, which is expected next to this
+project (`../Maktaba Jibreel Andriod Version With Books and info`). Use `--source` otherwise.
+
+```bash
+# Tafsir Hub (30 tafsirs + 25 translations)
+python tools/scripts/build_maktaba_tafsir_data.py
+python tools/scripts/build_maktaba_tafsir_data.py --max-chars 300000   # smaller chunks
+
+# Duas (Hisn al-Hasin + masnoon adhkar)
+python tools/scripts/build_maktaba_duas_data.py
+```
+
+Both scripts are standard-library only, print a summary, and are safe to re-run
+(the tafsir builder rewrites the whole pack; the duas builder rewrites one file).
+
+---
+
+## 5. Publishing note
+
+`data/maktaba/quran/chunks/` is **git-ignored** because of its size.
+Choose one of these when you deploy:
+
+| Option | Notes |
+| :--- | :--- |
+| Git LFS | `git lfs track "data/maktaba/quran/chunks/*.json"`, mind LFS bandwidth quotas |
+| GitHub Release asset | Zip the folder and attach it to a release; unzip next to `index.html` |
+| Your own server | Serve `data/maktaba/` from the same origin — no CORS needed |
+| Curated subset | Keep only the tafsirs you need by editing `TAFSIR_ORDER`/`TAFSIR_LABELS` in the builder |
+
+The app degrades gracefully when the pack is absent: it shows a clear message and the
+regeneration command instead of breaking.
+
+---
+
+## 6. Verified locally
+
+- All 114 surahs are fully covered by the chunk index (ayah 1 → last ayah, no gaps).
+- 55 sources (25 translations + 30 tafsirs); every source id used inside a chunk
+  exists in `manifest.json`.
+- `manifest.json` + `duas.json` parse cleanly; the app's inline script passes
+  `node --check`.
+- Pre-existing data bug fixed: `surahAyahCounts` was short by 3 ayahs
+  (Surah 95 / At-Tin reported 5 ayahs instead of 8). The table now sums to 6,236.

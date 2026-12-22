@@ -13,6 +13,12 @@
                 var vp = document.getElementById('app-viewport-meta');
                 if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover');
             }
+            try {
+                if (localStorage.getItem('sidebarCollapsedDesktop') === '1') {
+                    document.documentElement.classList.add('sidebar-collapsed');
+                }
+            } catch (e) {}
+            document.documentElement.classList.add('sidebar-no-anim');
         })();
     </script>
     <meta name="color-scheme" content="light dark">
@@ -153,9 +159,11 @@
             --safe-right: env(safe-area-inset-right, 0px);
             --viewer-arabic-size: 2.1rem;
             --fs-font-size: 2.2rem;
-            --scrollbar-size: 6px;
-            --scrollbar-thumb: rgba(100, 116, 139, 0.28);
-            --scrollbar-thumb-hover: rgba(13, 148, 136, 0.58);
+            --scrollbar-size: 10px;
+            --scrollbar-thumb: rgba(100, 116, 139, 0.32);
+            --scrollbar-thumb-hover: rgba(13, 148, 136, 0.78);
+            --scrollbar-track-hover: rgba(100, 116, 139, 0.08);
+            --sidebar-collapsed-width: 70px;
         }
 
         body.theme-manuscript {
@@ -178,8 +186,9 @@
             --color-success: #15803d;
             --font-english: 'Merriweather', Georgia, serif;
             --font-general: 'Inter', -apple-system, sans-serif;
-            --scrollbar-thumb: rgba(124, 94, 76, 0.28);
-            --scrollbar-thumb-hover: rgba(180, 83, 9, 0.58);
+            --scrollbar-thumb: rgba(124, 94, 76, 0.34);
+            --scrollbar-thumb-hover: rgba(180, 83, 9, 0.78);
+            --scrollbar-track-hover: rgba(124, 94, 76, 0.09);
         }
 
         body.theme-holo {
@@ -201,8 +210,9 @@
             --color-highlight: rgba(6, 182, 212, 0.25);
             --color-error: #f87171;
             --color-success: #34d399;
-            --scrollbar-thumb: rgba(148, 163, 184, 0.24);
-            --scrollbar-thumb-hover: rgba(6, 182, 212, 0.62);
+            --scrollbar-thumb: rgba(148, 163, 184, 0.32);
+            --scrollbar-thumb-hover: rgba(6, 182, 212, 0.85);
+            --scrollbar-track-hover: rgba(148, 163, 184, 0.1);
         }
 
         /* ==========================================================================
@@ -223,21 +233,31 @@
         }
 
         ::-webkit-scrollbar {
-            width: var(--scrollbar-size, 6px);
-            height: var(--scrollbar-size, 6px);
+            width: var(--scrollbar-size, 10px);
+            height: var(--scrollbar-size, 10px);
         }
 
         ::-webkit-scrollbar-track {
             background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--scrollbar-thumb, rgba(100, 116, 139, 0.28));
             border-radius: 9999px;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--scrollbar-thumb-hover, rgba(13, 148, 136, 0.58));
+        ::-webkit-scrollbar-track:hover {
+            background: var(--scrollbar-track-hover, rgba(100, 116, 139, 0.08));
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--scrollbar-thumb, rgba(100, 116, 139, 0.32));
+            border-radius: 9999px;
+            border: 3px solid transparent;
+            background-clip: content-box;
+        }
+
+        ::-webkit-scrollbar-thumb:hover,
+        ::-webkit-scrollbar-thumb:active {
+            background-color: var(--scrollbar-thumb-hover, rgba(13, 148, 136, 0.78));
+            border: 1px solid transparent;
+            background-clip: content-box;
         }
 
         ::-webkit-scrollbar-corner {
@@ -247,7 +267,11 @@
         @supports not selector(::-webkit-scrollbar) {
             *:not(.bookmarks-strip) {
                 scrollbar-width: thin;
-                scrollbar-color: var(--scrollbar-thumb, rgba(100, 116, 139, 0.28)) transparent;
+                scrollbar-color: var(--scrollbar-thumb, rgba(100, 116, 139, 0.32)) transparent;
+            }
+            *:not(.bookmarks-strip):hover {
+                scrollbar-width: auto;
+                scrollbar-color: var(--scrollbar-thumb-hover, rgba(13, 148, 136, 0.78)) var(--scrollbar-track-hover, rgba(100, 116, 139, 0.08));
             }
         }
 
@@ -3767,6 +3791,865 @@
             }
         }
 
+        /* ==========================================================================
+           MAKTABA JIBREEL — TAFSIR HUB & DUA COLLECTIONS
+           ========================================================================== */
+        .mj-intro {
+            margin: -6px 0 14px;
+            font-size: 0.86rem;
+            color: var(--color-text-secondary);
+            line-height: 1.7;
+        }
+
+        .mj-toolbar {
+            align-items: flex-end;
+        }
+
+        .mj-toolbar .quran-controls-grid {
+            flex: 3;
+        }
+
+        .mj-toolbar #mjSourceSelect {
+            min-width: 190px;
+        }
+
+        .mj-search-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .mj-search-row input {
+            flex: 1;
+            min-width: 180px;
+            margin: 0;
+            min-height: 36px;
+            padding: 6px 12px;
+        }
+
+        .mj-ayah-card {
+            background-color: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-left: 4px solid var(--color-accent);
+            border-radius: var(--border-radius-lg);
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px var(--color-shadow);
+        }
+
+        .mj-ayah-ref {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .mj-ayah-ref strong {
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+        }
+
+        .mj-arabic {
+            font-family: var(--font-arabic);
+            font-size: 1.75rem;
+            line-height: 2.2;
+            text-align: right;
+            direction: rtl;
+            color: var(--color-text-primary);
+        }
+
+        .mj-ayah-translation {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--color-border);
+            font-size: 0.92rem;
+            color: var(--color-text-secondary);
+            line-height: 1.85;
+        }
+
+        .mj-ayah-translation[dir="rtl"] {
+            font-family: var(--font-urdu);
+        }
+
+        .mj-reader {
+            background-color: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-lg);
+            padding: 18px 20px;
+            box-shadow: 0 1px 4px var(--color-shadow);
+            min-height: 160px;
+        }
+
+        .mj-reader-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .mj-reader-source {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--color-accent-dark);
+        }
+
+        .mj-reader-meta {
+            font-size: 0.76rem;
+            color: var(--color-text-muted);
+            font-weight: 600;
+        }
+
+        .mj-reader-body {
+            font-size: 1.02rem;
+            line-height: 2;
+            color: var(--color-text-primary);
+        }
+
+        .mj-reader-body[dir="rtl"] {
+            font-family: var(--font-urdu);
+            text-align: right;
+            font-size: 1.08rem;
+            line-height: 2.15;
+        }
+
+        .mj-reader-body p {
+            margin: 0 0 0.9em;
+        }
+
+        .mj-reader-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .mj-empty {
+            padding: 26px 18px;
+            text-align: center;
+            color: var(--color-text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.8;
+        }
+
+        .mj-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .mj-chip {
+            padding: 4px 10px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface-muted);
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mj-chip:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent-dark);
+        }
+
+        .mj-chip.active {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: #fff;
+        }
+
+        .mj-source-block {
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            background: var(--color-surface-muted);
+        }
+
+        .mj-source-block > summary {
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--color-accent-dark);
+            list-style: none;
+        }
+
+        .mj-source-block > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .mj-source-block > summary::before {
+            content: "▸ ";
+            display: inline-block;
+            transition: transform 0.15s ease;
+        }
+
+        .mj-source-block[open] > summary::before {
+            content: "▾ ";
+        }
+
+        .mj-source-body {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            line-height: 1.95;
+            color: var(--color-text-primary);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .mj-source-body[dir="rtl"] {
+            font-family: var(--font-urdu);
+            text-align: right;
+            font-size: 1.02rem;
+            line-height: 2.1;
+        }
+
+        .mj-results {
+            margin-top: 14px;
+        }
+
+        .mj-result {
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            background: var(--color-bg-secondary);
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        .mj-result:hover {
+            border-color: var(--color-accent);
+        }
+
+        .mj-result-ref {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--color-accent-dark);
+            margin-bottom: 4px;
+        }
+
+        .mj-result-snippet {
+            font-size: 0.9rem;
+            line-height: 1.8;
+            color: var(--color-text-secondary);
+        }
+
+        .mj-result mark,
+        .mj-source-body mark {
+            background: var(--color-highlight);
+            color: inherit;
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+
+        .mj-status {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            min-height: 20px;
+        }
+
+        .mj-progress {
+            height: 6px;
+            border-radius: 999px;
+            background: var(--color-border);
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .mj-progress > div {
+            height: 100%;
+            width: 0;
+            background: var(--color-accent);
+            transition: width 0.2s linear;
+        }
+
+        /* Dua collection tabs */
+        .mj-tabbar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 8px;
+        }
+
+        .mj-tab {
+            padding: 6px 13px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--color-border);
+            background: var(--color-surface-muted);
+            color: var(--color-text-secondary);
+            cursor: pointer;
+        }
+
+        .mj-tab.active {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: #fff;
+        }
+
+        .mj-dua-card {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-lg);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px var(--color-shadow);
+        }
+
+        .mj-dua-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .mj-dua-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .mj-dua-sub {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            margin-top: 2px;
+        }
+
+        .mj-dua-arabic {
+            font-family: var(--font-arabic);
+            font-size: 1.6rem;
+            line-height: 2.1;
+            direction: rtl;
+            text-align: right;
+            color: var(--color-text-primary);
+            margin-bottom: 8px;
+            white-space: pre-wrap;
+        }
+
+        .mj-dua-urdu {
+            font-family: var(--font-urdu);
+            font-size: 1rem;
+            line-height: 1.95;
+            direction: rtl;
+            text-align: right;
+            color: var(--color-text-secondary);
+            white-space: pre-wrap;
+        }
+
+        .mj-dua-virtue {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--color-border);
+            font-family: var(--font-urdu);
+            font-size: 0.9rem;
+            line-height: 1.9;
+            direction: rtl;
+            text-align: right;
+            color: var(--color-text-muted);
+            white-space: pre-wrap;
+        }
+
+        .mj-dua-repeat {
+            display: inline-block;
+            margin-inline-start: 6px;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: var(--color-accent-soft);
+            color: var(--color-accent-dark);
+            font-family: var(--font-urdu);
+            font-size: 0.76rem;
+            font-weight: 700;
+            direction: rtl;
+        }
+
+        .mj-hisn-page {
+            font-family: var(--font-urdu);
+            font-size: 1.05rem;
+            line-height: 2.1;
+            direction: rtl;
+            text-align: right;
+            white-space: pre-wrap;
+            color: var(--color-text-primary);
+        }
+
+        .mj-hisn-page .mj-h {
+            display: block;
+            font-weight: 700;
+            color: var(--color-accent-dark);
+            margin: 10px 0 6px;
+            font-size: 1.08rem;
+        }
+
+        .mj-hisn-page .mj-ar {
+            display: block;
+            font-family: var(--font-arabic);
+            font-size: 1.5rem;
+            line-height: 2.1;
+            color: var(--color-text-primary);
+            margin: 8px 0;
+            padding: 8px 12px;
+            background: var(--color-accent-soft);
+            border-radius: var(--border-radius);
+        }
+
+        @media (max-width: 640px) {
+            .mj-arabic { font-size: 1.5rem; line-height: 2; }
+            .mj-reader { padding: 14px; }
+            .mj-toolbar .quran-controls-grid { flex-direction: column; }
+            .mj-toolbar .quran-controls-grid > div { width: 100%; }
+        }
+
+        #hamburger-btn,
+        #sidebar-overlay {
+            display: none !important;
+        }
+
+        .sidebar nav a[data-nav-key="quran"] { --nav-icon-color: #059669; }
+        .sidebar nav a[data-nav-key="maktaba"] { --nav-icon-color: #4f46e5; }
+        .sidebar nav a[data-nav-key="tafsir"] { --nav-icon-color: #d97706; }
+        .sidebar nav a[data-nav-key="themes"] { --nav-icon-color: #c026d3; }
+        .sidebar nav a[data-nav-key="roots"] { --nav-icon-color: #65a30d; }
+        .sidebar nav a[data-nav-key="search"] { --nav-icon-color: #0284c7; }
+        .sidebar nav a[data-nav-key="hifz"] { --nav-icon-color: #e11d48; }
+        .sidebar nav a[data-nav-key="recitation"] { --nav-icon-color: #0891b2; }
+        .sidebar nav a[data-nav-key="goals"] { --nav-icon-color: #ea580c; }
+        .sidebar nav a[data-nav-key="reporting"] { --nav-icon-color: #2563eb; }
+        .sidebar nav a[data-nav-key="games"] { --nav-icon-color: #7c3aed; }
+        .sidebar nav a[data-nav-key="sync"] { --nav-icon-color: #0d9488; }
+        .sidebar nav a[data-nav-key="data"] { --nav-icon-color: #dc2626; }
+
+        body.theme-holo .sidebar nav a[data-nav-key="quran"] { --nav-icon-color: #34d399; }
+        body.theme-holo .sidebar nav a[data-nav-key="maktaba"] { --nav-icon-color: #818cf8; }
+        body.theme-holo .sidebar nav a[data-nav-key="tafsir"] { --nav-icon-color: #fbbf24; }
+        body.theme-holo .sidebar nav a[data-nav-key="themes"] { --nav-icon-color: #e879f9; }
+        body.theme-holo .sidebar nav a[data-nav-key="roots"] { --nav-icon-color: #a3e635; }
+        body.theme-holo .sidebar nav a[data-nav-key="search"] { --nav-icon-color: #38bdf8; }
+        body.theme-holo .sidebar nav a[data-nav-key="hifz"] { --nav-icon-color: #fb7185; }
+        body.theme-holo .sidebar nav a[data-nav-key="recitation"] { --nav-icon-color: #22d3ee; }
+        body.theme-holo .sidebar nav a[data-nav-key="goals"] { --nav-icon-color: #fb923c; }
+        body.theme-holo .sidebar nav a[data-nav-key="reporting"] { --nav-icon-color: #60a5fa; }
+        body.theme-holo .sidebar nav a[data-nav-key="games"] { --nav-icon-color: #a78bfa; }
+        body.theme-holo .sidebar nav a[data-nav-key="sync"] { --nav-icon-color: #2dd4bf; }
+        body.theme-holo .sidebar nav a[data-nav-key="data"] { --nav-icon-color: #f87171; }
+
+        .sidebar nav a .nav-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            color: var(--nav-icon-color, var(--color-accent));
+            background-color: color-mix(in srgb, var(--nav-icon-color, var(--color-accent)) 13%, transparent);
+            transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .sidebar nav a .nav-icon svg {
+            display: block;
+            width: 18px;
+            height: 18px;
+        }
+
+        .sidebar nav a:hover .nav-icon {
+            transform: scale(1.06);
+            background-color: color-mix(in srgb, var(--nav-icon-color, var(--color-accent)) 20%, transparent);
+        }
+
+        .sidebar nav a.active .nav-icon {
+            background-color: color-mix(in srgb, var(--nav-icon-color, var(--color-accent)) 22%, transparent);
+            box-shadow: 0 0 0 1px color-mix(in srgb, var(--nav-icon-color, var(--color-accent)) 38%, transparent);
+        }
+
+        .sidebar nav a .nav-label {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sidebar::-webkit-scrollbar,
+        .sidebar nav::-webkit-scrollbar {
+            width: 8px;
+            height: 7px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb,
+        .sidebar nav::-webkit-scrollbar-thumb {
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+
+        .sidebar:hover::-webkit-scrollbar-thumb,
+        .sidebar nav:hover::-webkit-scrollbar-thumb {
+            border: 1px solid transparent;
+            background-color: var(--scrollbar-thumb-hover);
+            background-clip: content-box;
+        }
+
+        @media (min-width: 1025px) {
+            .sidebar {
+                width: var(--sidebar-width);
+                padding: 8px 10px;
+                overflow-x: hidden;
+                overflow-y: auto;
+                justify-content: flex-start;
+                gap: 6px;
+                transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s ease;
+            }
+
+            html.sidebar-no-anim .sidebar,
+            html.sidebar-no-anim .sidebar * {
+                transition: none !important;
+            }
+
+            .sidebar nav {
+                flex: 1 1 auto;
+                min-height: 0;
+            }
+
+            .sidebar nav a {
+                padding: 6px 8px;
+                min-height: 40px;
+                gap: 10px;
+                position: relative;
+            }
+
+            .sidebar nav a.active {
+                box-shadow: inset 3px 0 0 var(--color-accent);
+            }
+
+            .sidebar-collapse-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 2px 2px 8px;
+                margin-bottom: 2px;
+                border-bottom: 1px solid var(--color-border);
+                flex-shrink: 0;
+            }
+
+            .sidebar-collapse-title {
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--color-text-muted);
+                padding-left: 6px;
+                white-space: nowrap;
+                overflow: hidden;
+            }
+
+            .sidebar-collapse-btn {
+                width: 34px;
+                height: 34px;
+                min-height: 34px;
+                min-width: 34px;
+                padding: 0;
+                border-radius: 9px;
+                background: var(--color-surface-muted);
+                color: var(--color-text-primary);
+                border: 1px solid var(--color-border);
+                flex-shrink: 0;
+            }
+
+            .sidebar-collapse-btn:hover {
+                background: var(--color-accent-soft);
+                color: var(--color-accent-dark);
+                border-color: var(--color-accent);
+            }
+
+            body.theme-holo .sidebar-collapse-btn:hover {
+                color: var(--color-accent);
+            }
+
+            .sidebar-collapse-btn svg {
+                display: block;
+                transition: transform 0.2s ease;
+            }
+
+            .sidebar-desktop-footer {
+                margin-top: auto;
+            }
+
+            html.sidebar-collapsed .sidebar {
+                width: var(--sidebar-collapsed-width, 68px);
+                padding: 8px 6px;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+
+            html.sidebar-collapsed .sidebar-collapse-row {
+                justify-content: center;
+                padding: 2px 0 8px;
+            }
+
+            html.sidebar-collapsed .sidebar-collapse-title {
+                display: none;
+            }
+
+            html.sidebar-collapsed .sidebar-collapse-btn {
+                width: 44px;
+                height: 44px;
+                min-height: 44px;
+                min-width: 44px;
+                margin: 0 auto;
+            }
+
+            html.sidebar-collapsed .sidebar-collapse-btn svg {
+                transform: rotate(180deg);
+            }
+
+            html.sidebar-collapsed .sidebar-category-label {
+                height: 1px;
+                font-size: 0;
+                line-height: 0;
+                padding: 0;
+                margin: 8px 12px;
+                background-color: var(--color-border);
+                overflow: hidden;
+            }
+
+            html.sidebar-collapsed .sidebar nav ul {
+                align-items: center;
+                gap: 4px;
+            }
+
+            html.sidebar-collapsed .sidebar nav ul li {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+
+            html.sidebar-collapsed .sidebar nav a {
+                width: 44px;
+                height: 44px;
+                min-height: 44px;
+                min-width: 44px;
+                padding: 0;
+                gap: 0;
+                margin: 0 auto;
+                justify-content: center;
+                align-items: center;
+                border-radius: 10px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a.active {
+                box-shadow: 0 0 0 1.5px var(--color-accent);
+            }
+
+            html.sidebar-collapsed .sidebar nav a .nav-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a .nav-label {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+                border: 0;
+            }
+
+            html.sidebar-collapsed .sidebar-desktop-footer {
+                display: none;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            html {
+                scroll-padding-bottom: calc(var(--bottom-nav-height) + 20px + var(--safe-bottom));
+            }
+
+            body.sidebar-open {
+                overflow: auto;
+            }
+
+            .sidebar {
+                display: flex !important;
+                flex-direction: row;
+                align-items: stretch;
+                justify-content: stretch;
+                gap: 0;
+                position: fixed !important;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                top: auto;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                min-height: calc(var(--bottom-nav-height) + var(--safe-bottom));
+                margin: 0;
+                padding: 6px max(6px, var(--safe-right)) calc(4px + var(--safe-bottom)) max(6px, var(--safe-left)) !important;
+                border-right: none !important;
+                border-top: 1px solid var(--color-border);
+                border-radius: 0 !important;
+                background-color: var(--color-bg-secondary);
+                box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.14);
+                z-index: 950;
+                overflow: hidden !important;
+                visibility: visible !important;
+                transform: translateY(0);
+                transition: transform 0.08s ease-out;
+                will-change: transform;
+            }
+
+            body.theme-holo .sidebar {
+                border-top-color: #334155;
+                box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+            }
+
+            body.nav-hidden .sidebar {
+                transform: translateY(calc(100% + 16px));
+                transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .sidebar-collapse-row,
+            .sidebar-category-label,
+            .sidebar-desktop-footer {
+                display: none !important;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-direction: row;
+                align-items: stretch;
+                gap: 4px;
+                width: 100%;
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-x: contain;
+                scroll-snap-type: x proximity;
+                padding: 0 4px 2px;
+            }
+
+            .sidebar nav ul {
+                display: contents;
+            }
+
+            .sidebar nav ul li {
+                flex: 0 0 auto;
+                display: flex;
+                scroll-snap-align: center;
+            }
+
+            .sidebar nav a {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                min-width: 68px;
+                min-height: 48px;
+                padding: 5px 10px 4px;
+                border-radius: 12px;
+                font-size: 0.72rem;
+                font-weight: 700;
+                line-height: 1.15;
+                white-space: nowrap;
+                color: var(--color-text-primary);
+                text-align: center;
+                touch-action: manipulation;
+                transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+            }
+
+            .sidebar nav a:active {
+                transform: scale(0.94);
+            }
+
+            body.theme-holo .sidebar nav a {
+                color: #f1f5f9;
+            }
+
+            .sidebar nav a .nav-icon {
+                width: 28px;
+                height: 28px;
+                border-radius: 9px;
+            }
+
+            .sidebar nav a.active {
+                background-color: var(--color-accent-soft);
+                color: var(--color-accent-dark);
+            }
+
+            body.theme-holo .sidebar nav a.active {
+                color: #67e8f9;
+            }
+
+            .sidebar nav a.active::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 22%;
+                right: 22%;
+                height: 3px;
+                border-radius: 9999px;
+                background-color: var(--color-accent);
+            }
+
+            .sidebar nav a .nav-label {
+                overflow: visible;
+                text-overflow: clip;
+                white-space: nowrap;
+            }
+
+            .main-content {
+                padding-bottom: calc(var(--bottom-nav-height) + 34px + var(--safe-bottom));
+            }
+
+            .mobile-mini-audio-bar {
+                transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease, bottom 0.24s ease;
+            }
+
+            body.nav-hidden .mobile-mini-audio-bar {
+                bottom: calc(10px + var(--safe-bottom));
+            }
+
+            #app-toast-container {
+                transition: bottom 0.24s ease;
+            }
+
+            body.nav-hidden #app-toast-container {
+                bottom: calc(16px + var(--safe-bottom));
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar,
+            .sidebar nav a,
+            .sidebar nav a .nav-icon,
+            .sidebar-collapse-btn svg,
+            .mobile-mini-audio-bar,
+            #app-toast-container {
+                transition: none !important;
+            }
+        }
+
     </style>
 </head>
 
@@ -3797,7 +4680,6 @@
     <!-- Top App Header -->
     <header class="app-header">
         <div class="header-brand">
-            <button id="hamburger-btn" aria-label="Open menu"><span></span><span></span><span></span></button>
             <div class="app-logo-badge" aria-hidden="true">ن</div>
             <h1>Nur-Ul-Quran</h1>
         </div>
@@ -3823,35 +4705,35 @@
     <!-- Main App Container -->
     <div class="container">
         <!-- Declarative Navigation Sidebar / Mobile Drawer -->
-        <aside class="sidebar" aria-label="Main Navigation">
-            <div class="sidebar-header-mobile">
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <div class="app-logo-badge">ن</div>
-                    <strong style="font-size:1rem;">Study Suite</strong>
-                </div>
-                <button type="button" id="closeSidebarMobileBtn" class="btn-icon-only" aria-label="Close menu">✕</button>
+        <aside class="sidebar" id="appSidebar" aria-label="Main Navigation">
+            <div class="sidebar-collapse-row">
+                <span class="sidebar-collapse-title">Navigation</span>
+                <button type="button" id="sidebarCollapseToggleBtn" class="sidebar-collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><polyline points="15 10 12 12 15 14"/></svg>
+                </button>
             </div>
-            <nav>
+            <nav id="primarySidebarNav" aria-label="Primary Navigation">
                 <div class="sidebar-category-label">Study &amp; Read</div>
                 <ul>
-                    <li><a href="#quran" class="nav-link active" data-section="quran"><span class="nav-icon">📖</span> Quran Viewer</a></li>
-                    <li><a href="#tafsir" class="nav-link" data-section="tafsir"><span class="nav-icon">✍️</span> Personal Tafsir</a></li>
-                    <li><a href="#themes" class="nav-link" data-section="themes"><span class="nav-icon">🔗</span> Thematic Linker</a></li>
-                    <li><a href="#roots" class="nav-link" data-section="roots"><span class="nav-icon">🌱</span> Root Word Analyzer</a></li>
-                    <li><a href="#search" class="nav-link" data-section="search"><span class="nav-icon">🔍</span> Advanced Search</a></li>
+                    <li><a href="#quran" class="nav-link active" data-section="quran" data-nav-key="quran" title="Quran Viewer"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg></span><span class="nav-label">Quran Viewer</span></a></li>
+                    <li><a href="#maktaba" class="nav-link" data-section="maktaba" data-nav-key="maktaba" title="Tafsir Hub"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><path d="M17 5l4 15"/></svg></span><span class="nav-label">Tafsir Hub</span></a></li>
+                    <li><a href="#tafsir" class="nav-link" data-section="tafsir" data-nav-key="tafsir" title="Personal Tafsir"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M15 4l5 5-9 9H6v-5z"/></svg></span><span class="nav-label">Personal Tafsir</span></a></li>
+                    <li><a href="#themes" class="nav-link" data-section="themes" data-nav-key="themes" title="Thematic Linker"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span><span class="nav-label">Thematic Linker</span></a></li>
+                    <li><a href="#roots" class="nav-link" data-section="roots" data-nav-key="roots" title="Root Word Analyzer"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="21" x2="12" y2="10"/><path d="M12 13C12 8 8 6 4 6c0 4 2 7 8 7z"/><path d="M12 11c0-5 4-7 8-7 0 4-2 7-8 7z"/></svg></span><span class="nav-label">Root Word Analyzer</span></a></li>
+                    <li><a href="#search" class="nav-link" data-section="search" data-nav-key="search" title="Advanced Search"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span><span class="nav-label">Advanced Search</span></a></li>
                 </ul>
                 <div class="sidebar-category-label">Track &amp; Practice</div>
                 <ul>
-                    <li><a href="#hifz" class="nav-link" data-section="hifz"><span class="nav-icon">❤️</span> Memorization Hub</a></li>
-                    <li><a href="#recitation" class="nav-link" data-section="recitation"><span class="nav-icon">🎧</span> Recitation Log</a></li>
-                    <li><a href="#goals" class="nav-link" data-section="goals"><span class="nav-icon">🎯</span> My Goals</a></li>
-                    <li><a href="#reporting" class="nav-link" data-section="reporting"><span class="nav-icon">📊</span> Reporting</a></li>
-                    <li><a href="#games" id="openGamesModalBtn"><span class="nav-icon">🎮</span> Quranic Games</a></li>
+                    <li><a href="#hifz" class="nav-link" data-section="hifz" data-nav-key="hifz" title="Memorization Hub"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-8.5-9A4.8 4.8 0 0 1 12 6.5 4.8 4.8 0 0 1 20.5 11C19 15.5 12 20 12 20z"/></svg></span><span class="nav-label">Memorization Hub</span></a></li>
+                    <li><a href="#recitation" class="nav-link" data-section="recitation" data-nav-key="recitation" title="Recitation Log"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/></svg></span><span class="nav-label">Recitation Log</span></a></li>
+                    <li><a href="#goals" class="nav-link" data-section="goals" data-nav-key="goals" title="My Goals"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span><span class="nav-label">My Goals</span></a></li>
+                    <li><a href="#reporting" class="nav-link" data-section="reporting" data-nav-key="reporting" title="Reporting"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg></span><span class="nav-label">Reporting</span></a></li>
+                    <li><a href="#games" id="openGamesModalBtn" data-nav-key="games" title="Quranic Games"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><line x1="6" y1="12.5" x2="10" y2="12.5"/><line x1="8" y1="10.5" x2="8" y2="14.5"/><circle cx="15.5" cy="11.5" r="0.8" fill="currentColor"/><circle cx="18" cy="13.5" r="0.8" fill="currentColor"/></svg></span><span class="nav-label">Quranic Games</span></a></li>
                 </ul>
                 <div class="sidebar-category-label">System &amp; Sync</div>
                 <ul>
-                    <li><a href="#sync-devices" id="sidebarOpenSyncModalLink"><span class="nav-icon">📡</span> Connect &amp; Sync</a></li>
-                    <li><a href="#data" class="nav-link" data-section="data"><span class="nav-icon">💾</span> Data Management</a></li>
+                    <li><a href="#sync-devices" id="sidebarOpenSyncModalLink" data-nav-key="sync" title="Connect &amp; Sync"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8 16a5.6 5.6 0 0 1 0-8"/><path d="M16 8a5.6 5.6 0 0 1 0 8"/><path d="M5 19a9.8 9.8 0 0 1 0-14"/><path d="M19 5a9.8 9.8 0 0 1 0 14"/></svg></span><span class="nav-label">Connect &amp; Sync</span></a></li>
+                    <li><a href="#data" class="nav-link" data-section="data" data-nav-key="data" title="Data Management"><span class="nav-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span><span class="nav-label">Data Management</span></a></li>
                 </ul>
             </nav>
             <div class="sidebar-desktop-footer">
@@ -3884,6 +4766,7 @@
                 <h2 id="quran-heading">
                     <span id="quranHeadingText">Quran Viewer</span>
                     <div id="quranHeadingDownloadButtons">
+                        <button type="button" id="openMaktabaHubBtn" class="compact-pill-btn btn-secondary" title="30 Tafsirs &amp; 25 Translations (Maktaba Jibreel)">📚 Tafsir Hub</button>
                         <button type="button" id="openDuasModalBtn" class="compact-pill-btn btn-secondary" title="40 Rabbana &amp; Quranic Duas">🤲 Duas</button>
                         <button type="button" id="toggleTajweedLegendBtn" class="compact-pill-btn btn-secondary" title="Interactive Tajweed Rules Guide">🎨 Tajweed Guide</button>
                         <button type="button" id="mobileReaderOptionsToggleBtn" class="compact-pill-btn btn-secondary mobile-options-toggle-btn" aria-expanded="false" aria-controls="quranViewerTogglesBar">🎛️ Display</button>
@@ -4008,6 +4891,58 @@
                         <p style="margin:0; font-size:0.86rem; color:var(--color-text-secondary);">Tap on any Arabic word in the verse to inspect its trilingual root and contextual meaning (English, Urdu, and Pashto).</p>
                     </aside>
                 </div>
+            </section>
+
+            <!-- 1b. MAKTABA JIBREEL TAFSIR HUB SECTION -->
+            <section id="maktaba" class="section" role="region" aria-labelledby="maktaba-heading">
+                <h2 id="maktaba-heading">
+                    <span>Tafsir Hub — Maktaba Jibreel</span>
+                    <div id="maktabaHeadingButtons">
+                        <span id="mjBannerBadge" class="ayah-number" style="font-size:0.75rem;">30 Tafsirs · 25 Translations</span>
+                        <button type="button" id="mjAllTafsirsBtn" class="compact-pill-btn btn-secondary" title="Show every tafsir for this Ayah">🧾 All Tafsirs</button>
+                        <button type="button" id="mjDownloadSurahBtn" class="compact-pill-btn btn-secondary" title="Cache this whole Surah for offline reading">⬇ Save Surah</button>
+                        <button type="button" id="mjClearCacheBtn" class="compact-pill-btn btn-secondary mobile-secondary-tool-btn" title="Clear the Maktaba offline cache">🧹 Clear Cache</button>
+                    </div>
+                </h2>
+                <p class="mj-intro">
+                    A complete parallel tafsir library extracted from the <strong>Maktaba Jibreel</strong> archive:
+                    30 ayah-aligned tafsirs (Ibn Kathir, Ma'arif al-Quran, Bayan al-Quran, Tafsir Uthmani, Asan Quran,
+                    Qurtubi, Baghawi, Mazhari, Jalalayn, Dar Manthur, Ahkam al-Quran, Mufradat al-Quran and more) plus
+                    25 translations in Urdu, English and Sindhi. Ayah ranges download on demand and are cached in IndexedDB,
+                    so everything you open stays available offline.
+                </p>
+
+                <div class="quran-toolbar-card mj-toolbar">
+                    <div class="quran-controls-grid">
+                        <div>
+                            <label for="mjSurahSelect">Surah</label>
+                            <select id="mjSurahSelect" aria-label="Maktaba Surah"></select>
+                        </div>
+                        <div>
+                            <label for="mjAyahSelect">Ayah</label>
+                            <select id="mjAyahSelect" aria-label="Maktaba Ayah"></select>
+                        </div>
+                        <div>
+                            <label for="mjSourceSelect">Tafsir / Translation Source</label>
+                            <select id="mjSourceSelect" aria-label="Tafsir source"></select>
+                        </div>
+                    </div>
+                    <div class="quran-subtoolbar">
+                        <button type="button" id="mjPrevAyahBtn" class="compact-pill-btn btn-secondary" title="Previous Ayah">← Prev</button>
+                        <button type="button" id="mjNextAyahBtn" class="compact-pill-btn btn-secondary" title="Next Ayah">Next →</button>
+                    </div>
+                </div>
+
+                <div class="mj-search-row">
+                    <input type="text" id="mjSearchInput" placeholder="Search this Surah's tafsir (e.g., صبر، نماز، mercy)…" aria-label="Search tafsir text">
+                    <button type="button" id="mjSearchBtn" class="compact-pill-btn">🔍 Search Surah</button>
+                    <button type="button" id="mjSearchClearBtn" class="compact-pill-btn btn-secondary" style="display:none;">✕ Clear</button>
+                </div>
+
+                <div id="mjAyahCard" class="mj-ayah-card"></div>
+                <div id="mjReaderPane" class="mj-reader"></div>
+                <div id="mjSearchPanel" class="mj-results" style="display:none;"></div>
+                <div id="mjStatus" class="mj-status"></div>
             </section>
 
             <!-- 2. PERSONAL TAFSIR SECTION -->
@@ -4536,6 +5471,16 @@
                     <p id="offline-cache-status" aria-live="polite"></p>
                 </div>
                 <div class="settings-section">
+                    <h3>📚 Maktaba Jibreel Library Cache</h3>
+                    <p>Tafsir and extra translation ayah-ranges downloaded from the Maktaba Jibreel pack are stored in IndexedDB, so anything you have opened keeps working offline.</p>
+                    <div id="mjCacheStatsBadge" class="corpus-stats-pill">Checking Maktaba cache…</div>
+                    <div class="flex-group" style="flex-wrap:wrap;">
+                        <button type="button" id="mjRefreshCacheStatsBtn" class="btn-secondary">🔄 Refresh Stats</button>
+                        <button type="button" id="mjDataClearCacheBtn" class="btn-secondary">🧹 Clear Tafsir Cache</button>
+                        <button type="button" id="mjOpenHubFromDataBtn">Open Tafsir Hub</button>
+                    </div>
+                </div>
+                <div class="settings-section">
                     <h3>📡 Multi-Tier Connect &amp; Sync Devices</h3>
                     <p>Real-time serverless synchronization across phones, tablets, and PCs via Gun.js, MQTT over WebSockets, WebRTC DataChannels (LAN/P2P), and Web Bluetooth proximity with CRDT conflict-free merging.</p>
                     <div class="flex-group" style="flex-wrap:wrap;">
@@ -4580,30 +5525,6 @@
         <button type="button" id="miniAudioNextBtn" class="mini-audio-btn secondary" aria-label="Next Ayah">⏭</button>
         <button type="button" id="miniAudioStopBtn" class="mini-audio-btn secondary" aria-label="Stop">⏹</button>
     </div>
-
-    <!-- Mobile Bottom Tab Bar (React Native App Style) -->
-    <nav class="mobile-bottom-nav" aria-label="Bottom Tab Navigation">
-        <button type="button" class="mobile-tab-btn active" data-mobile-section="quran">
-            <span class="tab-icon">📖</span>
-            <span>Read</span>
-        </button>
-        <button type="button" class="mobile-tab-btn" data-mobile-section="tafsir">
-            <span class="tab-icon">✍️</span>
-            <span>Tafsir</span>
-        </button>
-        <button type="button" class="mobile-tab-btn" data-mobile-section="hifz">
-            <span class="tab-icon">❤️</span>
-            <span>Hifz</span>
-        </button>
-        <button type="button" class="mobile-tab-btn" data-mobile-section="search">
-            <span class="tab-icon">🔍</span>
-            <span>Search</span>
-        </button>
-        <button type="button" class="mobile-tab-btn" id="mobileMoreDrawerBtn">
-            <span class="tab-icon">☰</span>
-            <span>Hub</span>
-        </button>
-    </nav>
 
     <!-- ==========================================================================
          DECLARATIVE MODALS & OVERLAYS (Zero JS DOM Injection Needed)
@@ -4875,10 +5796,15 @@
         <div class="modal-content" style="max-width: 780px;">
             <span class="close-button" aria-label="Close">×</span>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-right:28px;">
-                <h3 id="duasModalTitle" style="margin:0;">🤲 Curated Quranic Duas (40 Rabbana &amp; Prophetic Supplications)</h3>
+                <h3 id="duasModalTitle" style="margin:0;">🤲 Dua Collections (Quranic · Masnoon Adhkar · Hisn al-Hasin)</h3>
                 <span id="duasCountBadge" class="ayah-number" style="font-size:0.78rem;">Showing all Duas</span>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <div class="mj-tabbar" id="duasModalTabs" role="tablist">
+                <button type="button" class="mj-tab active" data-duas-tab="quranic" role="tab">Quranic Duas (81)</button>
+                <button type="button" class="mj-tab" data-duas-tab="adhkar" role="tab">Masnoon Adhkar</button>
+                <button type="button" class="mj-tab" data-duas-tab="hisn" role="tab">Hisn al-Hasin</button>
+            </div>
+            <div id="duasFilterRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
                 <input type="text" id="duasSearchInput" placeholder="Search Duas (English, Urdu, Arabic, Prophet, Surah:Ayah)..." style="flex:1; min-width:210px; margin:0; min-height:34px; padding:6px 10px;">
                 <select id="duasCategoryFilter" style="width:auto; margin:0; min-height:34px; padding:4px 10px;">
                     <option value="all">All Categories</option>
@@ -4894,6 +5820,7 @@
                 </select>
             </div>
             <div id="duasListContainer" style="max-height: 68dvh; overflow-y: auto; display:flex; flex-direction:column; gap:10px;"></div>
+            <div id="duasMaktabaPane" style="display:none; max-height: 68dvh; overflow-y: auto;"></div>
         </div>
     </div>
 
@@ -5121,7 +6048,7 @@
            2. CONSTANTS, STATIC QURAN METADATA & OFFLINE FALLBACK SEED DATA
            -------------------------------------------------------------------------- */
         const DB_NAME = 'NurAlQuranStudioDBz';
-        const DB_VERSION = 8;
+        const DB_VERSION = 9;
         let db;
         let rootNetwork = null;
         let rootNodePopupEl = null;
@@ -5141,6 +6068,8 @@
         const STORE_SETTINGS = 'settings';
         const STORE_WORD_TRANSLATIONS = 'word_translations';
         const STORE_WORD_METADATA = 'word_metadata';
+        const STORE_MJ_QURAN = 'mj_quran';
+        const STORE_MJ_DUAS = 'mj_duas';
 
         let totalProgressUnits = 0;
         let completedProgressUnits = 0;
@@ -5245,7 +6174,7 @@
             0, 7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69,
             60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24,
             13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30,
-            20, 15, 21, 11, 8, 5, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6
+            20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6
         ];
 
         const DEFAULT_APP_MANIFEST = [
@@ -5401,6 +6330,13 @@
                         const goalsStore = db.createObjectStore('goals', { keyPath: 'id', autoIncrement: true });
                         goalsStore.createIndex('type', 'type', { unique: false });
                         goalsStore.createIndex('isComplete', 'isComplete', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains(STORE_MJ_QURAN)) {
+                        const mjStore = db.createObjectStore(STORE_MJ_QURAN, { keyPath: 'id' });
+                        mjStore.createIndex('surah', 's', { unique: false });
+                    }
+                    if (!db.objectStoreNames.contains(STORE_MJ_DUAS)) {
+                        db.createObjectStore(STORE_MJ_DUAS, { keyPath: 'id' });
                     }
                 };
                 request.onsuccess = (event) => {
@@ -5748,6 +6684,18 @@
         window.appManifest = [...DEFAULT_APP_MANIFEST];
 
         function getTranslationConfig(key) {
+            if (typeof key === 'string' && key.startsWith('mj:')) {
+                const id = key.slice(3);
+                const info = typeof mjSourceInfo === 'function' ? mjSourceInfo(id) : null;
+                const lang = info ? info.language : 'ur';
+                return {
+                    key,
+                    lang,
+                    dir: /^(en|tr|id|ms)$/i.test(lang || '') ? 'ltr' : 'rtl',
+                    label: info ? info.label : 'Maktaba Translation',
+                    font: lang === 'en' ? 'var(--font-english)' : 'var(--font-urdu)'
+                };
+            }
             const config = window.appManifest.find(item => item.key === key && item.file_type === 'quran_translation');
             if (!config) return { key: 'english', lang: 'en', dir: 'ltr', label: 'English', font: 'var(--font-english)' };
             return {
@@ -6096,6 +7044,7 @@
             return `
                 <button type="button" class="ayah-actions-toggle" aria-label="Toggle Ayah Actions">⚙️</button>
                 <div class="ayah-quick-actions">
+                    <button type="button" class="action-icon" data-action="maktaba" title="Maktaba Tafsir Hub (30 tafsirs)">📚</button>
                     <button type="button" class="action-icon" data-action="tafsir" title="Add/Edit Tafsir">📝</button>
                     <button type="button" class="action-icon" data-action="theme" title="Link to Theme">🔗</button>
                     <button type="button" class="action-icon" data-action="recitation" title="Log Recitation">🎧</button>
@@ -6176,6 +7125,14 @@
                     Bangali: `সূরা ${sName}, আয়াত ${ayah}`
                 };
             }
+            // Hydrate the selected Maktaba Jibreel translation (value = "mj:tXXXX")
+            try {
+                const activeKey = document.getElementById('translation-select')?.value || '';
+                if (activeKey.startsWith('mj:') && !quran[activeKey]) {
+                    const text = await mjGetTranslationText(surah, ayah, activeKey.slice(3));
+                    if (text) quran[activeKey] = text;
+                }
+            } catch (err) { /* Maktaba data optional */ }
             return quran;
         }
 
@@ -6819,8 +7776,990 @@
         }
 
         /* --------------------------------------------------------------------------
+           6b. MAKTABA JIBREEL — TAFSIR HUB & DUA COLLECTIONS ENGINE
+           Data is generated by tools/scripts/build_maktaba_tafsir_data.py and
+           tools/scripts/build_maktaba_duas_data.py, fetched per ayah-range chunk
+           and cached in IndexedDB (store: mj_quran / mj_duas) for offline use.
+           -------------------------------------------------------------------------- */
+        const MJ_BASE = 'data/maktaba/';
+        const MJ_QURAN_BASE = MJ_BASE + 'quran/';
+        const MJ_DUAS_URL = MJ_BASE + 'duas/duas.json';
+        const MJ_MEMORY_LIMIT = 14;
+
+        const mjState = {
+            manifest: null,
+            manifestLoading: null,
+            manifestError: '',
+            surah: 1,
+            ayah: 1,
+            showAll: false,
+            searchQuery: '',
+            renderToken: 0,
+            duas: null,
+            duasLoading: null,
+            duasTab: 'quranic',
+            duasSection: 'all',
+            hisnChapter: 0
+        };
+        const mjChunkMemory = new Map();
+
+        function mjEsc(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function mjNormalize(text) {
+            return String(text || '')
+                .toLowerCase()
+                .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED\u08F0-\u08FF\u0610-\u061A]/g, '')
+                .replace(/[آأإٱ]/g, 'ا')
+                .replace(/[ةه]/g, 'ه')
+                .replace(/[ىيی]/g, 'ي')
+                .replace(/[كک]/g, 'ك')
+                .replace(/[ہھ]/g, 'ه')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function mjStatus(message, busy = false) {
+            const el = document.getElementById('mjStatus');
+            if (!el) return;
+            el.innerHTML = message
+                ? `${mjEsc(message)}${busy ? '<div class="mj-progress"><div style="width:38%"></div></div>' : ''}`
+                : '';
+        }
+
+        function mjSetProgress(pct, message) {
+            const el = document.getElementById('mjStatus');
+            if (!el) return;
+            el.innerHTML = `${mjEsc(message || '')}<div class="mj-progress"><div style="width:${Math.max(0, Math.min(100, pct))}%"></div></div>`;
+        }
+
+        async function loadMjManifest(force = false) {
+            if (!force && mjState.manifest) return mjState.manifest;
+            if (!force && mjState.manifestLoading) return mjState.manifestLoading;
+            mjState.manifestLoading = fetch(`${MJ_QURAN_BASE}manifest.json`)
+                .then(res => {
+                    if (!res.ok) throw new Error(`Tafsir manifest HTTP ${res.status}`);
+                    return res.json();
+                })
+                .then(manifest => {
+                    mjState.manifest = manifest;
+                    mjState.manifestError = '';
+                    mjState.manifestLoading = null;
+                    mjUpdateBannerBadge();
+                    mjFillSourceSelect();
+                    mjAppendTranslationsToSelect();
+                    return manifest;
+                })
+                .catch(err => {
+                    mjState.manifestLoading = null;
+                    mjState.manifestError = err.message || String(err);
+                    mjUpdateBannerBadge();
+                    throw err;
+                });
+            return mjState.manifestLoading;
+        }
+
+        function mjUpdateBannerBadge() {
+            const badge = document.getElementById('mjBannerBadge');
+            if (!badge) return;
+            if (mjState.manifest) {
+                const sources = mjState.manifest.sources || [];
+                const tafsirs = sources.filter(s => s.kind === 'tafsir').length;
+                const translations = sources.filter(s => s.kind === 'translation').length;
+                badge.textContent = `${tafsirs} Tafsirs · ${translations} Translations · ${(mjState.manifest.ayahRecords || 6348).toLocaleString()} Ayahs`;
+            } else if (mjState.manifestError) {
+                badge.textContent = 'Maktaba data not found';
+            } else {
+                badge.textContent = 'Loading library…';
+            }
+        }
+
+        function mjSourceInfo(id) {
+            if (!mjState.manifest) return null;
+            return (mjState.manifest.sources || []).find(s => s.id === id) || null;
+        }
+
+        function mjSourceLabel(id) {
+            const info = mjSourceInfo(id);
+            return info ? info.label : id;
+        }
+
+        function mjSourceDir(id) {
+            const info = mjSourceInfo(id);
+            if (info && info.language && /^(en|tr|id|ms)$/i.test(info.language)) return 'ltr';
+            return 'rtl';
+        }
+
+        function mjChunkRowFor(surah, ayah) {
+            const manifest = mjState.manifest;
+            if (!manifest) return null;
+            const rows = (manifest.surahs || {})[String(surah)] || [];
+            return rows.find(row => ayah >= row[0] && ayah <= row[1]) || null;
+        }
+
+        async function mjGetChunk(chunkId) {
+            if (mjChunkMemory.has(chunkId)) return mjChunkMemory.get(chunkId);
+            let record = null;
+            try {
+                record = await getData(STORE_MJ_QURAN, chunkId);
+            } catch (err) { /* store may not exist yet */ }
+            if (!record) {
+                const res = await fetch(`${MJ_QURAN_BASE}chunks/${chunkId}.json`);
+                if (!res.ok) throw new Error(`Ayah range ${chunkId} is unavailable (HTTP ${res.status})`);
+                record = await res.json();
+                record.cachedAt = Date.now();
+                try { await rawPutData(STORE_MJ_QURAN, record); } catch (err) { console.warn('Maktaba cache write failed', err); }
+            }
+            if (mjChunkMemory.size >= MJ_MEMORY_LIMIT) {
+                mjChunkMemory.delete(mjChunkMemory.keys().next().value);
+            }
+            mjChunkMemory.set(chunkId, record);
+            return record;
+        }
+
+        async function mjGetAyahSources(surah, ayah) {
+            await loadMjManifest();
+            const row = mjChunkRowFor(surah, ayah);
+            if (!row) return null;
+            const chunk = await mjGetChunk(row[2]);
+            return (chunk && chunk.ay && chunk.ay[String(ayah)]) || null;
+        }
+
+        async function mjGetTranslationText(surah, ayah, sourceId) {
+            try {
+                const entry = await mjGetAyahSources(surah, ayah);
+                return (entry && entry.t && entry.t[sourceId]) || '';
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function mjFillSurahSelect() {
+            const sel = document.getElementById('mjSurahSelect');
+            if (!sel || sel.options.length) return;
+            for (let s = 1; s <= 114; s++) {
+                const opt = document.createElement('option');
+                opt.value = s;
+                opt.textContent = `${s}. ${surahNames[s - 1]}`;
+                sel.appendChild(opt);
+            }
+        }
+
+        function mjFillAyahSelect(surah) {
+            const sel = document.getElementById('mjAyahSelect');
+            if (!sel) return;
+            const total = surahAyahCounts[surah] || 7;
+            const previous = parseInt(sel.value, 10) || 1;
+            sel.innerHTML = '';
+            for (let a = 1; a <= total; a++) {
+                const opt = document.createElement('option');
+                opt.value = a;
+                opt.textContent = `Ayah ${a}`;
+                sel.appendChild(opt);
+            }
+            sel.value = Math.min(Math.max(previous, 1), total);
+        }
+
+        function mjFillSourceSelect() {
+            const sel = document.getElementById('mjSourceSelect');
+            if (!sel || !mjState.manifest) return;
+            const current = sel.value || safeGetStorage('mjSelectedSource', mjState.manifest.defaultTafsir);
+            sel.innerHTML = '';
+            const groups = [
+                { kind: 'tafsir', label: 'Tafsirs (30 books)' },
+                { kind: 'translation', label: 'Translations (25 books)' }
+            ];
+            groups.forEach(group => {
+                const items = (mjState.manifest.sources || []).filter(s => s.kind === group.kind);
+                if (!items.length) return;
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = group.label;
+                items.forEach(src => {
+                    const opt = document.createElement('option');
+                    opt.value = src.id;
+                    opt.textContent = src.label;
+                    opt.title = `${src.title} — ${src.author}`;
+                    optgroup.appendChild(opt);
+                });
+                sel.appendChild(optgroup);
+            });
+            sel.value = (mjSourceInfo(current) ? current : mjState.manifest.defaultTafsir);
+            if (!sel.value && sel.options.length) sel.selectedIndex = 0;
+        }
+
+        function mjAppendTranslationsToSelect() {
+            const select = document.getElementById('translation-select');
+            if (!select || !mjState.manifest) return;
+            if (select.querySelector('optgroup[data-mj="1"]')) return;
+            const items = (mjState.manifest.sources || []).filter(s => s.kind === 'translation');
+            if (!items.length) return;
+            const optgroup = document.createElement('optgroup');
+            optgroup.label = 'Maktaba Jibreel — 25 Translations';
+            optgroup.dataset.mj = '1';
+            items.forEach(src => {
+                const opt = document.createElement('option');
+                opt.value = 'mj:' + src.id;
+                opt.textContent = src.label + (src.language && src.language !== 'ur' ? ` (${src.language})` : '');
+                optgroup.appendChild(opt);
+            });
+            select.appendChild(optgroup);
+            const saved = safeGetStorage('selectedTranslation', '');
+            if (saved && saved.startsWith('mj:') && select.querySelector(`option[value="${saved}"]`)) {
+                select.value = saved;
+            }
+        }
+
+        function mjTextToParagraphs(text) {
+            return String(text || '')
+                .split(/\n{2,}/)
+                .map(block => block
+                    .split('\n')
+                    .map(line => mjEsc(line))
+                    .join('<br>'))
+                .filter(Boolean)
+                .map(block => `<p>${block}</p>`)
+                .join('');
+        }
+
+        function mjHighlight(text, query) {
+            const safe = mjEsc(text);
+            if (!query) return safe;
+            const normQuery = mjNormalize(query);
+            if (normQuery.length < 2) return safe;
+            const words = normQuery.split(' ').filter(w => w.length > 2).slice(0, 4);
+            let out = safe;
+            words.forEach(word => {
+                try {
+                    const pattern = new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                    out = out.replace(pattern, '<mark>$1</mark>');
+                } catch (err) { /* ignore */ }
+            });
+            return out;
+        }
+
+        function mjEnterHub(surah, ayah) {
+            const s = Math.max(1, Math.min(114, parseInt(surah, 10) || currentSurah || 1));
+            const a = Math.max(1, Math.min(surahAyahCounts[s] || 7, parseInt(ayah, 10) || currentAyah || 1));
+            mjState.surah = s;
+            mjState.ayah = a;
+            mjFillSurahSelect();
+            const surahSel = document.getElementById('mjSurahSelect');
+            if (surahSel) surahSel.value = s;
+            mjFillAyahSelect(s);
+            const ayahSel = document.getElementById('mjAyahSelect');
+            if (ayahSel) ayahSel.value = a;
+            mjHideSearchPanel();
+            mjRenderAyah();
+        }
+
+        function openMaktabaHub(surah, ayah) {
+            showSection('maktaba');
+            mjEnterHub(surah, ayah);
+        }
+        window.openMaktabaHub = openMaktabaHub;
+
+        async function mjRenderAyah() {
+            const token = ++mjState.renderToken;
+            const card = document.getElementById('mjAyahCard');
+            const pane = document.getElementById('mjReaderPane');
+            if (!card || !pane) return;
+
+            const surah = mjState.surah;
+            const ayah = mjState.ayah;
+            const ref = `${surahNames[surah - 1] || 'Surah'} ${surah}:${ayah}`;
+            const sourceId = document.getElementById('mjSourceSelect')?.value
+                || safeGetStorage('mjSelectedSource', mjState.manifest ? mjState.manifest.defaultTafsir : 'f3023');
+
+            let manifest;
+            try {
+                manifest = await loadMjManifest();
+            } catch (err) {
+                card.innerHTML = '';
+                pane.innerHTML = `<div class="mj-empty"><strong>Maktaba Jibreel data is not available.</strong><br>
+                    Expected <code>data/maktaba/quran/manifest.json</code>.<br>
+                    Run <code>python tools/scripts/build_maktaba_tafsir_data.py</code> to generate it, then reload.<br>
+                    <small>${mjEsc(err.message)}</small></div>`;
+                return;
+            }
+            if (token !== mjState.renderToken) return;
+
+            const quran = await getOrSynthesizeAyahRecord(surah, ayah);
+            if (token !== mjState.renderToken) return;
+
+            let entry = null;
+            let loadError = '';
+            try {
+                entry = await mjGetAyahSources(surah, ayah);
+            } catch (err) {
+                loadError = err.message || String(err);
+            }
+            if (token !== mjState.renderToken) return;
+
+            const primaryTransKey = document.getElementById('translation-select')?.value || 'urdu';
+            const primaryTransInfo = getTranslationConfig(primaryTransKey);
+            const primaryTrans = quran[primaryTransKey] || quran.english || '';
+
+            card.innerHTML = `
+                <div class="mj-ayah-ref">
+                    <strong>📖 ${mjEsc(ref)}</strong>
+                    <div class="flex-group" style="gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="compact-pill-btn btn-secondary" id="mjCopyAyahBtn">📋 Copy All</button>
+                        <button type="button" class="compact-pill-btn btn-secondary" id="mjSendToTafsirBtn" title="Open this Ayah in your Personal Tafsir">✍️ My Tafsir</button>
+                        <button type="button" class="compact-pill-btn" id="mjOpenInViewerBtn">Open in Viewer →</button>
+                    </div>
+                </div>
+                <div class="mj-arabic" dir="rtl" lang="ar">${mjEsc(quran.arabic || '')}</div>
+                ${primaryTrans ? `<div class="mj-ayah-translation" dir="${primaryTransInfo.dir}" lang="${primaryTransInfo.lang}">${mjEsc(primaryTrans)}</div>` : ''}
+            `;
+
+            document.getElementById('mjCopyAyahBtn')?.addEventListener('click', () => mjCopyCurrentAyah());
+            document.getElementById('mjOpenInViewerBtn')?.addEventListener('click', async () => {
+                await loadAyah(surah, ayah);
+                showSection('quran');
+            });
+            document.getElementById('mjSendToTafsirBtn')?.addEventListener('click', async () => {
+                await loadAyah(surah, ayah);
+                showSection('tafsir');
+            });
+
+            if (loadError) {
+                pane.innerHTML = `<div class="mj-empty"><strong>Could not load this ayah's tafsir.</strong><br>
+                    <small>${mjEsc(loadError)}</small><br><br>
+                    If the data pack is missing, run
+                    <code>python tools/scripts/build_maktaba_tafsir_data.py</code>
+                    once and reload — it writes <code>data/maktaba/quran/</code>.</div>`;
+                return;
+            }
+            if (!entry) {
+                pane.innerHTML = `<div class="mj-empty">No Maktaba tafsir is aligned to ${mjEsc(ref)} yet.</div>`;
+                return;
+            }
+
+            const tafsirs = entry.f || {};
+            const translations = entry.t || {};
+            const baseSources = manifest.sources || [];
+            const availableTafsirs = Object.keys(tafsirs).sort((a, b) => mjOrderOf(a) - mjOrderOf(b));
+            const availableTranslations = Object.keys(translations);
+
+            if (sourceId.startsWith('f') && !tafsirs[sourceId] && availableTafsirs.length) {
+                // fall back to the first available tafsir
+                const fallback = availableTafsirs[0];
+                const sel = document.getElementById('mjSourceSelect');
+                if (sel) sel.value = fallback;
+            }
+
+            const info = mjSourceInfo(sourceId);
+            const isTranslation = sourceId.startsWith('t');
+            const bodyText = isTranslation ? translations[sourceId] : tafsirs[sourceId];
+
+            const chips = [];
+            if (availableTafsirs.length) {
+                chips.push(`<span class="mj-chip active" style="cursor:default;">${availableTafsirs.length} Tafsirs available</span>`);
+            }
+            if (availableTranslations.length) {
+                chips.push(`<span class="mj-chip" style="cursor:default;">${availableTranslations.length} Translations available</span>`);
+            }
+            const topTafsirs = availableTafsirs.slice(0, 6).map(id => {
+                const label = mjEsc(mjSourceLabel(id));
+                return `<button type="button" class="mj-chip ${id === sourceId ? 'active' : ''}" data-mj-source="${id}">${label}</button>`;
+            }).join('');
+            const topTranslations = availableTranslations.slice(0, 5).map(id => {
+                const label = mjEsc(mjSourceLabel(id));
+                return `<button type="button" class="mj-chip ${id === sourceId ? 'active' : ''}" data-mj-source="${id}">${label}</button>`;
+            }).join('');
+
+            if (mjState.showAll) {
+                const blocks = [...availableTafsirs.map(id => ({ id, kind: 'tafsir' })),
+                                ...availableTranslations.map(id => ({ id, kind: 'translation' }))]
+                    .sort((x, y) => mjOrderOf(x.id) - mjOrderOf(y.id))
+                    .map(item => {
+                        const src = mjSourceInfo(item.id) || { label: item.id, title: '', author: '', language: 'ur' };
+                        const text = item.kind === 'tafsir' ? tafsirs[item.id] : translations[item.id];
+                        return `<details class="mj-source-block" ${item.id === sourceId ? 'open' : ''}>
+                            <summary>${mjEsc(src.label)} <span class="mj-reader-meta">· ${item.kind === 'tafsir' ? 'Tafsir' : 'Translation'}${src.author ? ' · ' + mjEsc(src.author) : ''}</span></summary>
+                            <div class="mj-source-body" dir="${mjSourceDir(item.id)}">${mjTextToParagraphs(text)}</div>
+                        </details>`;
+                    }).join('');
+                pane.innerHTML = `
+                    <div class="mj-reader-head">
+                        <div>
+                            <div class="mj-reader-source">All Sources for ${mjEsc(ref)}</div>
+                            <div class="mj-reader-meta">${availableTafsirs.length} tafsirs · ${availableTranslations.length} translations</div>
+                        </div>
+                        <button type="button" class="compact-pill-btn btn-secondary" id="mjSingleSourceBtn">Single Source</button>
+                    </div>
+                    ${blocks}
+                `;
+                document.getElementById('mjSingleSourceBtn')?.addEventListener('click', () => {
+                    mjState.showAll = false;
+                    mjRenderAyah();
+                });
+            } else {
+                const bodyHTML = bodyText
+                    ? mjTextToParagraphs(bodyText)
+                    : `<div class="mj-empty">This source has no text for ${mjEsc(ref)}.<br><small>Pick another tafsir below.</small></div>`;
+                pane.innerHTML = `
+                    <div class="mj-reader-head">
+                        <div>
+                            <div class="mj-reader-source">${mjEsc(info ? info.title : sourceId)}</div>
+                            <div class="mj-reader-meta">
+                                ${info && info.author ? mjEsc(info.author) + ' · ' : ''}${isTranslation ? 'Translation' : 'Tafsir'}${info && info.language ? ' · ' + mjEsc(info.language) : ''}
+                            </div>
+                        </div>
+                        <div class="flex-group" style="gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="compact-pill-btn btn-secondary" id="mjCopySourceBtn">📋 Copy</button>
+                        </div>
+                    </div>
+                    <div class="mj-reader-body" dir="${mjSourceDir(sourceId)}" lang="${info ? mjEsc(info.language) : 'ur'}">${bodyHTML}</div>
+                    <div class="mj-chips">${topTafsirs}</div>
+                    ${topTranslations ? `<div class="mj-chips">${topTranslations}</div>` : ''}
+                    <div class="mj-chips">${chips.join('')}</div>
+                `;
+                document.getElementById('mjCopySourceBtn')?.addEventListener('click', () => mjCopySourceText());
+                pane.querySelectorAll('[data-mj-source]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.mjSource;
+                        const sel = document.getElementById('mjSourceSelect');
+                        if (sel) sel.value = id;
+                        safeSetStorage('mjSelectedSource', id);
+                        mjRenderAyah();
+                    });
+                });
+            }
+        }
+
+        function mjOrderOf(sourceId) {
+            const info = mjSourceInfo(sourceId);
+            return info && typeof info.order === 'number' ? info.order : 500;
+        }
+
+        async function mjCopyCurrentAyah() {
+            const surah = mjState.surah;
+            const ayah = mjState.ayah;
+            const quran = await getOrSynthesizeAyahRecord(surah, ayah);
+            const key = document.getElementById('translation-select')?.value || 'urdu';
+            const info = getTranslationConfig(key);
+            const trans = quran[key] || quran.english || '';
+            const entry = await mjGetAyahSources(surah, ayah).catch(() => null);
+            const selected = document.getElementById('mjSourceSelect')?.value;
+            const tafsirText = entry && selected
+                ? ((selected.startsWith('t') ? entry.t && entry.t[selected] : entry.f && entry.f[selected]) || '')
+                : '';
+            const parts = [
+                quran.arabic || '',
+                trans ? `\n${info.label || ''}: ${trans}` : '',
+                tafsirText ? `\n\n${mjSourceLabel(selected)} (Maktaba Jibreel):\n${tafsirText}` : '',
+                `\n— Quran ${surah}:${ayah} (${surahNames[surah - 1] || ''})`
+            ];
+            await mjCopyText(parts.join(''));
+        }
+
+        async function mjCopySourceText() {
+            const selected = document.getElementById('mjSourceSelect')?.value;
+            const entry = await mjGetAyahSources(mjState.surah, mjState.ayah).catch(() => null);
+            if (!entry || !selected) return;
+            const text = (selected.startsWith('t') ? entry.t && entry.t[selected] : entry.f && entry.f[selected]) || '';
+            if (!text) { showToast('Nothing to copy for this source.', 'info'); return; }
+            await mjCopyText(`${text}\n\n— ${mjSourceLabel(selected)} · Quran ${mjState.surah}:${mjState.ayah}`);
+        }
+
+        async function mjCopyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (err) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            showToast('Copied to clipboard!', 'success');
+        }
+
+        function mjHideSearchPanel() {
+            const panel = document.getElementById('mjSearchPanel');
+            if (panel) {
+                panel.style.display = 'none';
+                panel.innerHTML = '';
+            }
+            const clearBtn = document.getElementById('mjSearchClearBtn');
+            if (clearBtn) clearBtn.style.display = 'none';
+            mjState.searchQuery = '';
+        }
+
+        async function mjSearchSurah() {
+            const input = document.getElementById('mjSearchInput');
+            const panel = document.getElementById('mjSearchPanel');
+            const clearBtn = document.getElementById('mjSearchClearBtn');
+            if (!input || !panel) return;
+            const query = input.value.trim();
+            if (query.length < 2) {
+                showToast('Type at least 2 characters to search the tafsir text.', 'info');
+                return;
+            }
+            const manifest = await loadMjManifest().catch(() => null);
+            if (!manifest) { showToast('Maktaba data unavailable.', 'error'); return; }
+
+            const surah = mjState.surah;
+            const rows = (manifest.surahs || {})[String(surah)] || [];
+            if (!rows.length) return;
+
+            mjState.searchQuery = query;
+            panel.style.display = 'block';
+            panel.innerHTML = '';
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
+
+            const selected = document.getElementById('mjSourceSelect')?.value || '';
+            const searchAll = mjState.showAll || !selected;
+            const normQuery = mjNormalize(query);
+            const results = [];
+            const MAX_RESULTS = 150;
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                mjSetProgress(Math.round(((i) / rows.length) * 100),
+                    `Searching ${surahNames[surah - 1]} (ayah ${row[0]}–${row[1]})…`);
+                let chunk;
+                try {
+                    chunk = await mjGetChunk(row[2]);
+                } catch (err) {
+                    continue;
+                }
+                const ayahs = chunk.ay || {};
+                Object.keys(ayahs).map(Number).sort((a, b) => a - b).forEach(ayahNum => {
+                    const entry = ayahs[String(ayahNum)];
+                    const haystack = [];
+                    if (searchAll) {
+                        Object.keys(entry.f || {}).forEach(id => haystack.push([id, entry.f[id], 'tafsir']));
+                        Object.keys(entry.t || {}).forEach(id => haystack.push([id, entry.t[id], 'translation']));
+                    } else if (selected.startsWith('t')) {
+                        if (entry.t && entry.t[selected]) haystack.push([selected, entry.t[selected], 'translation']);
+                    } else if (entry.f && entry.f[selected]) {
+                        haystack.push([selected, entry.f[selected], 'tafsir']);
+                    }
+                    haystack.forEach(([id, text, kind]) => {
+                        if (results.length >= MAX_RESULTS) return;
+                        const norm = mjNormalize(text);
+                        const idx = norm.indexOf(normQuery);
+                        if (idx === -1) return;
+                        const snippetStart = Math.max(0, idx - 60);
+                        const snippet = text.slice(snippetStart, snippetStart + 260);
+                        results.push({ ayah: ayahNum, id, kind, snippet, text });
+                    });
+                });
+            }
+
+            if (!results.length) {
+                panel.innerHTML = `<div class="mj-empty">No matches for “${mjEsc(query)}” in ${mjEsc(surahNames[surah - 1])}.<br><small>${searchAll ? 'Searched every tafsir & translation of this Surah.' : 'Searched ' + mjEsc(mjSourceLabel(selected)) + ' only.'}</small></div>`;
+                mjStatus('');
+                return;
+            }
+
+            const header = `<div class="mj-reader-meta" style="margin-bottom:8px;">
+                ${results.length}${results.length >= MAX_RESULTS ? '+' : ''} matches in ${mjEsc(surahNames[surah - 1])} —
+                ${searchAll ? 'all sources' : mjEsc(mjSourceLabel(selected))}
+            </div>`;
+
+            panel.innerHTML = header + results.map((r, i) => `
+                <div class="mj-result" data-mj-result="${i}">
+                    <div class="mj-result-ref">${mjEsc(surahNames[surah - 1])} ${surah}:${r.ayah} · ${mjEsc(mjSourceLabel(r.id))} (${r.kind})</div>
+                    <div class="mj-result-snippet">…${mjHighlight(r.snippet, query)}…</div>
+                </div>
+            `).join('');
+
+            panel.querySelectorAll('[data-mj-result]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const r = results[parseInt(el.dataset.mjResult, 10)];
+                    if (!r) return;
+                    const sel = document.getElementById('mjSourceSelect');
+                    if (sel) sel.value = r.id;
+                    mjState.ayah = r.ayah;
+                    const ayahSel = document.getElementById('mjAyahSelect');
+                    if (ayahSel) ayahSel.value = r.ayah;
+                    mjState.showAll = false;
+                    mjRenderAyah();
+                    panel.scrollTop = 0;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            mjStatus(`${results.length}${results.length >= MAX_RESULTS ? '+' : ''} matches found.`);
+        }
+
+        async function mjDownloadSurah() {
+            const manifest = await loadMjManifest().catch(() => null);
+            if (!manifest) { showToast('Maktaba data unavailable.', 'error'); return; }
+            const surah = mjState.surah;
+            const rows = (manifest.surahs || {})[String(surah)] || [];
+            if (!rows.length) return;
+            let done = 0;
+            let fetched = 0;
+            for (const row of rows) {
+                done++;
+                mjSetProgress(Math.round((done / rows.length) * 100),
+                    `Caching ${surahNames[surah - 1]} — ayah range ${row[0]}–${row[1]} (${done}/${rows.length})`);
+                const cached = await getData(STORE_MJ_QURAN, row[2]).catch(() => null);
+                if (cached) continue;
+                try {
+                    const res = await fetch(`${MJ_QURAN_BASE}chunks/${row[2]}.json`);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    json.cachedAt = Date.now();
+                    await rawPutData(STORE_MJ_QURAN, json);
+                    fetched++;
+                } catch (err) {
+                    console.warn('Maktaba chunk download failed', row[2], err);
+                }
+            }
+            mjSetProgress(100, `Saved ${surahNames[surah - 1]} offline (${fetched} new range${fetched === 1 ? '' : 's'} cached).`);
+            showToast(`${surahNames[surah - 1]} is available offline in the Tafsir Hub.`, 'success');
+            mjUpdateCacheBadge();
+            setTimeout(() => mjStatus(''), 4000);
+        }
+
+        async function mjCacheStats() {
+            if (!db) return { chunks: 0, surahs: 0 };
+            try {
+                const all = await getAllData(STORE_MJ_QURAN);
+                return { chunks: all.length, surahs: new Set(all.map(r => r.s)).size };
+            } catch (err) {
+                return { chunks: 0, surahs: 0 };
+            }
+        }
+
+        async function mjUpdateCacheBadge() {
+            const badge = document.getElementById('mjCacheStatsBadge');
+            if (!badge) return;
+            const stats = await mjCacheStats();
+            badge.textContent = `${stats.chunks} ayah range${stats.chunks === 1 ? '' : 's'} cached · ${stats.surahs} Surah${stats.surahs === 1 ? '' : 's'}`;
+        }
+
+        async function mjClearCache() {
+            if (!db) return;
+            const confirmed = await showConfirmModal('Remove every cached Maktaba tafsir range from this device? You can re-download any Surah later.', 'Clear Tafsir Cache');
+            if (!confirmed) return;
+            try {
+                const tx = db.transaction(STORE_MJ_QURAN, 'readwrite');
+                tx.objectStore(STORE_MJ_QURAN).clear();
+                await new Promise((resolve) => { tx.oncomplete = resolve; tx.onerror = resolve; });
+                mjChunkMemory.clear();
+                mjStatus('Maktaba cache cleared.');
+                showToast('Tafsir cache cleared.', 'success');
+                mjUpdateCacheBadge();
+            } catch (err) {
+                showToast('Could not clear the cache: ' + err.message, 'error');
+            }
+        }
+
+        /* ---------------- Maktaba duas (Hisn al-Hasin + adhkar) ---------------- */
+        async function loadMjDuas(force = false) {
+            if (!force && mjState.duas) return mjState.duas;
+            if (!force && mjState.duasLoading) return mjState.duasLoading;
+            mjState.duasLoading = (async () => {
+                let record = null;
+                try { record = await getData(STORE_MJ_DUAS, 'duas'); } catch (err) { /* ignore */ }
+                if (!record) {
+                    const res = await fetch(MJ_DUAS_URL);
+                    if (!res.ok) throw new Error(`Dua data HTTP ${res.status}`);
+                    const payload = await res.json();
+                    record = { id: 'duas', ...payload };
+                    try { await rawPutData(STORE_MJ_DUAS, record); } catch (err) { /* ignore */ }
+                }
+                mjState.duas = record;
+                mjState.duasLoading = null;
+                return record;
+            })().catch(err => {
+                mjState.duasLoading = null;
+                throw err;
+            });
+            return mjState.duasLoading;
+        }
+
+        function mjDuaCollection(id) {
+            const data = mjState.duas;
+            if (!data || !Array.isArray(data.collections)) return null;
+            return data.collections.find(c => c.id === id) || null;
+        }
+
+        function mjSetDuasTab(tab) {
+            mjState.duasTab = tab;
+            mjState.duasSection = 'all';
+            document.querySelectorAll('#duasModalTabs .mj-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.duasTab === tab);
+            });
+            const quranicPane = document.getElementById('duasListContainer');
+            const filterRow = document.getElementById('duasFilterRow');
+            const mjPane = document.getElementById('duasMaktabaPane');
+            const isQuranic = tab === 'quranic';
+            if (quranicPane) quranicPane.style.display = isQuranic ? 'flex' : 'none';
+            if (filterRow) filterRow.style.display = tab === 'hisn' ? 'none' : 'flex';
+            const catEl = document.getElementById('duasCategoryFilter');
+            if (catEl) catEl.style.display = isQuranic ? '' : 'none';
+            const searchEl = document.getElementById('duasSearchInput');
+            if (searchEl) {
+                searchEl.placeholder = isQuranic
+                    ? 'Search Duas (English, Urdu, Arabic, Prophet, Surah:Ayah)...'
+                    : 'Search masnoon adhkar (Arabic, Urdu, virtue, reference)...';
+            }
+            if (mjPane) mjPane.style.display = isQuranic ? 'none' : 'block';
+            if (isQuranic) {
+                renderQuranicDuasModal(
+                    document.getElementById('duasCategoryFilter')?.value || 'all',
+                    document.getElementById('duasSearchInput')?.value || ''
+                );
+            } else {
+                mjRenderDuasPane();
+            }
+        }
+
+        async function mjRenderDuasPane() {
+            const pane = document.getElementById('duasMaktabaPane');
+            const badge = document.getElementById('duasCountBadge');
+            if (!pane) return;
+            pane.innerHTML = '<div class="mj-empty">Loading Maktaba duas…</div>';
+            let data;
+            try {
+                data = await loadMjDuas();
+            } catch (err) {
+                pane.innerHTML = `<div class="mj-empty"><strong>Dua collection unavailable.</strong><br>
+                    Run <code>python tools/scripts/build_maktaba_duas_data.py</code> to generate
+                    <code>data/maktaba/duas/duas.json</code>.<br><small>${mjEsc(err.message)}</small></div>`;
+                return;
+            }
+
+            if (mjState.duasTab === 'adhkar') {
+                const col = mjDuaCollection('adhkar');
+                if (!col) { pane.innerHTML = '<div class="mj-empty">Adhkar collection not found.</div>'; return; }
+                const query = (document.getElementById('duasSearchInput')?.value || '').trim().toLowerCase();
+                const normQ = mjNormalize(query);
+                const section = mjState.duasSection;
+                const entries = (col.entries || []).filter(e => {
+                    if (section !== 'all' && e.section !== section) return false;
+                    if (!query) return true;
+                    const hay = [e.title, e.ur, e.virtue, e.ar, e.section].join(' ');
+                    return hay.toLowerCase().includes(query) || (normQ && mjNormalize(hay).includes(normQ));
+                });
+                if (badge) badge.textContent = `${entries.length} of ${col.entries.length} Adhkar`;
+
+                const sectionChips = [`<button type="button" class="mj-chip ${section === 'all' ? 'active' : ''}" data-mj-section="all">All Sections</button>`]
+                    .concat((col.sections || []).map(s =>
+                        `<button type="button" class="mj-chip ${section === s ? 'active' : ''}" data-mj-section="${mjEsc(s)}">${mjEsc(s)}</button>`))
+                    .join('');
+
+                pane.innerHTML = `
+                    <div class="mj-reader-meta" style="margin-bottom:8px;">${mjEsc(col.title)} — ${mjEsc(col.subtitle || '')} · ${mjEsc(col.author || '')}</div>
+                    <div class="mj-chips" style="margin-bottom:10px;">${sectionChips}</div>
+                    ${entries.length ? entries.map(e => `
+                        <div class="mj-dua-card" data-mj-dua="${e.n}">
+                            <div class="mj-dua-head">
+                                <div>
+                                    <div class="mj-dua-title">${mjEsc(e.title || 'مسنون دعا')}${e.repeat ? `<span class="mj-dua-repeat">${mjEsc(e.repeat)}</span>` : ''}</div>
+                                    <div class="mj-dua-sub">${mjEsc(e.section || '')} · Dua ${e.n} · page ${e.page}</div>
+                                </div>
+                                <button type="button" class="compact-pill-btn btn-secondary" data-mj-copy-dua="${e.n}">📋 Copy</button>
+                            </div>
+                            <div class="mj-dua-arabic" dir="rtl" lang="ar">${mjEsc(e.ar)}</div>
+                            ${e.ur ? `<div class="mj-dua-urdu" dir="rtl" lang="ur">${mjEsc(e.ur)}</div>` : ''}
+                            ${e.virtue ? `<div class="mj-dua-virtue" dir="rtl" lang="ur"><strong>فضیلت:</strong> ${mjEsc(e.virtue)}</div>` : ''}
+                        </div>
+                    `).join('') : '<div class="mj-empty">No adhkar match your search.</div>'}
+                `;
+
+                pane.querySelectorAll('[data-mj-section]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        mjState.duasSection = btn.dataset.mjSection;
+                        mjRenderDuasPane();
+                    });
+                });
+                pane.querySelectorAll('[data-mj-copy-dua]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const n = parseInt(btn.dataset.mjCopyDua, 10);
+                        const e = (col.entries || []).find(x => x.n === n);
+                        if (!e) return;
+                        mjCopyText(`${e.ar}\n\n${e.ur}${e.virtue ? '\n\nفضیلت: ' + e.virtue : ''}\n\n— ${col.title} (${col.subtitle || ''}), dua ${e.n}, page ${e.page}`);
+                    });
+                });
+                return;
+            }
+
+            // Hisn al-Hasin chaptered book
+            const col = mjDuaCollection('hisn');
+            if (!col) { pane.innerHTML = '<div class="mj-empty">Hisn al-Hasin book not found.</div>'; return; }
+            const toc = col.toc || [];
+            if (badge) badge.textContent = `${toc.length} chapters · ${col.pages.length} pages`;
+            const chapterIndex = Math.max(0, Math.min(toc.length - 1, mjState.hisnChapter || 0));
+            const chapter = toc[chapterIndex] || { h: 'Hisn al-Hasin', p: 1 };
+            const nextPage = toc[chapterIndex + 1] ? toc[chapterIndex + 1].p : ((col.pages[col.pages.length - 1] || {}).p || chapter.p) + 1;
+            const fromPage = chapter.p || 1;
+            const toPage = Math.max(fromPage, nextPage - 1);
+            const pages = (col.pages || []).filter(pg => pg.p >= fromPage && pg.p <= toPage);
+
+            const chapterList = toc.map((t, i) =>
+                `<button type="button" class="mj-chip ${i === chapterIndex ? 'active' : ''}" data-mj-chapter="${i}" title="page ${t.p}">${mjEsc(t.h.length > 46 ? t.h.slice(0, 46) + '…' : t.h)}</button>`
+            ).join('');
+
+            pane.innerHTML = `
+                <div class="mj-reader-meta" style="margin-bottom:8px;">${mjEsc(col.title)} — ${mjEsc(col.subtitle || '')} · ${mjEsc(col.author || '')}</div>
+                <div class="flex-group" style="gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                    <button type="button" class="compact-pill-btn btn-secondary" id="mjHisnPrev">← Previous Chapter</button>
+                    <button type="button" class="compact-pill-btn btn-secondary" id="mjHisnNext">Next Chapter →</button>
+                    <span class="mj-reader-meta">Chapter ${chapterIndex + 1} of ${toc.length} · pages ${fromPage}–${toPage}</span>
+                </div>
+                <div class="mj-chips" style="max-height:150px; overflow:auto; margin-bottom:10px;">${chapterList}</div>
+                <div class="mj-hisn-page">${pages.map(pg => mjRenderHisnPage(pg.t)).join('<hr style="border:none;border-top:1px dashed var(--color-border);margin:14px 0;">')}</div>
+            `;
+
+            pane.querySelectorAll('[data-mj-chapter]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    mjState.hisnChapter = parseInt(btn.dataset.mjChapter, 10) || 0;
+                    mjRenderDuasPane();
+                });
+            });
+            document.getElementById('mjHisnPrev')?.addEventListener('click', () => {
+                mjState.hisnChapter = Math.max(0, chapterIndex - 1);
+                mjRenderDuasPane();
+            });
+            document.getElementById('mjHisnNext')?.addEventListener('click', () => {
+                mjState.hisnChapter = Math.min(toc.length - 1, chapterIndex + 1);
+                mjRenderDuasPane();
+            });
+        }
+
+        function mjRenderHisnPage(text) {
+            return mjEsc(text)
+                .replace(/\[\[H\]\]([\s\S]*?)\[\[\/H\]\]/g, '<span class="mj-h">$1</span>')
+                .replace(/\[\[AR\]\]([\s\S]*?)\[\[\/AR\]\]/g, '<span class="mj-ar" dir="rtl" lang="ar">$1</span>');
+        }
+
+
+        /* --------------------------------------------------------------------------
            7. UNIFIED SECTION NAVIGATION (No Monkey-Patching)
            -------------------------------------------------------------------------- */
+        let navHasCenteredOnce = false;
+
+        function isMobileNavViewport() {
+            return window.matchMedia('(max-width: 1024px)').matches;
+        }
+
+        function syncSidebarCollapseA11y() {
+            const btn = document.getElementById('sidebarCollapseToggleBtn');
+            if (!btn) return;
+            const collapsed = document.documentElement.classList.contains('sidebar-collapsed');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', label);
+        }
+
+        function scrollActiveNavItemIntoView(targetEl, behavior = 'smooth') {
+            const sidebar = document.getElementById('appSidebar') || document.querySelector('.sidebar');
+            const navEl = document.getElementById('primarySidebarNav') || sidebar?.querySelector('nav');
+            const item = targetEl || navEl?.querySelector('.nav-link.active') || navEl?.querySelector('a.active');
+            if (!sidebar || !navEl || !item) return;
+
+            if (isMobileNavViewport()) {
+                const containerRect = navEl.getBoundingClientRect();
+                const itemRect = item.getBoundingClientRect();
+                if (!containerRect.width || !itemRect.width) return;
+                const itemCenterRelative = (itemRect.left - containerRect.left) + navEl.scrollLeft + (itemRect.width / 2);
+                const targetLeft = Math.max(0, Math.min(navEl.scrollWidth - navEl.clientWidth, itemCenterRelative - (navEl.clientWidth / 2)));
+                navEl.scrollTo({ left: targetLeft, behavior });
+            } else {
+                const containerRect = sidebar.getBoundingClientRect();
+                const itemRect = item.getBoundingClientRect();
+                if (!containerRect.height || !itemRect.height) return;
+                const itemCenterRelative = (itemRect.top - containerRect.top) + sidebar.scrollTop + (itemRect.height / 2);
+                const targetTop = Math.max(0, Math.min(sidebar.scrollHeight - sidebar.clientHeight, itemCenterRelative - (sidebar.clientHeight / 2)));
+                sidebar.scrollTo({ top: targetTop, behavior });
+            }
+        }
+
+        let smartNavInitialized = false;
+
+        function initSmartNavigation() {
+            if (smartNavInitialized) return;
+            smartNavInitialized = true;
+
+            syncSidebarCollapseA11y();
+
+            const collapseBtn = document.getElementById('sidebarCollapseToggleBtn');
+            if (collapseBtn) {
+                collapseBtn.addEventListener('click', () => {
+                    const isCollapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+                    safeSetStorage('sidebarCollapsedDesktop', isCollapsed ? '1' : '0');
+                    syncSidebarCollapseA11y();
+                    setTimeout(() => scrollActiveNavItemIntoView(null, 'smooth'), 220);
+                });
+            }
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    document.documentElement.classList.remove('sidebar-no-anim');
+                });
+            });
+
+            const getScrollPos = () => window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+            let lastScrollY = getScrollPos();
+            let scrollTicking = false;
+
+            const handleScrollCheck = (customY) => {
+                if (scrollTicking) return;
+                scrollTicking = true;
+                requestAnimationFrame(() => {
+                    scrollTicking = false;
+                    if (!isMobileNavViewport()) {
+                        document.body.classList.remove('nav-hidden');
+                        lastScrollY = typeof customY === 'number' ? customY : getScrollPos();
+                        return;
+                    }
+                    const currentY = typeof customY === 'number' ? customY : getScrollPos();
+                    const delta = currentY - lastScrollY;
+                    if (currentY <= 24) {
+                        document.body.classList.remove('nav-hidden');
+                    } else if (delta > 6 && currentY > 64) {
+                        document.body.classList.add('nav-hidden');
+                    } else if (delta < -4) {
+                        document.body.classList.remove('nav-hidden');
+                    }
+                    lastScrollY = currentY;
+                });
+            };
+
+            window.addEventListener('scroll', () => handleScrollCheck(), { passive: true });
+            document.addEventListener('scroll', (e) => {
+                const t = e.target;
+                if (t === document || t === document.documentElement || t === document.body) {
+                    handleScrollCheck(getScrollPos());
+                } else if (t && t.classList && t.classList.contains('main-content')) {
+                    handleScrollCheck(t.scrollTop);
+                }
+            }, { passive: true, capture: true });
+
+            const mq = window.matchMedia('(max-width: 1024px)');
+            const onBreakpointChange = () => {
+                document.body.classList.remove('nav-hidden');
+                lastScrollY = getScrollPos();
+                syncSidebarCollapseA11y();
+                requestAnimationFrame(() => scrollActiveNavItemIntoView(null, 'auto'));
+            };
+            if (mq.addEventListener) mq.addEventListener('change', onBreakpointChange);
+            else if (mq.addListener) mq.addListener(onBreakpointChange);
+
+            requestAnimationFrame(() => {
+                scrollActiveNavItemIntoView(null, 'auto');
+                navHasCenteredOnce = true;
+            });
+            window.addEventListener('load', () => {
+                scrollActiveNavItemIntoView(null, 'auto');
+            }, { once: true });
+        }
+
         function showSection(sectionId) {
             document.querySelectorAll('.section').forEach(section => {
                 section.classList.remove('active');
@@ -6832,28 +8771,25 @@
                 activeSection.setAttribute('aria-hidden', 'false');
             }
 
-            // Update Desktop Sidebar Active Link
+            let activeNavEl = null;
             document.querySelectorAll('.nav-link').forEach(link => {
                 const isMatch = link.dataset.section === sectionId;
                 link.classList.toggle('active', isMatch);
                 link.setAttribute('aria-current', isMatch ? 'page' : 'false');
+                if (isMatch) activeNavEl = link;
             });
-
-            // Update Mobile Bottom Tab Bar Active Button
-            document.querySelectorAll('.mobile-tab-btn[data-mobile-section]').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.mobileSection === sectionId);
-            });
-            const hubBtn = document.getElementById('mobileMoreDrawerBtn');
-            if (hubBtn) {
-                const primaryTabs = ['quran', 'tafsir', 'hifz', 'search'];
-                hubBtn.classList.toggle('active', !primaryTabs.includes(sectionId));
-            }
 
             document.body.dataset.activeSection = sectionId;
+            document.body.classList.remove('nav-hidden');
             closeWordInspectorSheet();
 
-            // Close Mobile Drawer if open
             document.body.classList.remove('sidebar-open');
+
+            if (activeNavEl) {
+                const scrollBehavior = navHasCenteredOnce ? 'smooth' : 'auto';
+                navHasCenteredOnce = true;
+                requestAnimationFrame(() => scrollActiveNavItemIntoView(activeNavEl, scrollBehavior));
+            }
 
             // Trigger Section-Specific Data Updates
             if (sectionId === 'tafsir' || sectionId === 'themes') {
@@ -6880,6 +8816,9 @@
                 loadAndDisplayReportData_Enhanced();
             } else if (sectionId === 'data') {
                 updateOfflineCorpusStatsBadge();
+                mjUpdateCacheBadge();
+            } else if (sectionId === 'maktaba') {
+                mjEnterHub(currentSurah, currentAyah);
             } else if (sectionId === 'roots' && rootNetwork && typeof rootNetwork.fit === 'function') {
                 setTimeout(() => rootNetwork.fit(), 100);
             }
@@ -11249,6 +13188,8 @@
         function getCommands() {
             const navCmds = [
                 { name: 'Quran Viewer', category: 'Navigation', execute: () => showSection('quran') },
+                { name: 'Tafsir Hub (Maktaba Jibreel)', category: 'Navigation', execute: () => openMaktabaHub(currentSurah, currentAyah) },
+                { name: 'Dua Collections (Hisn al-Hasin & Adhkar)', category: 'Navigation', execute: () => { document.getElementById('openDuasModalBtn')?.click(); } },
                 { name: 'Personal Tafsir', category: 'Navigation', execute: () => showSection('tafsir') },
                 { name: 'Thematic Linker', category: 'Navigation', execute: () => showSection('themes') },
                 { name: 'Root Word Analyzer', category: 'Navigation', execute: () => showSection('roots') },
@@ -12642,18 +14583,7 @@
         }
 
         function setupEventListeners() {
-            // Mobile Drawer & Bottom Tab Bar
-            const hamburgerBtn = document.getElementById('hamburger-btn');
-            const closeSidebarMobileBtn = document.getElementById('closeSidebarMobileBtn');
-            const mobileMoreDrawerBtn = document.getElementById('mobileMoreDrawerBtn');
-            const overlay = document.getElementById('sidebar-overlay');
-            const toggleSidebar = () => {
-                document.body.classList.toggle('sidebar-open');
-            };
-            if (hamburgerBtn) hamburgerBtn.addEventListener('click', toggleSidebar);
-            if (closeSidebarMobileBtn) closeSidebarMobileBtn.addEventListener('click', toggleSidebar);
-            if (mobileMoreDrawerBtn) mobileMoreDrawerBtn.addEventListener('click', toggleSidebar);
-            if (overlay) overlay.addEventListener('click', toggleSidebar);
+            initSmartNavigation();
             document.getElementById('word-sheet-backdrop')?.addEventListener('click', closeWordInspectorSheet);
             document.getElementById('closeWordSheetBtn')?.addEventListener('click', closeWordInspectorSheet);
             const safeAreaOverrideEl = document.getElementById('safeAreaTopOverrideSelect');
@@ -12686,12 +14616,6 @@
                     e.preventDefault();
                     const sectionId = e.currentTarget.dataset.section;
                     if (sectionId) showSection(sectionId);
-                });
-            });
-
-            document.querySelectorAll('.mobile-tab-btn[data-mobile-section]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    showSection(btn.dataset.mobileSection);
                 });
             });
 
@@ -12949,7 +14873,8 @@
                     const s = parseInt(ayahDiv.dataset.surah, 10) || currentSurah;
                     const a = parseInt(ayahDiv.dataset.ayah, 10) || currentAyah;
                     const action = actionBtn.dataset.action;
-                    if (action === 'tafsir') openTafsirModal(s, a);
+                    if (action === 'maktaba') openMaktabaHub(s, a);
+                    else if (action === 'tafsir') openTafsirModal(s, a);
                     else if (action === 'theme') openThemeModal(s, a);
                     else if (action === 'recitation') openRecitationModal(s, a);
                     else if (action === 'hifz') openHifzModal(s, a);
@@ -13156,6 +15081,7 @@
             const gameModal = document.getElementById('quranGameModal');
             document.getElementById('openGamesModalBtn')?.addEventListener('click', (e) => {
                 e.preventDefault();
+                scrollActiveNavItemIntoView(e.currentTarget, 'smooth');
                 document.body.classList.remove('sidebar-open');
                 resetGameUI();
                 gameModal.style.display = 'flex';
@@ -13414,12 +15340,16 @@
                 const drawer = document.getElementById('tajweedLegendPanel');
                 if (drawer) drawer.style.display = 'none';
             });
-            document.getElementById('openDuasModalBtn')?.addEventListener('click', () => {
-                const catEl = document.getElementById('duasCategoryFilter');
+            document.getElementById('openMaktabaHubBtn')?.addEventListener('click', () => {
+                openMaktabaHub(currentSurah, currentAyah);
+            });
+            document.getElementById('openDuasModalBtn')?.addEventListener('click', () => {                const catEl = document.getElementById('duasCategoryFilter');
                 const searchEl = document.getElementById('duasSearchInput');
                 if (catEl) catEl.value = 'all';
                 if (searchEl) searchEl.value = '';
+                mjState.hisnChapter = 0;
                 renderQuranicDuasModal('all', '');
+                mjSetDuasTab('quranic');
                 document.getElementById('quranicDuasModal').style.display = 'flex';
             });
             document.getElementById('duasCategoryFilter')?.addEventListener('change', (e) => {
@@ -13427,9 +15357,98 @@
                 renderQuranicDuasModal(e.target.value, q);
             });
             document.getElementById('duasSearchInput')?.addEventListener('input', (e) => {
+                if (mjState.duasTab !== 'quranic') {
+                    mjRenderDuasPane();
+                    return;
+                }
                 const cat = document.getElementById('duasCategoryFilter')?.value || 'all';
                 renderQuranicDuasModal(cat, e.target.value);
             });
+            document.querySelectorAll('#duasModalTabs .mj-tab').forEach(btn => {
+                btn.addEventListener('click', () => mjSetDuasTab(btn.dataset.duasTab));
+            });
+
+            // Maktaba Tafsir Hub controls
+            document.getElementById('mjSurahSelect')?.addEventListener('change', (e) => {
+                const s = parseInt(e.target.value, 10) || 1;
+                mjState.surah = s;
+                mjState.ayah = 1;
+                mjHideSearchPanel();
+                mjFillAyahSelect(s);
+                const ayahSel = document.getElementById('mjAyahSelect');
+                if (ayahSel) ayahSel.value = 1;
+                mjRenderAyah();
+            });
+            document.getElementById('mjAyahSelect')?.addEventListener('change', (e) => {
+                mjState.ayah = parseInt(e.target.value, 10) || 1;
+                mjHideSearchPanel();
+                mjRenderAyah();
+            });
+            document.getElementById('mjSourceSelect')?.addEventListener('change', (e) => {
+                safeSetStorage('mjSelectedSource', e.target.value);
+                mjRenderAyah();
+            });
+            document.getElementById('mjPrevAyahBtn')?.addEventListener('click', () => {
+                let s = mjState.surah;
+                let a = mjState.ayah;
+                if (a > 1) {
+                    a -= 1;
+                } else if (s > 1) {
+                    s -= 1;
+                    a = surahAyahCounts[s] || 1;
+                }
+                mjState.surah = s;
+                mjState.ayah = a;
+                const surahSel = document.getElementById('mjSurahSelect');
+                if (surahSel) surahSel.value = s;
+                mjFillAyahSelect(s);
+                const ayahSel = document.getElementById('mjAyahSelect');
+                if (ayahSel) ayahSel.value = a;
+                mjHideSearchPanel();
+                mjRenderAyah();
+            });
+            document.getElementById('mjNextAyahBtn')?.addEventListener('click', () => {
+                let s = mjState.surah;
+                let a = mjState.ayah;
+                if (a < (surahAyahCounts[s] || 7)) {
+                    a += 1;
+                } else if (s < 114) {
+                    s += 1;
+                    a = 1;
+                }
+                mjState.surah = s;
+                mjState.ayah = a;
+                const surahSel = document.getElementById('mjSurahSelect');
+                if (surahSel) surahSel.value = s;
+                mjFillAyahSelect(s);
+                const ayahSel = document.getElementById('mjAyahSelect');
+                if (ayahSel) ayahSel.value = a;
+                mjHideSearchPanel();
+                mjRenderAyah();
+            });
+            document.getElementById('mjAllTafsirsBtn')?.addEventListener('click', () => {
+                mjState.showAll = !mjState.showAll;
+                const btn = document.getElementById('mjAllTafsirsBtn');
+                if (btn) btn.textContent = mjState.showAll ? '🧾 Single Source' : '🧾 All Tafsirs';
+                mjRenderAyah();
+            });
+            document.getElementById('mjDownloadSurahBtn')?.addEventListener('click', mjDownloadSurah);
+            document.getElementById('mjClearCacheBtn')?.addEventListener('click', mjClearCache);
+            document.getElementById('mjSearchBtn')?.addEventListener('click', mjSearchSurah);
+            document.getElementById('mjSearchInput')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    mjSearchSurah();
+                }
+            });
+            document.getElementById('mjSearchClearBtn')?.addEventListener('click', () => {
+                mjHideSearchPanel();
+                const input = document.getElementById('mjSearchInput');
+                if (input) input.value = '';
+            });
+            document.getElementById('mjRefreshCacheStatsBtn')?.addEventListener('click', mjUpdateCacheBadge);
+            document.getElementById('mjDataClearCacheBtn')?.addEventListener('click', mjClearCache);
+            document.getElementById('mjOpenHubFromDataBtn')?.addEventListener('click', () => openMaktabaHub(currentSurah, currentAyah));
 
             // Copy Ayah Action Delegation
             document.body.addEventListener('click', async (e) => {
@@ -13641,6 +15660,7 @@
             document.getElementById('openSyncModalDataSectionBtn')?.addEventListener('click', openSyncModal);
             document.getElementById('sidebarOpenSyncModalLink')?.addEventListener('click', (e) => {
                 e.preventDefault();
+                scrollActiveNavItemIntoView(e.currentTarget, 'smooth');
                 document.body.classList.remove('sidebar-open');
                 openSyncModal();
             });
@@ -13864,6 +15884,7 @@
                 await loadThemePreference();
                 setupEventListeners();
                 await loadQuranData();
+                loadMjManifest().catch(() => mjUpdateBannerBadge());
                 await seedCuratedQuranicThemes(true);
                 await displayThemesList();
                 await displaySavedRootsList();
@@ -13881,7 +15902,7 @@
         syncPlatformSafeAreas();
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v23').catch(() => {});
+                navigator.serviceWorker.register('./sw.js?v24').catch(() => {});
             });
         }
     </script>
