@@ -17,6 +17,27 @@
                 if (localStorage.getItem('sidebarCollapsedDesktop') === '1') {
                     document.documentElement.classList.add('sidebar-collapsed');
                 }
+                var rootStyle = document.documentElement.style;
+                var vFont = parseFloat(localStorage.getItem('viewerCustomFontSizeRem'));
+                if (!isNaN(vFont) && vFont >= 1.2 && vFont <= 4.0) {
+                    rootStyle.setProperty('--viewer-arabic-size', vFont + 'rem');
+                }
+                var mjFont = parseFloat(localStorage.getItem('mjTafsirFontSizeRem'));
+                if (!isNaN(mjFont) && mjFont >= 0.9 && mjFont <= 2.8) {
+                    rootStyle.setProperty('--mj-tafsir-size', mjFont + 'rem');
+                }
+                var mjLH = parseFloat(localStorage.getItem('mjTafsirLineHeight'));
+                if (!isNaN(mjLH) && mjLH >= 1.5 && mjLH <= 3.0) {
+                    rootStyle.setProperty('--mj-line-height', String(mjLH));
+                }
+                var mjDuaFont = parseFloat(localStorage.getItem('mjDuaFontSizeRem'));
+                if (!isNaN(mjDuaFont) && mjDuaFont >= 0.9 && mjDuaFont <= 2.4) {
+                    rootStyle.setProperty('--mj-dua-size', mjDuaFont + 'rem');
+                }
+                var tNoteFont = parseFloat(localStorage.getItem('tafsirNotesFontSizeRem'));
+                if (!isNaN(tNoteFont) && tNoteFont >= 0.85 && tNoteFont <= 2.0) {
+                    rootStyle.setProperty('--tafsir-notes-size', tNoteFont + 'rem');
+                }
             } catch (e) {}
             document.documentElement.classList.add('sidebar-no-anim');
         })();
@@ -152,18 +173,22 @@
             --transition-speed: 0.16s;
             --header-height: 54px;
             --bottom-nav-height: 62px;
-            --sidebar-width: 236px;
+            --sidebar-width: 252px;
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
             --safe-left: env(safe-area-inset-left, 0px);
             --safe-right: env(safe-area-inset-right, 0px);
             --viewer-arabic-size: 2.1rem;
+            --mj-tafsir-size: 1.35rem;
+            --mj-line-height: 2.25;
+            --mj-dua-size: 1.2rem;
+            --tafsir-notes-size: 1rem;
             --fs-font-size: 2.2rem;
             --scrollbar-size: 10px;
             --scrollbar-thumb: rgba(100, 116, 139, 0.32);
             --scrollbar-thumb-hover: rgba(13, 148, 136, 0.78);
             --scrollbar-track-hover: rgba(100, 116, 139, 0.08);
-            --sidebar-collapsed-width: 70px;
+            --sidebar-collapsed-width: 72px;
         }
 
         body.theme-manuscript {
@@ -394,6 +419,8 @@
             color: var(--color-text-primary);
             font-size: 0.88rem;
             width: 100%;
+            max-width: 100%;
+            min-width: 0;
             transition: border-color var(--transition-speed), background-color var(--transition-speed), box-shadow var(--transition-speed);
         }
 
@@ -1580,7 +1607,9 @@
             #synthesisModalContent,
             #modal-linked-ayahs-list,
             #modal-root-occurrences-list,
-            #modalGoalContent {
+            #modalGoalContent,
+            #duasListContainer,
+            #duasMaktabaPane {
                 flex: 1;
                 min-height: 0;
                 max-height: none !important;
@@ -1711,7 +1740,6 @@
         }
         .game-controls { margin-top: 0; }
         #quitGameButton { margin-top: 8px; }
-        }
         .game-question-arabic { font-family: var(--font-arabic); font-size: 2.1rem; margin-bottom: 12px; direction: rtl; }
         .game-options-list { list-style: none; padding: 0; margin: 0 auto; max-width: 420px; }
         .game-options-list li button { width: 100%; margin-bottom: 8px; padding: 10px; white-space: normal; text-align: center; }
@@ -3802,11 +3830,47 @@
         }
 
         .mj-toolbar {
-            align-items: flex-end;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+            max-width: 100%;
+            min-width: 0;
         }
 
         .mj-toolbar .quran-controls-grid {
-            flex: 3;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            display: grid;
+            grid-template-columns: minmax(140px, 1.3fr) minmax(95px, 0.7fr) minmax(190px, 1.8fr);
+            gap: 10px;
+            align-items: end;
+        }
+
+        .mj-toolbar .quran-controls-grid:has(#mjCompareSelectCol[style*="display: block"]),
+        .mj-toolbar .quran-controls-grid:has(#mjCompareSelectCol:not([style*="display:none"]):not([style*="display: none"])) {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        }
+
+        .mj-toolbar .quran-controls-grid > div {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .mj-toolbar .mj-subtoolbar {
+            width: 100%;
+            max-width: 100%;
+            margin-top: 0;
+            padding-top: 8px;
+            border-top: 1px dashed var(--color-border);
+        }
+
+        .mj-toolbar .mj-lang-chips,
+        .mj-toolbar .mj-pinned-bar {
+            width: 100%;
+            max-width: 100%;
+            margin-bottom: 0;
         }
 
         .mj-toolbar #mjSourceSelect {
@@ -3855,7 +3919,7 @@
 
         .mj-arabic {
             font-family: var(--font-arabic);
-            font-size: 1.75rem;
+            font-size: calc(var(--mj-tafsir-size, 1.35rem) * 1.48);
             line-height: 2.2;
             text-align: right;
             direction: rtl;
@@ -3866,9 +3930,9 @@
             margin-top: 10px;
             padding-top: 10px;
             border-top: 1px dashed var(--color-border);
-            font-size: 0.92rem;
+            font-size: calc(var(--mj-tafsir-size, 1.35rem) * 0.92);
             color: var(--color-text-secondary);
-            line-height: 1.85;
+            line-height: var(--mj-line-height, 2.25);
         }
 
         .mj-ayah-translation[dir="rtl"] {
@@ -3908,24 +3972,52 @@
         }
 
         .mj-reader-body {
-            font-size: 1.02rem;
-            line-height: 2;
+            font-size: var(--mj-tafsir-size, 1.35rem);
+            line-height: var(--mj-line-height, 2.25);
             color: var(--color-text-primary);
         }
 
         .mj-reader-body[dir="rtl"] {
             font-family: var(--font-urdu);
             text-align: right;
-            font-size: 1.08rem;
-            line-height: 2.15;
+            font-size: calc(var(--mj-tafsir-size, 1.35rem) * 1.06);
+            line-height: var(--mj-line-height, 2.25);
+        }
+
+        .mj-reader-body mark {
+            background: var(--color-highlight);
+            color: inherit;
+            padding: 0 3px;
+            border-radius: 4px;
+        }
+
+        .mj-reader.mj-reader-focused .mj-reader-body,
+        .mj-reader.mj-reader-focused .mj-source-body {
+            max-width: 72ch;
+            margin-inline: auto;
         }
 
         .mj-reader-body p {
-            margin: 0 0 0.9em;
+            margin: 0 0 0.95em;
+            font-size: inherit;
+            line-height: inherit;
+            color: inherit;
         }
 
         .mj-reader-body p:last-child {
             margin-bottom: 0;
+        }
+
+        .mj-source-body p,
+        .mj-ayah-translation p,
+        .mj-result-snippet p,
+        .mj-dua-arabic p,
+        .mj-dua-urdu p,
+        .mj-dua-virtue p,
+        .mj-hisn-page p {
+            font-size: inherit;
+            line-height: inherit;
+            color: inherit;
         }
 
         .mj-empty {
@@ -3998,8 +4090,8 @@
 
         .mj-source-body {
             margin-top: 10px;
-            font-size: 0.95rem;
-            line-height: 1.95;
+            font-size: calc(var(--mj-tafsir-size, 1.35rem) * 0.96);
+            line-height: var(--mj-line-height, 2.25);
             color: var(--color-text-primary);
             white-space: pre-wrap;
             word-break: break-word;
@@ -4008,8 +4100,8 @@
         .mj-source-body[dir="rtl"] {
             font-family: var(--font-urdu);
             text-align: right;
-            font-size: 1.02rem;
-            line-height: 2.1;
+            font-size: calc(var(--mj-tafsir-size, 1.35rem) * 1.04);
+            line-height: var(--mj-line-height, 2.25);
         }
 
         .mj-results {
@@ -4038,8 +4130,8 @@
         }
 
         .mj-result-snippet {
-            font-size: 0.9rem;
-            line-height: 1.8;
+            font-size: calc(var(--mj-tafsir-size, 1.35rem) * 0.88);
+            line-height: 1.95;
             color: var(--color-text-secondary);
         }
 
@@ -4134,8 +4226,8 @@
 
         .mj-dua-arabic {
             font-family: var(--font-arabic);
-            font-size: 1.6rem;
-            line-height: 2.1;
+            font-size: calc(var(--mj-dua-size, 1.2rem) * 1.42);
+            line-height: 2.15;
             direction: rtl;
             text-align: right;
             color: var(--color-text-primary);
@@ -4145,8 +4237,8 @@
 
         .mj-dua-urdu {
             font-family: var(--font-urdu);
-            font-size: 1rem;
-            line-height: 1.95;
+            font-size: var(--mj-dua-size, 1.2rem);
+            line-height: var(--mj-line-height, 2.25);
             direction: rtl;
             text-align: right;
             color: var(--color-text-secondary);
@@ -4158,8 +4250,8 @@
             padding-top: 8px;
             border-top: 1px dashed var(--color-border);
             font-family: var(--font-urdu);
-            font-size: 0.9rem;
-            line-height: 1.9;
+            font-size: calc(var(--mj-dua-size, 1.2rem) * 0.9);
+            line-height: 2;
             direction: rtl;
             text-align: right;
             color: var(--color-text-muted);
@@ -4181,8 +4273,8 @@
 
         .mj-hisn-page {
             font-family: var(--font-urdu);
-            font-size: 1.05rem;
-            line-height: 2.1;
+            font-size: var(--mj-dua-size, 1.2rem);
+            line-height: var(--mj-line-height, 2.25);
             direction: rtl;
             text-align: right;
             white-space: pre-wrap;
@@ -4194,14 +4286,14 @@
             font-weight: 700;
             color: var(--color-accent-dark);
             margin: 10px 0 6px;
-            font-size: 1.08rem;
+            font-size: calc(var(--mj-dua-size, 1.2rem) * 1.1);
         }
 
         .mj-hisn-page .mj-ar {
             display: block;
             font-family: var(--font-arabic);
-            font-size: 1.5rem;
-            line-height: 2.1;
+            font-size: calc(var(--mj-dua-size, 1.2rem) * 1.35);
+            line-height: 2.15;
             color: var(--color-text-primary);
             margin: 8px 0;
             padding: 8px 12px;
@@ -4210,10 +4302,285 @@
         }
 
         @media (max-width: 640px) {
-            .mj-arabic { font-size: 1.5rem; line-height: 2; }
+            .mj-arabic { font-size: calc(var(--mj-tafsir-size, 1.35rem) * 1.34); line-height: 2.1; }
             .mj-reader { padding: 14px; }
             .mj-toolbar .quran-controls-grid { flex-direction: column; }
             .mj-toolbar .quran-controls-grid > div { width: 100%; }
+        }
+
+        #tafsir-notes {
+            font-size: var(--tafsir-notes-size, 1rem);
+            line-height: 1.75;
+        }
+
+        .mj-lang-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .mj-lang-chips .mj-chip {
+            margin-top: 0;
+        }
+
+        .mj-source-select-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mj-source-select-row select {
+            flex: 1;
+            min-width: 0;
+            margin-bottom: 0;
+        }
+
+        .mj-subtoolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .mj-nav-btns,
+        .mj-icon-toolbar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .mj-icon-btn {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            min-height: 34px;
+            padding: 0;
+            border-radius: 9px;
+            background: var(--color-surface-muted);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+        }
+
+        .mj-icon-btn:hover {
+            background: var(--color-accent-soft);
+            border-color: var(--color-accent);
+            color: var(--color-accent-dark);
+        }
+
+        body.theme-holo .mj-icon-btn:hover {
+            color: var(--color-accent);
+        }
+
+        .mj-icon-btn.is-active,
+        .mj-icon-btn[aria-pressed="true"] {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: #fff;
+        }
+
+        .mj-icon-btn.is-active svg,
+        .mj-icon-btn[aria-pressed="true"] svg {
+            stroke: #fff;
+        }
+
+        #mjPinSourceBtn[aria-pressed="true"],
+        #mjBookmarkToggleBtn[aria-pressed="true"] {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: #f59e0b;
+            color: #d97706;
+        }
+
+        #mjPinSourceBtn[aria-pressed="true"] svg,
+        #mjBookmarkToggleBtn[aria-pressed="true"] svg {
+            fill: currentColor;
+            stroke: currentColor;
+        }
+
+        body.theme-holo #mjPinSourceBtn[aria-pressed="true"],
+        body.theme-holo #mjBookmarkToggleBtn[aria-pressed="true"] {
+            color: #fbbf24;
+        }
+
+        .mj-icon-btn-sm {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            min-height: 28px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-radius: 7px;
+        }
+
+        .mj-size-pill {
+            min-width: 48px;
+            height: 34px;
+            min-height: 34px;
+            padding: 0 8px;
+            border-radius: 9px;
+            background: var(--color-surface-muted);
+            color: var(--color-text-secondary);
+            border: 1px solid var(--color-border);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mj-size-pill:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent-dark);
+        }
+
+        .mj-size-pill-sm {
+            min-width: 42px;
+            height: 28px;
+            min-height: 28px;
+            padding: 0 6px;
+            font-size: 0.68rem;
+            border-radius: 7px;
+        }
+
+        .mj-icon-badge-btn {
+            position: relative;
+        }
+
+        .mj-mini-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: #f59e0b;
+            color: #111827;
+            font-size: 0.64rem;
+            font-weight: 800;
+            line-height: 16px;
+            text-align: center;
+        }
+
+        .mj-pinned-bar {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--color-border);
+        }
+
+        .mj-saved-panel {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-lg);
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            max-height: 280px;
+            overflow-y: auto;
+            box-shadow: 0 2px 8px var(--color-shadow);
+        }
+
+        .mj-saved-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .mj-saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mj-saved-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface-muted);
+            cursor: pointer;
+            transition: border-color 0.14s ease;
+        }
+
+        .mj-saved-item:hover {
+            border-color: var(--color-accent);
+        }
+
+        .mj-saved-item-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .mj-saved-item-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .mj-saved-item-sub {
+            font-size: 0.74rem;
+            color: var(--color-text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mj-compare-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .mj-compare-col {
+            min-width: 0;
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            padding: 14px 16px;
+            background: var(--color-surface-muted);
+        }
+
+        .mj-compare-col .mj-reader-head {
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .mj-compare-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (pointer: coarse) {
+            .mj-icon-btn {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+                min-height: 40px;
+            }
+            .mj-size-pill {
+                height: 40px;
+                min-height: 40px;
+            }
+            .mj-icon-btn-sm,
+            .mj-size-pill-sm {
+                height: 36px;
+                min-height: 36px;
+                min-width: 36px;
+            }
         }
 
         #hamburger-btn,
@@ -4253,19 +4620,20 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
             flex-shrink: 0;
             color: var(--nav-icon-color, var(--color-accent));
-            background-color: color-mix(in srgb, var(--nav-icon-color, var(--color-accent)) 13%, transparent);
+            background-color: color-mix(in srgb, var(--nav-icon-color, var(--color-accent)) 14%, transparent);
             transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
         }
 
         .sidebar nav a .nav-icon svg {
             display: block;
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
         }
 
         .sidebar nav a:hover .nav-icon {
@@ -4307,12 +4675,11 @@
         @media (min-width: 1025px) {
             .sidebar {
                 width: var(--sidebar-width);
-                padding: 8px 10px;
-                overflow-x: hidden;
-                overflow-y: auto;
+                padding: 10px 12px 8px;
+                overflow: hidden;
                 justify-content: flex-start;
                 gap: 6px;
-                transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s ease;
+                transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), padding 0.22s cubic-bezier(0.2, 0, 0, 1);
             }
 
             html.sidebar-no-anim .sidebar,
@@ -4323,17 +4690,66 @@
             .sidebar nav {
                 flex: 1 1 auto;
                 min-height: 0;
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding: 2px 0 4px;
+                overscroll-behavior-y: contain;
+            }
+
+            .sidebar .sidebar-category-label {
+                font-size: 0.68rem;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                padding: 10px 10px 4px;
+                line-height: 1.2;
+                margin: 0;
+            }
+
+            .sidebar nav > .sidebar-category-label:first-child {
+                padding-top: 2px;
+            }
+
+            .sidebar nav ul {
+                gap: 2px;
             }
 
             .sidebar nav a {
-                padding: 6px 8px;
-                min-height: 40px;
-                gap: 10px;
+                padding: 4px 10px;
+                min-height: 38px;
+                gap: 12px;
+                border-radius: 10px;
+                font-size: 0.86rem;
+                font-weight: 500;
+                line-height: 1.25;
                 position: relative;
+                transition: background-color 0.16s ease, color 0.16s ease;
+            }
+
+            .sidebar nav a .nav-icon {
+                width: 30px;
+                height: 30px;
+                border-radius: 9px;
+            }
+
+            .sidebar nav a .nav-icon svg {
+                width: 19px;
+                height: 19px;
             }
 
             .sidebar nav a.active {
-                box-shadow: inset 3px 0 0 var(--color-accent);
+                font-weight: 600;
+                box-shadow: none;
+            }
+
+            .sidebar nav a.active::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 7px;
+                bottom: 7px;
+                width: 3px;
+                border-radius: 999px;
+                background-color: var(--color-accent);
             }
 
             .sidebar-collapse-row {
@@ -4341,40 +4757,43 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 8px;
-                padding: 2px 2px 8px;
+                padding: 0 2px 8px;
                 margin-bottom: 2px;
                 border-bottom: 1px solid var(--color-border);
                 flex-shrink: 0;
+                background-color: var(--color-bg-secondary);
+                position: relative;
+                z-index: 1;
             }
 
             .sidebar-collapse-title {
                 font-size: 0.72rem;
-                font-weight: 700;
-                letter-spacing: 0.08em;
+                font-weight: 600;
+                letter-spacing: 0.06em;
                 text-transform: uppercase;
                 color: var(--color-text-muted);
-                padding-left: 6px;
+                padding-left: 8px;
                 white-space: nowrap;
                 overflow: hidden;
             }
 
             .sidebar-collapse-btn {
-                width: 34px;
-                height: 34px;
-                min-height: 34px;
-                min-width: 34px;
+                width: 36px;
+                height: 36px;
+                min-height: 36px;
+                min-width: 36px;
                 padding: 0;
-                border-radius: 9px;
-                background: var(--color-surface-muted);
-                color: var(--color-text-primary);
-                border: 1px solid var(--color-border);
+                border-radius: 10px;
+                background: transparent;
+                color: var(--color-text-secondary);
+                border: 1px solid transparent;
                 flex-shrink: 0;
             }
 
             .sidebar-collapse-btn:hover {
-                background: var(--color-accent-soft);
-                color: var(--color-accent-dark);
-                border-color: var(--color-accent);
+                background: var(--color-surface-muted);
+                color: var(--color-text-primary);
+                border-color: var(--color-border);
             }
 
             body.theme-holo .sidebar-collapse-btn:hover {
@@ -4383,23 +4802,55 @@
 
             .sidebar-collapse-btn svg {
                 display: block;
+                width: 20px;
+                height: 20px;
                 transition: transform 0.2s ease;
             }
 
             .sidebar-desktop-footer {
-                margin-top: auto;
+                flex-shrink: 0;
+                margin-top: 0;
+                padding: 8px 10px 2px;
+                font-size: 0.72rem;
+                font-weight: 500;
+                border-top: 1px solid var(--color-border);
+                background-color: var(--color-bg-secondary);
+                position: relative;
+                z-index: 1;
+            }
+
+            .sidebar-desktop-footer span {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .sidebar-desktop-footer span:last-child {
+                font-size: 0.68rem;
+                font-weight: 600;
+                padding: 2px 6px;
+                border-radius: 6px;
+                border: 1px solid var(--color-border);
+                background: var(--color-surface-muted);
+                color: var(--color-text-secondary);
             }
 
             html.sidebar-collapsed .sidebar {
-                width: var(--sidebar-collapsed-width, 68px);
-                padding: 8px 6px;
-                overflow-x: hidden;
+                width: var(--sidebar-collapsed-width, 72px);
+                padding: 10px 8px 8px;
+                overflow: hidden;
+            }
+
+            html.sidebar-collapsed .sidebar nav {
+                width: 100%;
                 overflow-y: auto;
+                overflow-x: hidden;
+                padding: 2px 0 4px;
             }
 
             html.sidebar-collapsed .sidebar-collapse-row {
                 justify-content: center;
-                padding: 2px 0 8px;
+                padding: 0 0 8px;
             }
 
             html.sidebar-collapsed .sidebar-collapse-title {
@@ -4407,14 +4858,17 @@
             }
 
             html.sidebar-collapsed .sidebar-collapse-btn {
-                width: 44px;
-                height: 44px;
-                min-height: 44px;
-                min-width: 44px;
+                width: 40px;
+                height: 40px;
+                min-height: 40px;
+                min-width: 40px;
                 margin: 0 auto;
+                border-radius: 12px;
             }
 
             html.sidebar-collapsed .sidebar-collapse-btn svg {
+                width: 22px;
+                height: 22px;
                 transform: rotate(180deg);
             }
 
@@ -4423,7 +4877,7 @@
                 font-size: 0;
                 line-height: 0;
                 padding: 0;
-                margin: 8px 12px;
+                margin: 6px 14px;
                 background-color: var(--color-border);
                 overflow: hidden;
             }
@@ -4440,25 +4894,35 @@
             }
 
             html.sidebar-collapsed .sidebar nav a {
-                width: 44px;
-                height: 44px;
-                min-height: 44px;
-                min-width: 44px;
+                width: 46px;
+                height: 40px;
+                min-height: 40px;
+                min-width: 46px;
                 padding: 0;
                 gap: 0;
                 margin: 0 auto;
                 justify-content: center;
                 align-items: center;
-                border-radius: 10px;
+                border-radius: 12px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a.active::before {
+                display: none;
             }
 
             html.sidebar-collapsed .sidebar nav a.active {
-                box-shadow: 0 0 0 1.5px var(--color-accent);
+                box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--nav-icon-color, var(--color-accent)) 45%, transparent);
             }
 
             html.sidebar-collapsed .sidebar nav a .nav-icon {
-                width: 32px;
-                height: 32px;
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a .nav-icon svg {
+                width: 21px;
+                height: 21px;
             }
 
             html.sidebar-collapsed .sidebar nav a .nav-label {
@@ -4475,6 +4939,91 @@
 
             html.sidebar-collapsed .sidebar-desktop-footer {
                 display: none;
+            }
+        }
+
+        @media (min-width: 1025px) and (max-height: 760px) {
+            .sidebar {
+                padding: 8px 10px 6px;
+                gap: 4px;
+            }
+
+            .sidebar .sidebar-category-label {
+                padding: 6px 10px 2px;
+            }
+
+            .sidebar nav ul {
+                gap: 1px;
+            }
+
+            .sidebar nav a {
+                min-height: 34px;
+                padding: 3px 10px;
+                gap: 10px;
+            }
+
+            .sidebar nav a .nav-icon {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+            }
+
+            .sidebar nav a .nav-icon svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            html.sidebar-collapsed .sidebar nav ul {
+                gap: 2px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a {
+                width: 44px;
+                height: 36px;
+                min-width: 44px;
+                min-height: 36px;
+                border-radius: 11px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a .nav-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a .nav-icon svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            html.sidebar-collapsed .sidebar-category-label {
+                margin: 4px 12px;
+            }
+        }
+
+        @media (min-width: 1025px) and (max-height: 640px) {
+            .sidebar nav a {
+                min-height: 30px;
+                padding: 2px 8px;
+            }
+
+            .sidebar nav a .nav-icon {
+                width: 24px;
+                height: 24px;
+            }
+
+            .sidebar nav a .nav-icon svg {
+                width: 17px;
+                height: 17px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a {
+                height: 32px;
+                min-height: 32px;
+            }
+
+            html.sidebar-collapsed .sidebar nav a .nav-icon {
+                width: 28px;
+                height: 28px;
             }
         }
 
@@ -4525,6 +5074,7 @@
             body.nav-hidden .sidebar {
                 transform: translateY(calc(100% + 16px));
                 transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+                pointer-events: none;
             }
 
             .sidebar-collapse-row,
@@ -4563,13 +5113,13 @@
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                gap: 3px;
-                min-width: 68px;
-                min-height: 48px;
-                padding: 5px 10px 4px;
+                gap: 4px;
+                min-width: 72px;
+                min-height: 54px;
+                padding: 8px 12px 6px;
                 border-radius: 12px;
                 font-size: 0.72rem;
-                font-weight: 700;
+                font-weight: 600;
                 line-height: 1.15;
                 white-space: nowrap;
                 color: var(--color-text-primary);
@@ -4587,9 +5137,14 @@
             }
 
             .sidebar nav a .nav-icon {
-                width: 28px;
-                height: 28px;
-                border-radius: 9px;
+                width: 36px;
+                height: 32px;
+                border-radius: 10px;
+            }
+
+            .sidebar nav a .nav-icon svg {
+                width: 21px;
+                height: 21px;
             }
 
             .sidebar nav a.active {
@@ -4647,6 +5202,320 @@
             .mobile-mini-audio-bar,
             #app-toast-container {
                 transition: none !important;
+            }
+        }
+
+        .quran-workspace-grid > *,
+        .tafsir-workspace-grid > *,
+        .themes-workspace-grid > *,
+        .roots-workspace-grid > *,
+        .recitation-workspace-grid > *,
+        .mj-compare-grid > *,
+        .section-header-bar > * {
+            min-width: 0;
+        }
+
+        .tafsir-editor,
+        .ayah,
+        .dashboard-card,
+        .goal-card,
+        .mj-ayah-card,
+        .mj-reader,
+        .mj-dua-card,
+        .mj-source-block {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
+
+        #maktaba-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        #maktabaHeadingButtons {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-left: auto;
+            min-width: 0;
+        }
+
+        .mj-reader-head > div:first-child,
+        .mj-ayah-ref > strong,
+        .mj-dua-head > div:first-child,
+        .mj-saved-panel-head > strong {
+            min-width: 0;
+            flex: 1 1 160px;
+            overflow-wrap: break-word;
+        }
+
+        .mj-reader-body,
+        .mj-source-body,
+        .mj-dua-arabic,
+        .mj-dua-urdu,
+        .mj-hisn-page,
+        .mj-result-snippet {
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .mj-icon-toolbar {
+            gap: 6px;
+            max-width: 100%;
+            min-width: 0;
+            padding-right: 4px;
+        }
+
+        .mj-icon-btn svg {
+            flex-shrink: 0;
+        }
+
+        .mj-nav-btns,
+        .mj-subtoolbar,
+        .quran-subtoolbar,
+        .quran-audio-bar,
+        .viewer-toggles-bar,
+        .tajweed-legend-drawer,
+        .mj-chips,
+        .mj-lang-chips {
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .mj-chip,
+        .ayah-number,
+        .corpus-stats-pill,
+        .auto-save-pill {
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
+
+        .mj-mini-badge {
+            top: -3px;
+            right: -3px;
+            pointer-events: none;
+        }
+
+        .mj-source-picker-col {
+            min-width: 0;
+        }
+
+        .mj-toolbar #mjSourceSelect,
+        .mj-toolbar #mjCompareSelect {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .report-list {
+            overflow-wrap: break-word;
+        }
+
+        .table-responsive,
+        .word-table {
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 1024px) {
+            .quran-controls-grid {
+                min-width: 0;
+                max-width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .main-content {
+                padding-bottom: calc(var(--bottom-nav-height) + 42px + var(--safe-bottom));
+            }
+
+            #maktabaHeadingButtons {
+                margin-left: 0;
+            }
+
+            .modal-content {
+                max-height: calc(92dvh - var(--safe-top) - var(--safe-bottom));
+                overflow-x: hidden;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        @media (max-width: 640px) {
+            #maktaba-heading {
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+
+            #maktabaHeadingButtons {
+                width: 100%;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+
+            #maktabaHeadingButtons::-webkit-scrollbar {
+                display: none;
+            }
+
+            #maktabaHeadingButtons > * {
+                flex: 0 0 auto;
+            }
+
+            .mj-toolbar .quran-controls-grid {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                min-width: 0;
+                gap: 8px;
+            }
+
+            .mj-toolbar .quran-controls-grid > div,
+            .mj-source-picker-col,
+            .mj-toolbar #mjSourceSelect,
+            .mj-toolbar #mjCompareSelect {
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            .mj-subtoolbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .mj-nav-btns,
+            .mj-icon-toolbar {
+                justify-content: flex-start;
+                gap: 6px;
+            }
+
+            .mj-search-row {
+                gap: 6px;
+            }
+
+            .mj-search-row input {
+                flex: 1 1 100%;
+                min-width: 0;
+                width: 100%;
+            }
+
+            .mj-ayah-card,
+            .mj-reader,
+            .mj-dua-card {
+                padding: 12px 13px;
+            }
+
+            .mj-compare-col {
+                padding: 12px;
+            }
+
+            .ux-quick-workflow-bar {
+                flex-wrap: wrap;
+                min-width: 0;
+            }
+
+            .ux-workflow-left {
+                flex-wrap: wrap;
+                gap: 6px;
+                min-width: 0;
+            }
+
+            .ux-quick-jump-group {
+                min-width: 0;
+                flex: 1 1 130px;
+            }
+
+            .section-header-bar {
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .modal {
+                padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
+            }
+
+            .modal-content {
+                padding: 14px 12px;
+                border-radius: 16px;
+            }
+
+            #quranicDuasModal .modal-content > div:first-of-type {
+                padding-right: 36px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .dashboard-cards-grid,
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            }
+        }
+
+        @media (max-width: 440px) {
+            header.app-header {
+                gap: 4px;
+                padding: var(--safe-top) max(8px, var(--safe-right)) 0 max(8px, var(--safe-left));
+            }
+
+            .header-brand {
+                gap: 6px;
+                min-width: 0;
+            }
+
+            .app-logo-badge {
+                width: 28px;
+                height: 28px;
+                font-size: 0.94rem;
+            }
+
+            header h1 {
+                font-size: 0.86rem;
+            }
+
+            .header-controls {
+                gap: 4px;
+            }
+
+            .header-controls .btn-icon-only {
+                width: 34px;
+                height: 34px;
+                min-width: 34px;
+                min-height: 34px;
+                padding: 0;
+                border-radius: 10px;
+            }
+
+            #openSyncModalHeaderBtn {
+                height: 34px;
+                min-height: 34px;
+                padding: 0 8px;
+                border-radius: 10px;
+            }
+
+            #theme-switcher {
+                height: 34px;
+                min-height: 34px;
+                max-width: 82px;
+                font-size: 0.72rem;
+                padding: 2px 5px;
+                border-radius: 10px;
+            }
+
+            #uxActiveAyahBadge {
+                max-width: 100%;
+                flex-shrink: 1;
             }
         }
 
@@ -4805,7 +5674,7 @@
                             <label><input type="radio" name="quran-view-mode" value="single" checked> Single Ayah</label>
                             <label><input type="radio" name="quran-view-mode" value="continuous"> Continuous Surah</label>
                         </div>
-                        <div style="display:flex; gap:6px;">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; max-width:100%;">
                             <button type="button" id="prevAyahQuickBtn" class="btn-secondary compact-pill-btn" title="Previous Ayah">← Prev</button>
                             <button type="button" id="nextAyahQuickBtn" class="btn-secondary compact-pill-btn" title="Next Ayah">Next →</button>
                         </div>
@@ -4855,15 +5724,16 @@
                     </div>
                     <div class="flex-group" style="flex-wrap:wrap; gap:6px;">
                         <span style="font-size:0.75rem; font-weight:700; color:var(--color-text-muted);">Arabic Text Size:</span>
-                        <button type="button" id="decreaseArabicFontBtn" class="compact-pill-btn btn-secondary" title="Decrease Arabic Font Size">A-</button>
-                        <button type="button" id="increaseArabicFontBtn" class="compact-pill-btn btn-secondary" title="Increase Arabic Font Size">A+</button>
+                        <button type="button" id="decreaseArabicFontBtn" class="compact-pill-btn btn-secondary" title="Decrease Arabic Font Size" aria-label="Decrease Arabic Font Size">A-</button>
+                        <button type="button" id="resetArabicFontBtn" class="compact-pill-btn btn-secondary" title="Reset Arabic Font Size" aria-label="Reset Arabic Font Size">↺</button>
+                        <button type="button" id="increaseArabicFontBtn" class="compact-pill-btn btn-secondary" title="Increase Arabic Font Size" aria-label="Increase Arabic Font Size">A+</button>
                     </div>
                 </div>
 
                 <!-- Interactive Tajweed Rules Legend Drawer -->
                 <div id="tajweedLegendPanel" class="tajweed-legend-drawer">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <strong style="font-size:0.86rem;">🕌 Interactive Tajweed Color Rules &amp; Makharij Guide (Click any rule to hear &amp; inspect example)</strong>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="font-size:0.86rem; min-width:0; flex:1 1 200px;">🕌 Interactive Tajweed Color Rules &amp; Makharij Guide (Click any rule to hear &amp; inspect example)</strong>
                         <button type="button" id="closeTajweedLegendBtn" class="compact-pill-btn btn-secondary">Close ✕</button>
                     </div>
                     <div class="tajweed-legend-grid" id="tajweedLegendGrid"></div>
@@ -4884,7 +5754,7 @@
                             <div class="word-sheet-grabber"></div>
                             <button type="button" id="closeWordSheetBtn" class="word-sheet-close-btn" aria-label="Close Word Inspector">✕</button>
                         </div>
-                        <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--color-border); padding-bottom:8px; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--color-border); padding-bottom:8px; margin-bottom:10px;">
                             <strong style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--color-text-muted);">Word-by-Word Inspector</strong>
                             <span style="font-size:0.78rem; color:var(--color-accent-dark); font-weight:600;">Interactive</span>
                         </div>
@@ -4913,6 +5783,13 @@
                 </p>
 
                 <div class="quran-toolbar-card mj-toolbar">
+                    <div class="mj-lang-chips" id="mjLangFilterBar" role="group" aria-label="Filter sources by language">
+                        <button type="button" class="mj-chip active" data-mj-lang="all">All</button>
+                        <button type="button" class="mj-chip" data-mj-lang="ur">Urdu</button>
+                        <button type="button" class="mj-chip" data-mj-lang="en">English</button>
+                        <button type="button" class="mj-chip" data-mj-lang="ar">Arabic</button>
+                        <button type="button" class="mj-chip" data-mj-lang="sd">Sindhi</button>
+                    </div>
                     <div class="quran-controls-grid">
                         <div>
                             <label for="mjSurahSelect">Surah</label>
@@ -4922,19 +5799,70 @@
                             <label for="mjAyahSelect">Ayah</label>
                             <select id="mjAyahSelect" aria-label="Maktaba Ayah"></select>
                         </div>
-                        <div>
+                        <div class="mj-source-picker-col">
                             <label for="mjSourceSelect">Tafsir / Translation Source</label>
-                            <select id="mjSourceSelect" aria-label="Tafsir source"></select>
+                            <div class="mj-source-select-row">
+                                <select id="mjSourceSelect" aria-label="Tafsir source"></select>
+                                <button type="button" id="mjPinSourceBtn" class="mj-icon-btn" title="Pin / unpin favorite source" aria-label="Pin favorite source" aria-pressed="false">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="mjCompareSelectCol" style="display:none;">
+                            <label for="mjCompareSelect">Compare With</label>
+                            <select id="mjCompareSelect" aria-label="Compare tafsir source"></select>
                         </div>
                     </div>
-                    <div class="quran-subtoolbar">
-                        <button type="button" id="mjPrevAyahBtn" class="compact-pill-btn btn-secondary" title="Previous Ayah">← Prev</button>
-                        <button type="button" id="mjNextAyahBtn" class="compact-pill-btn btn-secondary" title="Next Ayah">Next →</button>
+                    <div id="mjPinnedBar" class="mj-chips mj-pinned-bar" style="display:none;"></div>
+                    <div class="quran-subtoolbar mj-subtoolbar">
+                        <div class="mj-nav-btns">
+                            <button type="button" id="mjPrevAyahBtn" class="mj-icon-btn" title="Previous Ayah (←)" aria-label="Previous Ayah">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                            </button>
+                            <button type="button" id="mjNextAyahBtn" class="mj-icon-btn" title="Next Ayah (→)" aria-label="Next Ayah">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
+                            <button type="button" id="mjAudioPlayBtn" class="mj-icon-btn" title="Play / stop ayah recitation" aria-label="Play ayah recitation" aria-pressed="false">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                            </button>
+                        </div>
+                        <div class="mj-icon-toolbar" role="toolbar" aria-label="Tafsir reading controls">
+                            <button type="button" id="mjFontDecBtn" class="mj-icon-btn" title="Decrease tafsir text size (-)" aria-label="Decrease tafsir text size">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18L9 6l5 12"/><line x1="6" y1="14" x2="12" y2="14"/><line x1="16" y1="12" x2="21" y2="12"/></svg>
+                            </button>
+                            <button type="button" id="mjFontResetBtn" class="mj-size-pill" title="Reset tafsir text size (0)" aria-label="Reset tafsir text size">100%</button>
+                            <button type="button" id="mjFontIncBtn" class="mj-icon-btn" title="Increase tafsir text size (+)" aria-label="Increase tafsir text size">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18L8 6l5 12"/><line x1="5" y1="14" x2="11" y2="14"/><line x1="18.5" y1="9.5" x2="18.5" y2="14.5"/><line x1="16" y1="12" x2="21" y2="12"/></svg>
+                            </button>
+                            <button type="button" id="mjLineHeightBtn" class="mj-icon-btn" title="Cycle line spacing" aria-label="Cycle line spacing">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><polyline points="4 8 6 6 8 8"/><polyline points="4 16 6 18 8 16"/><line x1="6" y1="6" x2="6" y2="18"/></svg>
+                            </button>
+                            <button type="button" id="mjWidthToggleBtn" class="mj-icon-btn" title="Toggle focused reading width" aria-label="Toggle focused reading width" aria-pressed="false">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="5" x2="4" y2="19"/><line x1="20" y1="5" x2="20" y2="19"/><polyline points="9 9 6 12 9 15"/><polyline points="15 9 18 12 15 15"/></svg>
+                            </button>
+                            <button type="button" id="mjCompareToggleBtn" class="mj-icon-btn" title="Compare two sources side by side" aria-label="Compare two sources" aria-pressed="false">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                            </button>
+                            <button type="button" id="mjBookmarkToggleBtn" class="mj-icon-btn" title="Bookmark this tafsir (b)" aria-label="Bookmark this tafsir" aria-pressed="false">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+                            </button>
+                            <button type="button" id="mjBookmarksDrawerBtn" class="mj-icon-btn mj-icon-badge-btn" title="Saved tafsir bookmarks" aria-label="Saved tafsir bookmarks" aria-expanded="false">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h10"/><path d="M18 14v6l-2-1.5L14 20v-6z"/></svg>
+                                <span id="mjBookmarksCountBadge" class="mj-mini-badge" style="display:none;">0</span>
+                            </button>
+                            <button type="button" id="mjHistoryDrawerBtn" class="mj-icon-btn" title="Recent reading history" aria-label="Recent reading history" aria-expanded="false">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
+                <div id="mjBookmarksPanel" class="mj-saved-panel" style="display:none;"></div>
+                <div id="mjHistoryPanel" class="mj-saved-panel" style="display:none;"></div>
+
                 <div class="mj-search-row">
                     <input type="text" id="mjSearchInput" placeholder="Search this Surah's tafsir (e.g., صبر، نماز، mercy)…" aria-label="Search tafsir text">
+                    <button type="button" id="mjSearchScopeBtn" class="compact-pill-btn btn-secondary" title="Switch search scope" aria-label="Switch search scope">Scope: Source</button>
                     <button type="button" id="mjSearchBtn" class="compact-pill-btn">🔍 Search Surah</button>
                     <button type="button" id="mjSearchClearBtn" class="compact-pill-btn btn-secondary" style="display:none;">✕ Clear</button>
                 </div>
@@ -4964,6 +5892,9 @@
                                     <button type="button" class="tafsir-tag-btn" data-insert-tag="#Grammar ">#Grammar</button>
                                     <button type="button" class="tafsir-tag-btn" data-insert-tag="#ActionItem ">#ActionItem</button>
                                     <button type="button" id="insertAyahQuoteIntoTafsirBtn" class="tafsir-tag-btn" title="Quote Arabic Verse">❝ Quote Verse</button>
+                                    <button type="button" id="tafsirNotesFontDecBtn" class="mj-icon-btn mj-icon-btn-sm" title="Decrease notes text size" aria-label="Decrease notes text size">A-</button>
+                                    <button type="button" id="tafsirNotesFontResetBtn" class="mj-size-pill mj-size-pill-sm" title="Reset notes text size" aria-label="Reset notes text size">100%</button>
+                                    <button type="button" id="tafsirNotesFontIncBtn" class="mj-icon-btn mj-icon-btn-sm" title="Increase notes text size" aria-label="Increase notes text size">A+</button>
                                 </div>
                             </div>
                             <textarea id="tafsir-notes" rows="8" placeholder="Enter your personal notes, interpretations, linguistic insights, and reflections here..."></textarea>
@@ -5103,7 +6034,7 @@
                     <button type="button" id="save-root-notes-btn">Save Root Notes</button>
                     <p id="root-status" aria-live="polite"></p>
                     <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--color-border);">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                             <h4 style="margin:0;">Curated Quranic Roots Lexicon</h4>
                             <span style="font-size:0.74rem; color:var(--color-text-muted);">Tap any root</span>
                         </div>
@@ -5656,7 +6587,7 @@
     <div id="quranGameModal" class="modal game-modal" role="dialog" aria-modal="true" aria-labelledby="gameModalTitle">
         <div class="modal-content game-modal-content">
             <span class="close-button game-close-button" aria-label="Close Game">×</span>
-            <div style="display:flex; justify-content:space-between; align-items:center; padding-right:34px; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-right:34px; margin-bottom:6px;">
                 <h2 id="gameModalTitle" style="margin:0;">Quranic Games</h2>
                 <button type="button" id="toggleGameSfxBtn" class="compact-pill-btn btn-secondary" title="Toggle Synthesized Sound Effects">🔊 SFX: On</button>
             </div>
@@ -5797,7 +6728,14 @@
             <span class="close-button" aria-label="Close">×</span>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-right:28px;">
                 <h3 id="duasModalTitle" style="margin:0;">🤲 Dua Collections (Quranic · Masnoon Adhkar · Hisn al-Hasin)</h3>
-                <span id="duasCountBadge" class="ayah-number" style="font-size:0.78rem;">Showing all Duas</span>
+                <div class="flex-group" style="gap:6px; align-items:center; flex-wrap:wrap;">
+                    <div class="mj-icon-toolbar" role="group" aria-label="Dua text size">
+                        <button type="button" id="mjDuaFontDecBtn" class="mj-icon-btn mj-icon-btn-sm" title="Decrease Dua text size" aria-label="Decrease Dua text size">A-</button>
+                        <button type="button" id="mjDuaFontResetBtn" class="mj-size-pill mj-size-pill-sm" title="Reset Dua text size" aria-label="Reset Dua text size">100%</button>
+                        <button type="button" id="mjDuaFontIncBtn" class="mj-icon-btn mj-icon-btn-sm" title="Increase Dua text size" aria-label="Increase Dua text size">A+</button>
+                    </div>
+                    <span id="duasCountBadge" class="ayah-number" style="font-size:0.78rem;">Showing all Duas</span>
+                </div>
             </div>
             <div class="mj-tabbar" id="duasModalTabs" role="tablist">
                 <button type="button" class="mj-tab active" data-duas-tab="quranic" role="tab">Quranic Duas (81)</button>
@@ -7786,22 +8724,456 @@
         const MJ_DUAS_URL = MJ_BASE + 'duas/duas.json';
         const MJ_MEMORY_LIMIT = 14;
 
+        const MJ_DEFAULT_FONT_REM = 1.35;
+        const MJ_DEFAULT_LINE_HEIGHT = 2.25;
+        const MJ_LINE_HEIGHT_STEPS = [1.85, 2.25, 2.65];
+        const MJ_DEFAULT_DUA_REM = 1.2;
+        const TAFSIR_NOTES_DEFAULT_REM = 1.0;
+        const VALID_APP_SECTIONS = ['quran', 'maktaba', 'tafsir', 'themes', 'roots', 'recitation', 'hifz', 'goals', 'reporting', 'search', 'data'];
+
+        function mjReadJsonStorage(key, fallback) {
+            try {
+                const raw = safeGetStorage(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return parsed == null ? fallback : parsed;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        const mjSavedPos = mjReadJsonStorage('mjLastPosition', null);
         const mjState = {
             manifest: null,
             manifestLoading: null,
             manifestError: '',
-            surah: 1,
-            ayah: 1,
-            showAll: false,
+            surah: (mjSavedPos && mjSavedPos.surah >= 1 && mjSavedPos.surah <= 114) ? parseInt(mjSavedPos.surah, 10) : 1,
+            ayah: (mjSavedPos && mjSavedPos.ayah >= 1) ? parseInt(mjSavedPos.ayah, 10) : 1,
+            showAll: safeGetStorage('mjShowAll') === '1',
             searchQuery: '',
+            highlightQuery: '',
+            searchScope: safeGetStorage('mjSearchScope', 'selected') === 'all' ? 'all' : 'selected',
+            langFilter: safeGetStorage('mjLangFilter', 'all') || 'all',
+            compareMode: safeGetStorage('mjCompareMode') === '1',
+            compareSource: safeGetStorage('mjCompareSource', ''),
+            fontSizeRem: Math.max(0.95, Math.min(2.6, parseFloat(safeGetStorage('mjTafsirFontSizeRem', String(MJ_DEFAULT_FONT_REM))) || MJ_DEFAULT_FONT_REM)),
+            lineHeight: Math.max(1.6, Math.min(2.8, parseFloat(safeGetStorage('mjTafsirLineHeight', String(MJ_DEFAULT_LINE_HEIGHT))) || MJ_DEFAULT_LINE_HEIGHT)),
+            readingWidth: safeGetStorage('mjReadingWidth', 'full') === 'focused' ? 'focused' : 'full',
+            duaFontSizeRem: Math.max(0.9, Math.min(2.2, parseFloat(safeGetStorage('mjDuaFontSizeRem', String(MJ_DEFAULT_DUA_REM))) || MJ_DEFAULT_DUA_REM)),
+            tafsirNotesFontSizeRem: Math.max(0.85, Math.min(1.8, parseFloat(safeGetStorage('tafsirNotesFontSizeRem', String(TAFSIR_NOTES_DEFAULT_REM))) || TAFSIR_NOTES_DEFAULT_REM)),
+            pinnedSources: Array.isArray(mjReadJsonStorage('mjPinnedSources', [])) ? mjReadJsonStorage('mjPinnedSources', []) : [],
+            bookmarks: Array.isArray(mjReadJsonStorage('mjTafsirBookmarks', [])) ? mjReadJsonStorage('mjTafsirBookmarks', []) : [],
+            history: Array.isArray(mjReadJsonStorage('mjReadingHistory', [])) ? mjReadJsonStorage('mjReadingHistory', []) : [],
             renderToken: 0,
             duas: null,
             duasLoading: null,
-            duasTab: 'quranic',
-            duasSection: 'all',
-            hisnChapter: 0
+            duasTab: safeGetStorage('mjDuasTab', 'quranic') || 'quranic',
+            duasSection: safeGetStorage('mjDuasSection', 'all') || 'all',
+            hisnChapter: Math.max(0, parseInt(safeGetStorage('mjHisnChapter', '0'), 10) || 0)
         };
+        let mjAudioEl = null;
+        let mjAudioPlaying = false;
         const mjChunkMemory = new Map();
+
+        function mjSavePosition() {
+            safeSetStorage('mjLastPosition', JSON.stringify({ surah: mjState.surah, ayah: mjState.ayah }));
+        }
+
+        function mjApplyReadingPrefs() {
+            const root = document.documentElement.style;
+            root.setProperty('--mj-tafsir-size', `${mjState.fontSizeRem.toFixed(2)}rem`);
+            root.setProperty('--mj-line-height', String(mjState.lineHeight));
+            const pct = Math.round((mjState.fontSizeRem / MJ_DEFAULT_FONT_REM) * 100);
+            const resetBtn = document.getElementById('mjFontResetBtn');
+            if (resetBtn) resetBtn.textContent = `${pct}%`;
+            const pane = document.getElementById('mjReaderPane');
+            if (pane) pane.classList.toggle('mj-reader-focused', mjState.readingWidth === 'focused');
+            const widthBtn = document.getElementById('mjWidthToggleBtn');
+            if (widthBtn) widthBtn.setAttribute('aria-pressed', mjState.readingWidth === 'focused' ? 'true' : 'false');
+            const compareBtn = document.getElementById('mjCompareToggleBtn');
+            if (compareBtn) compareBtn.setAttribute('aria-pressed', mjState.compareMode ? 'true' : 'false');
+            const compareCol = document.getElementById('mjCompareSelectCol');
+            if (compareCol) compareCol.style.display = mjState.compareMode ? '' : 'none';
+            const allBtn = document.getElementById('mjAllTafsirsBtn');
+            if (allBtn) allBtn.textContent = mjState.showAll ? '🧾 Single Source' : '🧾 All Tafsirs';
+            const scopeBtn = document.getElementById('mjSearchScopeBtn');
+            if (scopeBtn) {
+                scopeBtn.textContent = mjState.searchScope === 'all' ? 'Scope: All' : 'Scope: Source';
+                scopeBtn.classList.toggle('is-active', mjState.searchScope === 'all');
+            }
+            const lhBtn = document.getElementById('mjLineHeightBtn');
+            if (lhBtn) {
+                const label = mjState.lineHeight <= 1.9 ? 'Compact' : (mjState.lineHeight >= 2.6 ? 'Relaxed' : 'Comfortable');
+                lhBtn.title = `Line spacing: ${label} (click to cycle)`;
+            }
+            document.querySelectorAll('#mjLangFilterBar [data-mj-lang]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mjLang === mjState.langFilter);
+            });
+            mjUpdateBookmarksBadge();
+        }
+
+        function mjApplyDuaFontSize() {
+            document.documentElement.style.setProperty('--mj-dua-size', `${mjState.duaFontSizeRem.toFixed(2)}rem`);
+            const resetBtn = document.getElementById('mjDuaFontResetBtn');
+            if (resetBtn) resetBtn.textContent = `${Math.round((mjState.duaFontSizeRem / MJ_DEFAULT_DUA_REM) * 100)}%`;
+        }
+
+        function mjApplyTafsirNotesFontSize() {
+            document.documentElement.style.setProperty('--tafsir-notes-size', `${mjState.tafsirNotesFontSizeRem.toFixed(2)}rem`);
+            const resetBtn = document.getElementById('tafsirNotesFontResetBtn');
+            if (resetBtn) resetBtn.textContent = `${Math.round((mjState.tafsirNotesFontSizeRem / TAFSIR_NOTES_DEFAULT_REM) * 100)}%`;
+        }
+
+        function mjAdjustFontSize(delta) {
+            mjState.fontSizeRem = Math.max(0.95, Math.min(2.6, +(mjState.fontSizeRem + delta).toFixed(2)));
+            safeSetStorage('mjTafsirFontSizeRem', String(mjState.fontSizeRem));
+            mjApplyReadingPrefs();
+        }
+
+        function mjResetFontSize() {
+            mjState.fontSizeRem = MJ_DEFAULT_FONT_REM;
+            safeSetStorage('mjTafsirFontSizeRem', String(mjState.fontSizeRem));
+            mjApplyReadingPrefs();
+        }
+
+        function mjCycleLineHeight() {
+            const idx = MJ_LINE_HEIGHT_STEPS.findIndex(v => Math.abs(v - mjState.lineHeight) < 0.05);
+            mjState.lineHeight = MJ_LINE_HEIGHT_STEPS[(idx + 1) % MJ_LINE_HEIGHT_STEPS.length];
+            safeSetStorage('mjTafsirLineHeight', String(mjState.lineHeight));
+            mjApplyReadingPrefs();
+        }
+
+        function mjStopAudio() {
+            if (mjAudioEl) {
+                mjAudioEl.pause();
+                mjAudioEl.currentTime = 0;
+            }
+            mjAudioPlaying = false;
+            const btn = document.getElementById('mjAudioPlayBtn');
+            if (btn) {
+                btn.setAttribute('aria-pressed', 'false');
+                btn.title = 'Play / stop ayah recitation';
+                btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+            }
+        }
+
+        async function mjToggleAudio() {
+            if (mjAudioPlaying) {
+                mjStopAudio();
+                return;
+            }
+            const selectedQari = document.getElementById('mainQariSelect')?.value || 'Alafasy_128kbps';
+            const sPad = String(mjState.surah).padStart(3, '0');
+            const aPad = String(mjState.ayah).padStart(3, '0');
+            const src = `https://everyayah.com/data/${selectedQari}/${sPad}${aPad}.mp3`;
+            if (!mjAudioEl) {
+                mjAudioEl = new Audio();
+                mjAudioEl.addEventListener('ended', mjStopAudio);
+                mjAudioEl.addEventListener('error', () => {
+                    mjStopAudio();
+                    showToast('Could not play recitation audio offline or for this Ayah.', 'error');
+                });
+            }
+            mjAudioEl.src = src;
+            const btn = document.getElementById('mjAudioPlayBtn');
+            mjAudioPlaying = true;
+            if (btn) {
+                btn.setAttribute('aria-pressed', 'true');
+                btn.title = 'Stop recitation';
+                btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+            }
+            try {
+                await mjAudioEl.play();
+            } catch (err) {
+                mjStopAudio();
+                showToast('Audio playback failed.', 'error');
+            }
+        }
+
+        function mjSyncPinButton() {
+            const btn = document.getElementById('mjPinSourceBtn');
+            const id = document.getElementById('mjSourceSelect')?.value || '';
+            if (!btn) return;
+            const isPinned = !!id && mjState.pinnedSources.includes(id);
+            btn.setAttribute('aria-pressed', isPinned ? 'true' : 'false');
+            btn.title = isPinned ? 'Unpin favorite source' : 'Pin as favorite source';
+        }
+
+        function mjTogglePinSource() {
+            const id = document.getElementById('mjSourceSelect')?.value || '';
+            if (!id) return;
+            const idx = mjState.pinnedSources.indexOf(id);
+            if (idx === -1) {
+                mjState.pinnedSources.unshift(id);
+                if (mjState.pinnedSources.length > 10) mjState.pinnedSources.length = 10;
+                showToast(`Pinned ${mjSourceLabel(id)}.`, 'success');
+            } else {
+                mjState.pinnedSources.splice(idx, 1);
+                showToast(`Unpinned ${mjSourceLabel(id)}.`, 'info');
+            }
+            safeSetStorage('mjPinnedSources', JSON.stringify(mjState.pinnedSources));
+            mjSyncPinButton();
+            mjRenderPinnedBar();
+        }
+
+        function mjRenderPinnedBar() {
+            const bar = document.getElementById('mjPinnedBar');
+            if (!bar) return;
+            const valid = mjState.pinnedSources.filter(id => !mjState.manifest || mjSourceInfo(id));
+            if (!valid.length) {
+                bar.style.display = 'none';
+                bar.innerHTML = '';
+                return;
+            }
+            const active = document.getElementById('mjSourceSelect')?.value || '';
+            bar.style.display = 'flex';
+            bar.innerHTML = '<span class="mj-reader-meta" style="align-self:center; margin-right:2px;">★ Pinned:</span>' +
+                valid.map(id => `<button type="button" class="mj-chip ${id === active ? 'active' : ''}" data-mj-pin-jump="${mjEsc(id)}">${mjEsc(mjSourceLabel(id))}</button>`).join('');
+            bar.querySelectorAll('[data-mj-pin-jump]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.mjPinJump;
+                    const sel = document.getElementById('mjSourceSelect');
+                    if (sel && !sel.querySelector(`option[value="${id}"]`)) {
+                        mjState.langFilter = 'all';
+                        safeSetStorage('mjLangFilter', 'all');
+                        mjFillSourceSelect();
+                        mjApplyReadingPrefs();
+                    }
+                    if (sel) sel.value = id;
+                    safeSetStorage('mjSelectedSource', id);
+                    mjState.showAll = false;
+                    safeSetStorage('mjShowAll', '0');
+                    mjApplyReadingPrefs();
+                    mjRenderAyah();
+                });
+            });
+        }
+
+        function mjIsBookmarked(surah, ayah, sourceId) {
+            return mjState.bookmarks.some(b => b.surah === surah && b.ayah === ayah && b.sourceId === sourceId);
+        }
+
+        function mjUpdateBookmarksBadge() {
+            const badge = document.getElementById('mjBookmarksCountBadge');
+            if (!badge) return;
+            const count = mjState.bookmarks.length;
+            badge.style.display = count > 0 ? 'inline-block' : 'none';
+            badge.textContent = String(count);
+        }
+
+        function mjSyncBookmarkButton(sourceId) {
+            const btn = document.getElementById('mjBookmarkToggleBtn');
+            if (!btn) return;
+            const id = sourceId || document.getElementById('mjSourceSelect')?.value || '';
+            const saved = mjIsBookmarked(mjState.surah, mjState.ayah, id);
+            btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+            btn.title = saved ? 'Remove tafsir bookmark (b)' : 'Bookmark this tafsir (b)';
+        }
+
+        async function mjToggleBookmark() {
+            const sourceId = document.getElementById('mjSourceSelect')?.value || '';
+            const idx = mjState.bookmarks.findIndex(b => b.surah === mjState.surah && b.ayah === mjState.ayah && b.sourceId === sourceId);
+            if (idx !== -1) {
+                mjState.bookmarks.splice(idx, 1);
+                showToast('Removed tafsir bookmark.', 'info');
+            } else {
+                const entry = await mjGetAyahSources(mjState.surah, mjState.ayah).catch(() => null);
+                const rawText = entry && sourceId ? ((sourceId.startsWith('t') ? entry.t?.[sourceId] : entry.f?.[sourceId]) || '') : '';
+                mjState.bookmarks.unshift({
+                    surah: mjState.surah,
+                    ayah: mjState.ayah,
+                    sourceId,
+                    label: `${surahNames[mjState.surah - 1] || 'Surah'} ${mjState.surah}:${mjState.ayah}`,
+                    snippet: rawText.slice(0, 90).replace(/\s+/g, ' ').trim(),
+                    savedAt: Date.now()
+                });
+                if (mjState.bookmarks.length > 60) mjState.bookmarks.length = 60;
+                showToast('Tafsir bookmarked!', 'success');
+            }
+            safeSetStorage('mjTafsirBookmarks', JSON.stringify(mjState.bookmarks));
+            mjSyncBookmarkButton(sourceId);
+            mjUpdateBookmarksBadge();
+            const panel = document.getElementById('mjBookmarksPanel');
+            if (panel && panel.style.display === 'block') mjRenderBookmarksPanel();
+        }
+
+        function mjRenderBookmarksPanel() {
+            const panel = document.getElementById('mjBookmarksPanel');
+            if (!panel) return;
+            if (!mjState.bookmarks.length) {
+                panel.innerHTML = `<div class="mj-saved-panel-head"><strong>★ Saved Tafsir Bookmarks</strong></div><div class="mj-reader-meta">No saved tafsir bookmarks yet. Tap the bookmark icon on any Ayah to save it.</div>`;
+                return;
+            }
+            panel.innerHTML = `
+                <div class="mj-saved-panel-head">
+                    <strong>★ Saved Tafsir Bookmarks (${mjState.bookmarks.length})</strong>
+                    <button type="button" class="compact-pill-btn btn-secondary" id="mjClearBookmarksBtn">Clear All</button>
+                </div>
+                <div class="mj-saved-list">
+                    ${mjState.bookmarks.map((b, i) => `
+                        <div class="mj-saved-item" data-mj-bm-idx="${i}">
+                            <div class="mj-saved-item-main">
+                                <div class="mj-saved-item-title">${mjEsc(b.label || (`Surah ${b.surah}:${b.ayah}`))} · <span class="mj-reader-meta">${mjEsc(mjSourceLabel(b.sourceId))}</span></div>
+                                ${b.snippet ? `<div class="mj-saved-item-sub">${mjEsc(b.snippet)}</div>` : ''}
+                            </div>
+                            <button type="button" class="mj-icon-btn mj-icon-btn-sm" data-mj-bm-del="${i}" aria-label="Remove bookmark" title="Remove">×</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('mjClearBookmarksBtn')?.addEventListener('click', () => {
+                mjState.bookmarks = [];
+                safeSetStorage('mjTafsirBookmarks', '[]');
+                mjUpdateBookmarksBadge();
+                mjSyncBookmarkButton();
+                mjRenderBookmarksPanel();
+            });
+            panel.querySelectorAll('[data-mj-bm-del]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const i = parseInt(btn.dataset.mjBmDel, 10);
+                    mjState.bookmarks.splice(i, 1);
+                    safeSetStorage('mjTafsirBookmarks', JSON.stringify(mjState.bookmarks));
+                    mjUpdateBookmarksBadge();
+                    mjSyncBookmarkButton();
+                    mjRenderBookmarksPanel();
+                });
+            });
+            panel.querySelectorAll('[data-mj-bm-idx]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const b = mjState.bookmarks[parseInt(el.dataset.mjBmIdx, 10)];
+                    if (!b) return;
+                    mjState.langFilter = 'all';
+                    safeSetStorage('mjLangFilter', 'all');
+                    mjFillSourceSelect();
+                    if (b.sourceId) {
+                        const sel = document.getElementById('mjSourceSelect');
+                        if (sel) sel.value = b.sourceId;
+                        safeSetStorage('mjSelectedSource', b.sourceId);
+                    }
+                    mjState.showAll = false;
+                    safeSetStorage('mjShowAll', '0');
+                    panel.style.display = 'none';
+                    document.getElementById('mjBookmarksDrawerBtn')?.setAttribute('aria-expanded', 'false');
+                    mjEnterHub(b.surah, b.ayah);
+                });
+            });
+        }
+
+        function mjRecordHistory(surah, ayah, sourceId) {
+            const filtered = mjState.history.filter(h => !(h.surah === surah && h.ayah === ayah));
+            filtered.unshift({ surah, ayah, sourceId: sourceId || '', visitedAt: Date.now() });
+            if (filtered.length > 14) filtered.length = 14;
+            mjState.history = filtered;
+            safeSetStorage('mjReadingHistory', JSON.stringify(filtered));
+        }
+
+        function mjRenderHistoryPanel() {
+            const panel = document.getElementById('mjHistoryPanel');
+            if (!panel) return;
+            if (!mjState.history.length) {
+                panel.innerHTML = `<div class="mj-saved-panel-head"><strong>↺ Recent Reading History</strong></div><div class="mj-reader-meta">Your recently opened tafsir ayahs will appear here.</div>`;
+                return;
+            }
+            panel.innerHTML = `
+                <div class="mj-saved-panel-head">
+                    <strong>↺ Recent Reading History (${mjState.history.length})</strong>
+                    <button type="button" class="compact-pill-btn btn-secondary" id="mjClearHistoryBtn">Clear</button>
+                </div>
+                <div class="mj-saved-list">
+                    ${mjState.history.map((h, i) => `
+                        <div class="mj-saved-item" data-mj-hist-idx="${i}">
+                            <div class="mj-saved-item-main">
+                                <div class="mj-saved-item-title">${mjEsc((surahNames[h.surah - 1] || 'Surah') + ' ' + h.surah + ':' + h.ayah)}</div>
+                                <div class="mj-saved-item-sub">${h.sourceId ? mjEsc(mjSourceLabel(h.sourceId)) : 'Tafsir Hub'}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('mjClearHistoryBtn')?.addEventListener('click', () => {
+                mjState.history = [];
+                safeSetStorage('mjReadingHistory', '[]');
+                mjRenderHistoryPanel();
+            });
+            panel.querySelectorAll('[data-mj-hist-idx]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const h = mjState.history[parseInt(el.dataset.mjHistIdx, 10)];
+                    if (!h) return;
+                    if (h.sourceId) {
+                        const sel = document.getElementById('mjSourceSelect');
+                        if (sel && sel.querySelector(`option[value="${h.sourceId}"]`)) {
+                            sel.value = h.sourceId;
+                            safeSetStorage('mjSelectedSource', h.sourceId);
+                        }
+                    }
+                    panel.style.display = 'none';
+                    document.getElementById('mjHistoryDrawerBtn')?.setAttribute('aria-expanded', 'false');
+                    mjEnterHub(h.surah, h.ayah);
+                });
+            });
+        }
+
+        async function mjQuoteToPersonalTafsir(sourceId) {
+            const entry = await mjGetAyahSources(mjState.surah, mjState.ayah).catch(() => null);
+            const id = sourceId || document.getElementById('mjSourceSelect')?.value || '';
+            const text = entry && id ? ((id.startsWith('t') ? entry.t?.[id] : entry.f?.[id]) || '') : '';
+            if (!text) {
+                showToast('No tafsir text available to quote.', 'info');
+                return;
+            }
+            const ref = `${surahNames[mjState.surah - 1] || 'Surah'} ${mjState.surah}:${mjState.ayah}`;
+            await loadAyah(mjState.surah, mjState.ayah);
+            showSection('tafsir');
+            const notes = document.getElementById('tafsir-notes');
+            if (notes) {
+                const excerpt = text.length > 900 ? text.slice(0, 900) + '…' : text;
+                const block = `\n\n[${mjSourceLabel(id)} — ${ref}]\n${excerpt}\n`;
+                notes.value = (notes.value ? notes.value.trimEnd() : '') + block;
+                notes.focus();
+                notes.scrollTop = notes.scrollHeight;
+            }
+            showToast('Quoted into Personal Tafsir Builder.', 'success');
+        }
+
+        async function mjShareSourceText(sourceId) {
+            const entry = await mjGetAyahSources(mjState.surah, mjState.ayah).catch(() => null);
+            const id = sourceId || document.getElementById('mjSourceSelect')?.value || '';
+            const text = entry && id ? ((id.startsWith('t') ? entry.t?.[id] : entry.f?.[id]) || '') : '';
+            if (!text) {
+                showToast('Nothing to share for this source.', 'info');
+                return;
+            }
+            const title = `${mjSourceLabel(id)} — Quran ${mjState.surah}:${mjState.ayah}`;
+            const fullText = `${text}\n\n— ${title} (${surahNames[mjState.surah - 1] || ''})`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title, text: fullText });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+            await mjCopyText(fullText);
+        }
+
+        async function mjPrintSourceText(sourceId) {
+            const id = sourceId || document.getElementById('mjSourceSelect')?.value || '';
+            const quran = await getOrSynthesizeAyahRecord(mjState.surah, mjState.ayah);
+            const entry = await mjGetAyahSources(mjState.surah, mjState.ayah).catch(() => null);
+            const text = entry && id ? ((id.startsWith('t') ? entry.t?.[id] : entry.f?.[id]) || '') : '';
+            const dir = mjSourceDir(id);
+            const ref = `${surahNames[mjState.surah - 1] || 'Surah'} ${mjState.surah}:${mjState.ayah}`;
+            const win = window.open('', '_blank', 'width=820,height=700');
+            if (!win) {
+                showToast('Allow popups to print this tafsir.', 'info');
+                return;
+            }
+            win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${mjEsc(ref)} — ${mjEsc(mjSourceLabel(id))}</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:28px auto;padding:0 20px;color:#0f172a;line-height:1.8;}h1{font-size:1.25rem;margin-bottom:4px;}h2{font-size:0.95rem;color:#475569;margin-top:0;}.ar{font-family:'Scheherazade New','Amiri',serif;font-size:1.9rem;line-height:2.2;direction:rtl;text-align:right;margin:16px 0;padding:12px;background:#f8fafc;border-radius:10px;}.tf{font-size:${mjState.fontSizeRem}rem;line-height:${mjState.lineHeight};white-space:pre-wrap;${dir === 'rtl' ? "font-family:'Noto Nastaliq Urdu',serif;direction:rtl;text-align:right;" : ''}}</style></head><body><h1>${mjEsc(ref)}</h1><h2>${mjEsc(mjSourceLabel(id))}</h2><div class="ar">${mjEsc(quran.arabic || '')}</div><div class="tf">${mjEsc(text || 'No text available.')}</div></body></html>`);
+            win.document.close();
+            win.focus();
+            setTimeout(() => win.print(), 250);
+        }
 
         function mjEsc(text) {
             return String(text == null ? '' : text)
@@ -7852,7 +9224,10 @@
                     mjState.manifestLoading = null;
                     mjUpdateBannerBadge();
                     mjFillSourceSelect();
+                    mjFillCompareSelect();
+                    mjRenderPinnedBar();
                     mjAppendTranslationsToSelect();
+                    mjApplyReadingPrefs();
                     return manifest;
                 })
                 .catch(err => {
@@ -7965,17 +9340,26 @@
             sel.value = Math.min(Math.max(previous, 1), total);
         }
 
+        function mjMatchesLangFilter(src) {
+            if (!mjState.langFilter || mjState.langFilter === 'all') return true;
+            const lang = String(src.language || '').toLowerCase();
+            return lang === mjState.langFilter || lang.startsWith(mjState.langFilter + '-');
+        }
+
         function mjFillSourceSelect() {
             const sel = document.getElementById('mjSourceSelect');
             if (!sel || !mjState.manifest) return;
             const current = sel.value || safeGetStorage('mjSelectedSource', mjState.manifest.defaultTafsir);
+            const allSources = mjState.manifest.sources || [];
+            const filtered = allSources.filter(mjMatchesLangFilter);
+            const pool = filtered.length ? filtered : allSources;
             sel.innerHTML = '';
             const groups = [
-                { kind: 'tafsir', label: 'Tafsirs (30 books)' },
-                { kind: 'translation', label: 'Translations (25 books)' }
+                { kind: 'tafsir', label: `Tafsirs (${pool.filter(s => s.kind === 'tafsir').length})` },
+                { kind: 'translation', label: `Translations (${pool.filter(s => s.kind === 'translation').length})` }
             ];
             groups.forEach(group => {
-                const items = (mjState.manifest.sources || []).filter(s => s.kind === group.kind);
+                const items = pool.filter(s => s.kind === group.kind);
                 if (!items.length) return;
                 const optgroup = document.createElement('optgroup');
                 optgroup.label = group.label;
@@ -7988,8 +9372,45 @@
                 });
                 sel.appendChild(optgroup);
             });
-            sel.value = (mjSourceInfo(current) ? current : mjState.manifest.defaultTafsir);
+            const hasCurrent = pool.some(s => s.id === current);
+            sel.value = hasCurrent ? current : (pool.some(s => s.id === mjState.manifest.defaultTafsir) ? mjState.manifest.defaultTafsir : (pool[0]?.id || ''));
             if (!sel.value && sel.options.length) sel.selectedIndex = 0;
+            mjSyncPinButton();
+            mjRenderPinnedBar();
+        }
+
+        function mjFillCompareSelect() {
+            const sel = document.getElementById('mjCompareSelect');
+            if (!sel || !mjState.manifest) return;
+            const current = sel.value || mjState.compareSource || '';
+            const allSources = mjState.manifest.sources || [];
+            sel.innerHTML = '';
+            const groups = [
+                { kind: 'tafsir', label: `Tafsirs (${allSources.filter(s => s.kind === 'tafsir').length})` },
+                { kind: 'translation', label: `Translations (${allSources.filter(s => s.kind === 'translation').length})` }
+            ];
+            groups.forEach(group => {
+                const items = allSources.filter(s => s.kind === group.kind);
+                if (!items.length) return;
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = group.label;
+                items.forEach(src => {
+                    const opt = document.createElement('option');
+                    opt.value = src.id;
+                    opt.textContent = src.label;
+                    optgroup.appendChild(opt);
+                });
+                sel.appendChild(optgroup);
+            });
+            if (current && mjSourceInfo(current)) {
+                sel.value = current;
+            } else {
+                const fallback = allSources.find(s => s.id !== document.getElementById('mjSourceSelect')?.value) || allSources[0];
+                if (fallback) {
+                    sel.value = fallback.id;
+                    mjState.compareSource = fallback.id;
+                }
+            }
         }
 
         function mjAppendTranslationsToSelect() {
@@ -8043,16 +9464,22 @@
         }
 
         function mjEnterHub(surah, ayah) {
-            const s = Math.max(1, Math.min(114, parseInt(surah, 10) || currentSurah || 1));
-            const a = Math.max(1, Math.min(surahAyahCounts[s] || 7, parseInt(ayah, 10) || currentAyah || 1));
+            const hasExplicit = typeof surah === 'number' && !isNaN(surah);
+            const fallbackS = mjState.surah || currentSurah || 1;
+            const fallbackA = mjState.ayah || currentAyah || 1;
+            const s = Math.max(1, Math.min(114, hasExplicit ? parseInt(surah, 10) : fallbackS));
+            const a = Math.max(1, Math.min(surahAyahCounts[s] || 7, hasExplicit ? (parseInt(ayah, 10) || 1) : fallbackA));
             mjState.surah = s;
             mjState.ayah = a;
+            mjSavePosition();
+            mjStopAudio();
             mjFillSurahSelect();
             const surahSel = document.getElementById('mjSurahSelect');
             if (surahSel) surahSel.value = s;
             mjFillAyahSelect(s);
             const ayahSel = document.getElementById('mjAyahSelect');
             if (ayahSel) ayahSel.value = a;
+            mjApplyReadingPrefs();
             mjHideSearchPanel();
             mjRenderAyah();
         }
@@ -8072,7 +9499,7 @@
             const surah = mjState.surah;
             const ayah = mjState.ayah;
             const ref = `${surahNames[surah - 1] || 'Surah'} ${surah}:${ayah}`;
-            const sourceId = document.getElementById('mjSourceSelect')?.value
+            let activeSourceId = document.getElementById('mjSourceSelect')?.value
                 || safeGetStorage('mjSelectedSource', mjState.manifest ? mjState.manifest.defaultTafsir : 'f3023');
 
             let manifest;
@@ -8146,16 +9573,41 @@
             const availableTafsirs = Object.keys(tafsirs).sort((a, b) => mjOrderOf(a) - mjOrderOf(b));
             const availableTranslations = Object.keys(translations);
 
-            if (sourceId.startsWith('f') && !tafsirs[sourceId] && availableTafsirs.length) {
-                // fall back to the first available tafsir
-                const fallback = availableTafsirs[0];
+            if (activeSourceId.startsWith('f') && !tafsirs[activeSourceId] && availableTafsirs.length) {
+                activeSourceId = availableTafsirs[0];
                 const sel = document.getElementById('mjSourceSelect');
-                if (sel) sel.value = fallback;
+                if (sel && sel.querySelector(`option[value="${activeSourceId}"]`)) sel.value = activeSourceId;
+            } else if (activeSourceId.startsWith('t') && !translations[activeSourceId] && availableTranslations.length) {
+                activeSourceId = availableTranslations[0];
+                const sel = document.getElementById('mjSourceSelect');
+                if (sel && sel.querySelector(`option[value="${activeSourceId}"]`)) sel.value = activeSourceId;
             }
 
-            const info = mjSourceInfo(sourceId);
-            const isTranslation = sourceId.startsWith('t');
-            const bodyText = isTranslation ? translations[sourceId] : tafsirs[sourceId];
+            mjSyncPinButton();
+            mjSyncBookmarkButton(activeSourceId);
+            mjRenderPinnedBar();
+            mjRecordHistory(surah, ayah, activeSourceId);
+            mjSavePosition();
+
+            const info = mjSourceInfo(activeSourceId);
+            const isTranslation = activeSourceId.startsWith('t');
+            const bodyText = isTranslation ? translations[activeSourceId] : tafsirs[activeSourceId];
+            const renderBodyWithHighlight = (txt) => {
+                if (!txt) return '';
+                const base = mjTextToParagraphs(txt);
+                if (!mjState.highlightQuery) return base;
+                const normQ = mjNormalize(mjState.highlightQuery);
+                if (normQ.length < 2) return base;
+                const words = normQ.split(' ').filter(w => w.length > 2).slice(0, 4);
+                let out = base;
+                words.forEach(word => {
+                    try {
+                        const pattern = new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'gi');
+                        out = out.replace(pattern, '<mark>$1</mark>');
+                    } catch (err) {}
+                });
+                return out;
+            };
 
             const chips = [];
             if (availableTafsirs.length) {
@@ -8166,12 +9618,29 @@
             }
             const topTafsirs = availableTafsirs.slice(0, 6).map(id => {
                 const label = mjEsc(mjSourceLabel(id));
-                return `<button type="button" class="mj-chip ${id === sourceId ? 'active' : ''}" data-mj-source="${id}">${label}</button>`;
+                return `<button type="button" class="mj-chip ${id === activeSourceId ? 'active' : ''}" data-mj-source="${id}">${label}</button>`;
             }).join('');
             const topTranslations = availableTranslations.slice(0, 5).map(id => {
                 const label = mjEsc(mjSourceLabel(id));
-                return `<button type="button" class="mj-chip ${id === sourceId ? 'active' : ''}" data-mj-source="${id}">${label}</button>`;
+                return `<button type="button" class="mj-chip ${id === activeSourceId ? 'active' : ''}" data-mj-source="${id}">${label}</button>`;
             }).join('');
+
+            const buildActionIcons = (srcId, prefix) => `
+                <div class="mj-icon-toolbar">
+                    <button type="button" class="mj-icon-btn mj-icon-btn-sm" data-mj-act-copy="${srcId}" id="${prefix}CopyBtn" title="Copy tafsir text" aria-label="Copy tafsir text">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                    <button type="button" class="mj-icon-btn mj-icon-btn-sm" data-mj-act-quote="${srcId}" id="${prefix}QuoteBtn" title="Send quote to Personal Tafsir" aria-label="Send quote to Personal Tafsir">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M15 4l5 5-9 9H6v-5z"/></svg>
+                    </button>
+                    <button type="button" class="mj-icon-btn mj-icon-btn-sm" data-mj-act-share="${srcId}" id="${prefix}ShareBtn" title="Share tafsir" aria-label="Share tafsir">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+                    </button>
+                    <button type="button" class="mj-icon-btn mj-icon-btn-sm" data-mj-act-print="${srcId}" id="${prefix}PrintBtn" title="Print tafsir" aria-label="Print tafsir">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+                    </button>
+                </div>
+            `;
 
             if (mjState.showAll) {
                 const blocks = [...availableTafsirs.map(id => ({ id, kind: 'tafsir' })),
@@ -8180,9 +9649,9 @@
                     .map(item => {
                         const src = mjSourceInfo(item.id) || { label: item.id, title: '', author: '', language: 'ur' };
                         const text = item.kind === 'tafsir' ? tafsirs[item.id] : translations[item.id];
-                        return `<details class="mj-source-block" ${item.id === sourceId ? 'open' : ''}>
+                        return `<details class="mj-source-block" ${item.id === activeSourceId ? 'open' : ''}>
                             <summary>${mjEsc(src.label)} <span class="mj-reader-meta">· ${item.kind === 'tafsir' ? 'Tafsir' : 'Translation'}${src.author ? ' · ' + mjEsc(src.author) : ''}</span></summary>
-                            <div class="mj-source-body" dir="${mjSourceDir(item.id)}">${mjTextToParagraphs(text)}</div>
+                            <div class="mj-source-body" dir="${mjSourceDir(item.id)}">${renderBodyWithHighlight(text)}</div>
                         </details>`;
                     }).join('');
                 pane.innerHTML = `
@@ -8197,40 +9666,85 @@
                 `;
                 document.getElementById('mjSingleSourceBtn')?.addEventListener('click', () => {
                     mjState.showAll = false;
+                    safeSetStorage('mjShowAll', '0');
+                    mjApplyReadingPrefs();
                     mjRenderAyah();
                 });
-            } else {
-                const bodyHTML = bodyText
-                    ? mjTextToParagraphs(bodyText)
-                    : `<div class="mj-empty">This source has no text for ${mjEsc(ref)}.<br><small>Pick another tafsir below.</small></div>`;
-                pane.innerHTML = `
-                    <div class="mj-reader-head">
-                        <div>
-                            <div class="mj-reader-source">${mjEsc(info ? info.title : sourceId)}</div>
-                            <div class="mj-reader-meta">
-                                ${info && info.author ? mjEsc(info.author) + ' · ' : ''}${isTranslation ? 'Translation' : 'Tafsir'}${info && info.language ? ' · ' + mjEsc(info.language) : ''}
+            } else if (mjState.compareMode) {
+                mjFillCompareSelect();
+                const cmpId = document.getElementById('mjCompareSelect')?.value || mjState.compareSource || availableTafsirs.find(id => id !== activeSourceId) || activeSourceId;
+                const cmpInfo = mjSourceInfo(cmpId);
+                const cmpIsTrans = cmpId.startsWith('t');
+                const cmpText = cmpIsTrans ? translations[cmpId] : tafsirs[cmpId];
+                const renderCol = (srcId, srcInfo, srcText, isTr, prefix) => `
+                    <div class="mj-compare-col">
+                        <div class="mj-reader-head">
+                            <div>
+                                <div class="mj-reader-source">${mjEsc(srcInfo ? srcInfo.title : srcId)}</div>
+                                <div class="mj-reader-meta">${srcInfo && srcInfo.author ? mjEsc(srcInfo.author) + ' · ' : ''}${isTr ? 'Translation' : 'Tafsir'}${srcInfo && srcInfo.language ? ' · ' + mjEsc(srcInfo.language) : ''}</div>
                             </div>
+                            ${buildActionIcons(srcId, prefix)}
                         </div>
-                        <div class="flex-group" style="gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="compact-pill-btn btn-secondary" id="mjCopySourceBtn">📋 Copy</button>
-                        </div>
+                        <div class="mj-reader-body" dir="${mjSourceDir(srcId)}" lang="${srcInfo ? mjEsc(srcInfo.language) : 'ur'}">${srcText ? renderBodyWithHighlight(srcText) : `<div class="mj-empty">No text for ${mjEsc(ref)}.</div>`}</div>
                     </div>
-                    <div class="mj-reader-body" dir="${mjSourceDir(sourceId)}" lang="${info ? mjEsc(info.language) : 'ur'}">${bodyHTML}</div>
+                `;
+                pane.innerHTML = `
+                    <div class="mj-compare-grid">
+                        ${renderCol(activeSourceId, info, bodyText, isTranslation, 'mjCmpA')}
+                        ${renderCol(cmpId, cmpInfo, cmpText, cmpIsTrans, 'mjCmpB')}
+                    </div>
                     <div class="mj-chips">${topTafsirs}</div>
                     ${topTranslations ? `<div class="mj-chips">${topTranslations}</div>` : ''}
                     <div class="mj-chips">${chips.join('')}</div>
                 `;
-                document.getElementById('mjCopySourceBtn')?.addEventListener('click', () => mjCopySourceText());
-                pane.querySelectorAll('[data-mj-source]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const id = btn.dataset.mjSource;
-                        const sel = document.getElementById('mjSourceSelect');
-                        if (sel) sel.value = id;
-                        safeSetStorage('mjSelectedSource', id);
-                        mjRenderAyah();
-                    });
-                });
+            } else {
+                const bodyHTML = bodyText
+                    ? renderBodyWithHighlight(bodyText)
+                    : `<div class="mj-empty">This source has no text for ${mjEsc(ref)}.<br><small>Pick another tafsir below.</small></div>`;
+                pane.innerHTML = `
+                    <div class="mj-reader-head">
+                        <div>
+                            <div class="mj-reader-source">${mjEsc(info ? info.title : activeSourceId)}</div>
+                            <div class="mj-reader-meta">
+                                ${info && info.author ? mjEsc(info.author) + ' · ' : ''}${isTranslation ? 'Translation' : 'Tafsir'}${info && info.language ? ' · ' + mjEsc(info.language) : ''}
+                            </div>
+                        </div>
+                        ${buildActionIcons(activeSourceId, 'mjMain')}
+                    </div>
+                    <div class="mj-reader-body" dir="${mjSourceDir(activeSourceId)}" lang="${info ? mjEsc(info.language) : 'ur'}">${bodyHTML}</div>
+                    <div class="mj-chips">${topTafsirs}</div>
+                    ${topTranslations ? `<div class="mj-chips">${topTranslations}</div>` : ''}
+                    <div class="mj-chips">${chips.join('')}</div>
+                `;
             }
+
+            pane.querySelectorAll('[data-mj-act-copy]').forEach(btn => {
+                btn.addEventListener('click', () => mjCopySourceText(btn.dataset.mjActCopy));
+            });
+            pane.querySelectorAll('[data-mj-act-quote]').forEach(btn => {
+                btn.addEventListener('click', () => mjQuoteToPersonalTafsir(btn.dataset.mjActQuote));
+            });
+            pane.querySelectorAll('[data-mj-act-share]').forEach(btn => {
+                btn.addEventListener('click', () => mjShareSourceText(btn.dataset.mjActShare));
+            });
+            pane.querySelectorAll('[data-mj-act-print]').forEach(btn => {
+                btn.addEventListener('click', () => mjPrintSourceText(btn.dataset.mjActPrint));
+            });
+            pane.querySelectorAll('[data-mj-source]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.mjSource;
+                    const sel = document.getElementById('mjSourceSelect');
+                    if (sel && !sel.querySelector(`option[value="${id}"]`)) {
+                        mjState.langFilter = 'all';
+                        safeSetStorage('mjLangFilter', 'all');
+                        mjFillSourceSelect();
+                        mjApplyReadingPrefs();
+                    }
+                    if (sel) sel.value = id;
+                    safeSetStorage('mjSelectedSource', id);
+                    mjRenderAyah();
+                });
+            });
         }
 
         function mjOrderOf(sourceId) {
@@ -8259,8 +9773,8 @@
             await mjCopyText(parts.join(''));
         }
 
-        async function mjCopySourceText() {
-            const selected = document.getElementById('mjSourceSelect')?.value;
+        async function mjCopySourceText(sourceId) {
+            const selected = sourceId || document.getElementById('mjSourceSelect')?.value;
             const entry = await mjGetAyahSources(mjState.surah, mjState.ayah).catch(() => null);
             if (!entry || !selected) return;
             const text = (selected.startsWith('t') ? entry.t && entry.t[selected] : entry.f && entry.f[selected]) || '';
@@ -8316,7 +9830,7 @@
             if (clearBtn) clearBtn.style.display = 'inline-flex';
 
             const selected = document.getElementById('mjSourceSelect')?.value || '';
-            const searchAll = mjState.showAll || !selected;
+            const searchAll = mjState.searchScope === 'all' || mjState.showAll || !selected;
             const normQuery = mjNormalize(query);
             const results = [];
             const MAX_RESULTS = 150;
@@ -8380,9 +9894,12 @@
                     const sel = document.getElementById('mjSourceSelect');
                     if (sel) sel.value = r.id;
                     mjState.ayah = r.ayah;
+                    mjState.highlightQuery = query;
                     const ayahSel = document.getElementById('mjAyahSelect');
                     if (ayahSel) ayahSel.value = r.ayah;
                     mjState.showAll = false;
+                    safeSetStorage('mjShowAll', '0');
+                    mjApplyReadingPrefs();
                     mjRenderAyah();
                     panel.scrollTop = 0;
                     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -8489,7 +10006,8 @@
 
         function mjSetDuasTab(tab) {
             mjState.duasTab = tab;
-            mjState.duasSection = 'all';
+            safeSetStorage('mjDuasTab', tab);
+            mjState.duasSection = safeGetStorage('mjDuasSection', 'all') || 'all';
             document.querySelectorAll('#duasModalTabs .mj-tab').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.duasTab === tab);
             });
@@ -8574,6 +10092,7 @@
                 pane.querySelectorAll('[data-mj-section]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         mjState.duasSection = btn.dataset.mjSection;
+                        safeSetStorage('mjDuasSection', mjState.duasSection);
                         mjRenderDuasPane();
                     });
                 });
@@ -8618,15 +10137,18 @@
             pane.querySelectorAll('[data-mj-chapter]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     mjState.hisnChapter = parseInt(btn.dataset.mjChapter, 10) || 0;
+                    safeSetStorage('mjHisnChapter', String(mjState.hisnChapter));
                     mjRenderDuasPane();
                 });
             });
             document.getElementById('mjHisnPrev')?.addEventListener('click', () => {
                 mjState.hisnChapter = Math.max(0, chapterIndex - 1);
+                safeSetStorage('mjHisnChapter', String(mjState.hisnChapter));
                 mjRenderDuasPane();
             });
             document.getElementById('mjHisnNext')?.addEventListener('click', () => {
                 mjState.hisnChapter = Math.min(toc.length - 1, chapterIndex + 1);
+                safeSetStorage('mjHisnChapter', String(mjState.hisnChapter));
                 mjRenderDuasPane();
             });
         }
@@ -8671,12 +10193,12 @@
                 const targetLeft = Math.max(0, Math.min(navEl.scrollWidth - navEl.clientWidth, itemCenterRelative - (navEl.clientWidth / 2)));
                 navEl.scrollTo({ left: targetLeft, behavior });
             } else {
-                const containerRect = sidebar.getBoundingClientRect();
+                const containerRect = navEl.getBoundingClientRect();
                 const itemRect = item.getBoundingClientRect();
                 if (!containerRect.height || !itemRect.height) return;
-                const itemCenterRelative = (itemRect.top - containerRect.top) + sidebar.scrollTop + (itemRect.height / 2);
-                const targetTop = Math.max(0, Math.min(sidebar.scrollHeight - sidebar.clientHeight, itemCenterRelative - (sidebar.clientHeight / 2)));
-                sidebar.scrollTo({ top: targetTop, behavior });
+                const itemCenterRelative = (itemRect.top - containerRect.top) + navEl.scrollTop + (itemRect.height / 2);
+                const targetTop = Math.max(0, Math.min(navEl.scrollHeight - navEl.clientHeight, itemCenterRelative - (navEl.clientHeight / 2)));
+                navEl.scrollTo({ top: targetTop, behavior });
             }
         }
 
@@ -8780,6 +10302,10 @@
             });
 
             document.body.dataset.activeSection = sectionId;
+            if (VALID_APP_SECTIONS.includes(sectionId)) {
+                safeSetStorage('lastActiveSection', sectionId);
+            }
+            if (sectionId !== 'maktaba') mjStopAudio();
             document.body.classList.remove('nav-hidden');
             closeWordInspectorSheet();
 
@@ -8818,7 +10344,7 @@
                 updateOfflineCorpusStatsBadge();
                 mjUpdateCacheBadge();
             } else if (sectionId === 'maktaba') {
-                mjEnterHub(currentSurah, currentAyah);
+                mjEnterHub();
             } else if (sectionId === 'roots' && rootNetwork && typeof rootNetwork.fit === 'function') {
                 setTimeout(() => rootNetwork.fit(), 100);
             }
@@ -15324,6 +16850,11 @@
                 safeSetStorage('viewerCustomFontSizeRem', String(viewerCustomFontSizeRem));
                 document.documentElement.style.setProperty('--viewer-arabic-size', `${viewerCustomFontSizeRem}rem`);
             });
+            document.getElementById('resetArabicFontBtn')?.addEventListener('click', () => {
+                viewerCustomFontSizeRem = 2.1;
+                safeSetStorage('viewerCustomFontSizeRem', String(viewerCustomFontSizeRem));
+                document.documentElement.style.setProperty('--viewer-arabic-size', `${viewerCustomFontSizeRem}rem`);
+            });
             document.getElementById('increaseArabicFontBtn')?.addEventListener('click', () => {
                 viewerCustomFontSizeRem = Math.min(3.6, +(viewerCustomFontSizeRem + 0.2).toFixed(1));
                 safeSetStorage('viewerCustomFontSizeRem', String(viewerCustomFontSizeRem));
@@ -15343,20 +16874,39 @@
             document.getElementById('openMaktabaHubBtn')?.addEventListener('click', () => {
                 openMaktabaHub(currentSurah, currentAyah);
             });
-            document.getElementById('openDuasModalBtn')?.addEventListener('click', () => {                const catEl = document.getElementById('duasCategoryFilter');
+            document.getElementById('openDuasModalBtn')?.addEventListener('click', () => {
+                const catEl = document.getElementById('duasCategoryFilter');
                 const searchEl = document.getElementById('duasSearchInput');
-                if (catEl) catEl.value = 'all';
-                if (searchEl) searchEl.value = '';
-                mjState.hisnChapter = 0;
-                renderQuranicDuasModal('all', '');
-                mjSetDuasTab('quranic');
+                const savedCat = safeGetStorage('duasCategoryFilter', 'all') || 'all';
+                const savedSearch = safeGetStorage('duasSearchInput', '') || '';
+                if (catEl) catEl.value = savedCat;
+                if (searchEl) searchEl.value = savedSearch;
+                mjApplyDuaFontSize();
+                mjSetDuasTab(mjState.duasTab || 'quranic');
                 document.getElementById('quranicDuasModal').style.display = 'flex';
             });
+            document.getElementById('mjDuaFontDecBtn')?.addEventListener('click', () => {
+                mjState.duaFontSizeRem = Math.max(0.9, +(mjState.duaFontSizeRem - 0.15).toFixed(2));
+                safeSetStorage('mjDuaFontSizeRem', String(mjState.duaFontSizeRem));
+                mjApplyDuaFontSize();
+            });
+            document.getElementById('mjDuaFontResetBtn')?.addEventListener('click', () => {
+                mjState.duaFontSizeRem = MJ_DEFAULT_DUA_REM;
+                safeSetStorage('mjDuaFontSizeRem', String(mjState.duaFontSizeRem));
+                mjApplyDuaFontSize();
+            });
+            document.getElementById('mjDuaFontIncBtn')?.addEventListener('click', () => {
+                mjState.duaFontSizeRem = Math.min(2.2, +(mjState.duaFontSizeRem + 0.15).toFixed(2));
+                safeSetStorage('mjDuaFontSizeRem', String(mjState.duaFontSizeRem));
+                mjApplyDuaFontSize();
+            });
             document.getElementById('duasCategoryFilter')?.addEventListener('change', (e) => {
+                safeSetStorage('duasCategoryFilter', e.target.value);
                 const q = document.getElementById('duasSearchInput')?.value || '';
                 renderQuranicDuasModal(e.target.value, q);
             });
             document.getElementById('duasSearchInput')?.addEventListener('input', (e) => {
+                safeSetStorage('duasSearchInput', e.target.value);
                 if (mjState.duasTab !== 'quranic') {
                     mjRenderDuasPane();
                     return;
@@ -15365,14 +16915,23 @@
                 renderQuranicDuasModal(cat, e.target.value);
             });
             document.querySelectorAll('#duasModalTabs .mj-tab').forEach(btn => {
-                btn.addEventListener('click', () => mjSetDuasTab(btn.dataset.duasTab));
+                btn.addEventListener('click', () => {
+                    mjState.duasSection = 'all';
+                    safeSetStorage('mjDuasSection', 'all');
+                    mjSetDuasTab(btn.dataset.duasTab);
+                });
             });
 
-            // Maktaba Tafsir Hub controls
+            mjApplyReadingPrefs();
+            mjApplyDuaFontSize();
+            mjApplyTafsirNotesFontSize();
             document.getElementById('mjSurahSelect')?.addEventListener('change', (e) => {
                 const s = parseInt(e.target.value, 10) || 1;
                 mjState.surah = s;
                 mjState.ayah = 1;
+                mjState.highlightQuery = '';
+                mjSavePosition();
+                mjStopAudio();
                 mjHideSearchPanel();
                 mjFillAyahSelect(s);
                 const ayahSel = document.getElementById('mjAyahSelect');
@@ -15381,12 +16940,81 @@
             });
             document.getElementById('mjAyahSelect')?.addEventListener('change', (e) => {
                 mjState.ayah = parseInt(e.target.value, 10) || 1;
+                mjState.highlightQuery = '';
+                mjSavePosition();
+                mjStopAudio();
                 mjHideSearchPanel();
                 mjRenderAyah();
             });
             document.getElementById('mjSourceSelect')?.addEventListener('change', (e) => {
                 safeSetStorage('mjSelectedSource', e.target.value);
+                mjSyncPinButton();
+                mjSyncBookmarkButton(e.target.value);
+                mjRenderPinnedBar();
                 mjRenderAyah();
+            });
+            document.getElementById('mjCompareSelect')?.addEventListener('change', (e) => {
+                mjState.compareSource = e.target.value;
+                safeSetStorage('mjCompareSource', e.target.value);
+                mjRenderAyah();
+            });
+            document.getElementById('mjPinSourceBtn')?.addEventListener('click', mjTogglePinSource);
+            document.getElementById('mjFontDecBtn')?.addEventListener('click', () => mjAdjustFontSize(-0.15));
+            document.getElementById('mjFontResetBtn')?.addEventListener('click', mjResetFontSize);
+            document.getElementById('mjFontIncBtn')?.addEventListener('click', () => mjAdjustFontSize(0.15));
+            document.getElementById('mjLineHeightBtn')?.addEventListener('click', mjCycleLineHeight);
+            document.getElementById('mjWidthToggleBtn')?.addEventListener('click', () => {
+                mjState.readingWidth = mjState.readingWidth === 'focused' ? 'full' : 'focused';
+                safeSetStorage('mjReadingWidth', mjState.readingWidth);
+                mjApplyReadingPrefs();
+            });
+            document.getElementById('mjCompareToggleBtn')?.addEventListener('click', () => {
+                mjState.compareMode = !mjState.compareMode;
+                if (mjState.compareMode) {
+                    mjState.showAll = false;
+                    safeSetStorage('mjShowAll', '0');
+                }
+                safeSetStorage('mjCompareMode', mjState.compareMode ? '1' : '0');
+                mjApplyReadingPrefs();
+                mjRenderAyah();
+            });
+            document.getElementById('mjAudioPlayBtn')?.addEventListener('click', mjToggleAudio);
+            document.getElementById('mjBookmarkToggleBtn')?.addEventListener('click', mjToggleBookmark);
+            document.getElementById('mjBookmarksDrawerBtn')?.addEventListener('click', (e) => {
+                const panel = document.getElementById('mjBookmarksPanel');
+                const histPanel = document.getElementById('mjHistoryPanel');
+                if (!panel) return;
+                const open = panel.style.display !== 'block';
+                if (histPanel) histPanel.style.display = 'none';
+                document.getElementById('mjHistoryDrawerBtn')?.setAttribute('aria-expanded', 'false');
+                panel.style.display = open ? 'block' : 'none';
+                e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) mjRenderBookmarksPanel();
+            });
+            document.getElementById('mjHistoryDrawerBtn')?.addEventListener('click', (e) => {
+                const panel = document.getElementById('mjHistoryPanel');
+                const bmPanel = document.getElementById('mjBookmarksPanel');
+                if (!panel) return;
+                const open = panel.style.display !== 'block';
+                if (bmPanel) bmPanel.style.display = 'none';
+                document.getElementById('mjBookmarksDrawerBtn')?.setAttribute('aria-expanded', 'false');
+                panel.style.display = open ? 'block' : 'none';
+                e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+                if (open) mjRenderHistoryPanel();
+            });
+            document.getElementById('mjLangFilterBar')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-mj-lang]');
+                if (!btn) return;
+                mjState.langFilter = btn.dataset.mjLang || 'all';
+                safeSetStorage('mjLangFilter', mjState.langFilter);
+                mjFillSourceSelect();
+                mjApplyReadingPrefs();
+                mjRenderAyah();
+            });
+            document.getElementById('mjSearchScopeBtn')?.addEventListener('click', () => {
+                mjState.searchScope = mjState.searchScope === 'all' ? 'selected' : 'all';
+                safeSetStorage('mjSearchScope', mjState.searchScope);
+                mjApplyReadingPrefs();
             });
             document.getElementById('mjPrevAyahBtn')?.addEventListener('click', () => {
                 let s = mjState.surah;
@@ -15399,6 +17027,9 @@
                 }
                 mjState.surah = s;
                 mjState.ayah = a;
+                mjState.highlightQuery = '';
+                mjSavePosition();
+                mjStopAudio();
                 const surahSel = document.getElementById('mjSurahSelect');
                 if (surahSel) surahSel.value = s;
                 mjFillAyahSelect(s);
@@ -15418,6 +17049,9 @@
                 }
                 mjState.surah = s;
                 mjState.ayah = a;
+                mjState.highlightQuery = '';
+                mjSavePosition();
+                mjStopAudio();
                 const surahSel = document.getElementById('mjSurahSelect');
                 if (surahSel) surahSel.value = s;
                 mjFillAyahSelect(s);
@@ -15428,9 +17062,28 @@
             });
             document.getElementById('mjAllTafsirsBtn')?.addEventListener('click', () => {
                 mjState.showAll = !mjState.showAll;
-                const btn = document.getElementById('mjAllTafsirsBtn');
-                if (btn) btn.textContent = mjState.showAll ? '🧾 Single Source' : '🧾 All Tafsirs';
+                if (mjState.showAll) {
+                    mjState.compareMode = false;
+                    safeSetStorage('mjCompareMode', '0');
+                }
+                safeSetStorage('mjShowAll', mjState.showAll ? '1' : '0');
+                mjApplyReadingPrefs();
                 mjRenderAyah();
+            });
+            document.getElementById('tafsirNotesFontDecBtn')?.addEventListener('click', () => {
+                mjState.tafsirNotesFontSizeRem = Math.max(0.85, +(mjState.tafsirNotesFontSizeRem - 0.1).toFixed(2));
+                safeSetStorage('tafsirNotesFontSizeRem', String(mjState.tafsirNotesFontSizeRem));
+                mjApplyTafsirNotesFontSize();
+            });
+            document.getElementById('tafsirNotesFontResetBtn')?.addEventListener('click', () => {
+                mjState.tafsirNotesFontSizeRem = TAFSIR_NOTES_DEFAULT_REM;
+                safeSetStorage('tafsirNotesFontSizeRem', String(mjState.tafsirNotesFontSizeRem));
+                mjApplyTafsirNotesFontSize();
+            });
+            document.getElementById('tafsirNotesFontIncBtn')?.addEventListener('click', () => {
+                mjState.tafsirNotesFontSizeRem = Math.min(1.8, +(mjState.tafsirNotesFontSizeRem + 0.1).toFixed(2));
+                safeSetStorage('tafsirNotesFontSizeRem', String(mjState.tafsirNotesFontSizeRem));
+                mjApplyTafsirNotesFontSize();
             });
             document.getElementById('mjDownloadSurahBtn')?.addEventListener('click', mjDownloadSurah);
             document.getElementById('mjClearCacheBtn')?.addEventListener('click', mjClearCache);
@@ -15509,6 +17162,7 @@
                 const chip = e.target.closest('.tafsir-filter-chip');
                 if (!chip) return;
                 const tag = chip.dataset.tagFilter || '';
+                safeSetStorage('tafsirNotebookTagFilter', tag);
                 document.querySelectorAll('#tafsirNotebookTagFilterBar .tafsir-filter-chip').forEach(c => c.classList.remove('active'));
                 chip.classList.add('active');
                 const searchInput = document.getElementById('tafsir-notebook-search');
@@ -15825,6 +17479,35 @@
                 } else if (e.altKey && e.key === 'ArrowLeft') {
                     e.preventDefault();
                     goToPrevAyah();
+                } else if (document.body.dataset.activeSection === 'maktaba' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    const tag = (document.activeElement?.tagName || '').toLowerCase();
+                    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+                        if (e.key === '+' || e.key === '=') {
+                            e.preventDefault();
+                            mjAdjustFontSize(0.15);
+                        } else if (e.key === '-' || e.key === '_') {
+                            e.preventDefault();
+                            mjAdjustFontSize(-0.15);
+                        } else if (e.key === '0') {
+                            e.preventDefault();
+                            mjResetFontSize();
+                        } else if (e.key === 'ArrowRight' || e.key === ']') {
+                            e.preventDefault();
+                            document.getElementById('mjNextAyahBtn')?.click();
+                        } else if (e.key === 'ArrowLeft' || e.key === '[') {
+                            e.preventDefault();
+                            document.getElementById('mjPrevAyahBtn')?.click();
+                        } else if (e.key.toLowerCase() === 'a') {
+                            e.preventDefault();
+                            document.getElementById('mjAllTafsirsBtn')?.click();
+                        } else if (e.key.toLowerCase() === 'b') {
+                            e.preventDefault();
+                            mjToggleBookmark();
+                        } else if (e.key === '/') {
+                            e.preventDefault();
+                            document.getElementById('mjSearchInput')?.focus();
+                        }
+                    }
                 }
             });
 
@@ -15888,10 +17571,26 @@
                 await seedCuratedQuranicThemes(true);
                 await displayThemesList();
                 await displaySavedRootsList();
-                await renderSavedTafsirNotebook();
+                const savedTagFilter = safeGetStorage('tafsirNotebookTagFilter', '');
+                if (savedTagFilter) {
+                    document.querySelectorAll('#tafsirNotebookTagFilterBar .tafsir-filter-chip').forEach(c => {
+                        c.classList.toggle('active', c.dataset.tagFilter === savedTagFilter);
+                    });
+                    const tSearch = document.getElementById('tafsir-notebook-search');
+                    if (tSearch) tSearch.value = savedTagFilter;
+                }
+                await renderSavedTafsirNotebook(savedTagFilter || '');
                 window.rootNodePopupEl = document.getElementById('root-node-popup');
                 MultiTierSyncEngine.init();
                 await updateQuickWorkflowBarState();
+                const hashSection = window.location.hash ? window.location.hash.substring(1).toLowerCase() : '';
+                const savedSection = safeGetStorage('lastActiveSection', 'quran');
+                const initialSection = VALID_APP_SECTIONS.includes(hashSection)
+                    ? hashSection
+                    : (VALID_APP_SECTIONS.includes(savedSection) ? savedSection : 'quran');
+                if (initialSection !== 'quran') {
+                    showSection(initialSection);
+                }
             } catch (error) {
                 console.error("App initialization error:", error);
                 hideLoading();
