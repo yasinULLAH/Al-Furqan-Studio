@@ -1,5 +1,18 @@
 # Al-Furqan Studio (Nur-Ul-Quran Offline) — Production Audit & Changelog (v25)
 
+## 0. v27 — PWA Refresh & Mobile Toolbar Layout Fixes
+
+1. **Maktaba Jibreel mobile toolbar broken layout (reported bug)**
+   - **Root Cause**: the Quran viewer's mobile rule `.quran-subtoolbar > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr; }` also matched the Maktaba toolbar, because that card reuses `class="quran-subtoolbar mj-subtoolbar"` and its `.mj-icon-toolbar` is the last `div`. All 9 reading controls (A-, 100%, A+, line-height, width, compare, bookmark, bookmarks, history) were forced into a stretched 2-column grid.
+   - **Fix**: scoped the rule to `#quran .quran-subtoolbar > div:last-child` and gave the Maktaba toolbar a dedicated mobile layout — nav row (prev/next/play) as 3 equal cells, text-size row (A-/100%/A+) as 3 equal cells, and the 6 reading tools as a 6-column grid, all with 40px touch targets.
+   - **Also**: the Maktaba select row now uses a compact 2-column grid (Surah | Ayah, then full-width source / compare selects) instead of 4 stacked full-width selects.
+
+2. **PWA release bump**
+   - `CACHE_NAME` → `nur-ul-quran-cache-v27`, service worker registration → `./sw.js?v27` in both `index.html` and `pwa-register.js`.
+   - Added `controllerchange` handling so an already-installed PWA reloads exactly once when the new release takes control (no reload loop on first install).
+
+---
+
 ## 1. Root-Cause Bug Fixes
 
 1. **Tab / Page Reload Persistence Fixed (Zero-Flash Multi-Layer Restoration)**
