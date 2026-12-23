@@ -4,6 +4,9 @@ const https = require('https');
 const http = require('http');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
+const CACHE_DIR = path.join(ROOT_DIR, '.cache_libs');
+const GFONTS_DIR = path.join(CACHE_DIR, 'gfonts');
+const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 const LIBS = [
     { url: 'https://cdn.jsdelivr.net/npm/vis-network@latest/dist/vis-network.min.js', file: 'vis-network.min.js' },
@@ -33,45 +36,186 @@ const DATA_FILES = [
     { src: path.join(ROOT_DIR, 'icon-512.png'), name: 'icon-512.png' }
 ];
 
+// Full Maktaba Jibreel pack (Tafsir Hub + Duas) must be bundled for offline native builds.
+const MAKTABA_SRC = path.join(ROOT_DIR, 'data', 'maktaba');
+
 const FONTS = [
     { src: path.join(ROOT_DIR, 'archive', 'html-versions', 'app_backup', 'db.onlinewebfonts.com', 't', 'f0034555c887b9dbfb67c6fd228d8f33.woff2'), name: 'f0034555c887b9dbfb67c6fd228d8f33.woff2' },
     { src: path.join(ROOT_DIR, 'archive', 'html-versions', 'app_backup', 'db.onlinewebfonts.com', 't', 'f0034555c887b9dbfb67c6fd228d8f33.woff'), name: 'f0034555c887b9dbfb67c6fd228d8f33.woff' },
     { src: path.join(ROOT_DIR, 'archive', 'html-versions', 'app_backup', 'db.onlinewebfonts.com', 't', 'f0034555c887b9dbfb67c6fd228d8f33.ttf'), name: 'f0034555c887b9dbfb67c6fd228d8f33.ttf' }
 ];
 
-function download(url, dest) {
+function fetchBuffer(url, headers = {}, redirects = 0) {
     return new Promise((resolve, reject) => {
         const client = url.startsWith('https') ? https : http;
-        client.get(url, (res) => {
+        const req = client.get(url, { headers }, (res) => {
             if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                res.resume();
+                if (redirects >= 5) {
+                    return reject(new Error(`Too many redirects for ${url}`));
+                }
                 let redirectUrl = res.headers.location;
                 if (!redirectUrl.startsWith('http')) {
-                    const u = new URL(url);
-                    redirectUrl = new URL(redirectUrl, u.origin).toString();
+                    redirectUrl = new URL(redirectUrl, new URL(url)).toString();
                 }
-                return download(redirectUrl, dest).then(resolve).catch(reject);
+                return fetchBuffer(redirectUrl, headers, redirects + 1).then(resolve, reject);
             }
             if (res.statusCode !== 200) {
+                res.resume();
                 return reject(new Error(`Failed to download ${url}: HTTP ${res.statusCode}`));
             }
-            const fileStream = fs.createWriteStream(dest);
-            res.pipe(fileStream);
-            fileStream.on('finish', () => {
-                fileStream.close(resolve);
-            });
-            fileStream.on('error', reject);
-        }).on('error', reject);
+            const chunks = [];
+            res.on('data', (chunk) => chunks.push(chunk));
+            res.on('end', () => resolve(Buffer.concat(chunks)));
+            res.on('error', reject);
+        });
+        req.on('error', reject);
     });
+}
+
+async function download(url, dest) {
+    const buffer = await fetchBuffer(url);
+    fs.writeFileSync(dest, buffer);
+}
+
+async function bundleGoogleFonts(htmlContent) {
+    const linkPattern = /<link[^>]*href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]*)"[^>]*>/i;
+    const match = htmlContent.match(linkPattern);
+    if (!match) {
+        return { html: htmlContent, fonts: null };
+    }
+
+    try {
+        const cssUrl = match[1].replace(/&amp;/g, '&');
+        const cssBuffer = await fetchBuffer(cssUrl, { 'User-Agent': CHROME_UA });
+        let cssText = cssBuffer.toString('utf8');
+        if (!/fonts\.gstatic\.com/.test(cssText)) {
+            throw new Error('Unexpected Google Fonts stylesheet response');
+        }
+
+        fs.mkdirSync(GFONTS_DIR, { recursive: true });
+        fs.writeFileSync(path.join(GFONTS_DIR, 'google-fonts.css'), cssText, 'utf8');
+
+        const urlRegex = /url\((['"]?)(https:\/\/fonts\.gstatic\.com\/[^)'"]+)\1\)/g;
+        const uniqueUrls = [...new Set([...cssText.matchAll(urlRegex)].map((m) => m[2]))];
+        const files = [];
+        let index = 0;
+
+        for (const fontUrl of uniqueUrls) {
+            index += 1;
+            const baseName = path.basename(new URL(fontUrl).pathname) || 'font.woff2';
+            const localName = `${String(index).padStart(3, '0')}_${baseName}`;
+            const cachedFile = path.join(GFONTS_DIR, localName);
+            if (!fs.existsSync(cachedFile) || fs.statSync(cachedFile).size === 0) {
+                console.log(`Downloading Google font ${localName}...`);
+                await download(fontUrl, cachedFile);
+            }
+            files.push({ cacheFile: cachedFile, name: localName });
+            cssText = cssText.split(fontUrl).join(`gfonts/${localName}`);
+        }
+
+        fs.writeFileSync(path.join(GFONTS_DIR, 'google-fonts.css'), cssText, 'utf8');
+        const localLink = '<link rel="stylesheet" href="fonts/google-fonts.css">';
+        let bundledHtml = htmlContent.replace(match[0], localLink);
+        bundledHtml = bundledHtml
+            .replace(/\s*<link[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.googleapis\.com"[^>]*>/gi, '')
+            .replace(/\s*<link[^>]*rel="preconnect"[^>]*href="https:\/\/fonts\.gstatic\.com"[^>]*>/gi, '');
+        console.log(`Bundled Google Fonts locally (${files.length} font files).`);
+        return { html: bundledHtml, fonts: { files } };
+    } catch (err) {
+        console.warn(`Google Fonts could not be bundled locally (${err.message}); keeping remote link.`);
+        return { html: htmlContent, fonts: null };
+    }
+}
+
+function copyMaktaba(destDir) {
+    if (!fs.existsSync(MAKTABA_SRC)) {
+        throw new Error(`Missing Maktaba data directory: ${MAKTABA_SRC}`);
+    }
+    const destMaktaba = path.join(destDir, 'data', 'maktaba');
+    fs.mkdirSync(path.dirname(destMaktaba), { recursive: true });
+    fs.cpSync(MAKTABA_SRC, destMaktaba, { recursive: true, force: true });
+    return destMaktaba;
+}
+
+function getDirectoryStats(dir) {
+    let files = 0;
+    let bytes = 0;
+    const stack = [dir];
+    while (stack.length) {
+        const current = stack.pop();
+        for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+            const full = path.join(current, entry.name);
+            if (entry.isDirectory()) {
+                stack.push(full);
+            } else if (entry.isFile()) {
+                files += 1;
+                bytes += fs.statSync(full).size;
+            }
+        }
+    }
+    return { files, bytes };
+}
+
+function verifyDestination(destDir, bundledFonts) {
+    const requiredFiles = [
+        'index.html',
+        ...DATA_FILES.map((item) => item.name),
+        ...LIBS.map((item) => path.join('libs', item.file)),
+        ...FONTS.map((item) => path.join('fonts', item.name)),
+        path.join('data', 'maktaba', 'quran', 'manifest.json'),
+        path.join('data', 'maktaba', 'duas', 'duas.json')
+    ];
+
+    const missing = requiredFiles.filter((rel) => !fs.existsSync(path.join(destDir, rel)));
+    if (missing.length) {
+        throw new Error(`Prepared build is missing required files:\n - ${missing.join('\n - ')}`);
+    }
+
+    if (bundledFonts) {
+        const fontCss = path.join(destDir, 'fonts', 'google-fonts.css');
+        if (!fs.existsSync(fontCss)) {
+            throw new Error('Missing bundled Google Fonts stylesheet in prepared build.');
+        }
+        for (const font of bundledFonts.files) {
+            if (!fs.existsSync(path.join(destDir, 'fonts', 'gfonts', font.name))) {
+                throw new Error(`Missing bundled Google font file: ${font.name}`);
+            }
+        }
+    }
+
+    const quranManifestPath = path.join(destDir, 'data', 'maktaba', 'quran', 'manifest.json');
+    const quranManifest = JSON.parse(fs.readFileSync(quranManifestPath, 'utf8'));
+    const chunkIds = new Set();
+    for (const ranges of Object.values(quranManifest.surahs || {})) {
+        if (!Array.isArray(ranges)) continue;
+        for (const row of ranges) {
+            if (Array.isArray(row) && row[2]) chunkIds.add(String(row[2]));
+        }
+    }
+    if (chunkIds.size === 0) {
+        throw new Error('Maktaba quran manifest contains no chunk references.');
+    }
+    const missingChunks = [...chunkIds].filter((id) => !fs.existsSync(path.join(destDir, 'data', 'maktaba', 'quran', 'chunks', `${id}.json`)));
+    if (missingChunks.length) {
+        throw new Error(`Prepared build is missing ${missingChunks.length} Maktaba chunk(s): ${missingChunks.slice(0, 10).join(', ')}`);
+    }
+
+    const stats = getDirectoryStats(destDir);
+    console.log(`Verified ${destDir}: ${stats.files} files, ${(stats.bytes / (1024 * 1024)).toFixed(1)} MB, ${chunkIds.size} Maktaba chunks.`);
 }
 
 async function prepare() {
     const targetArg = process.argv[2] || 'all';
+    const validTargets = ['all', 'android', 'electron'];
+    if (!validTargets.includes(targetArg)) {
+        throw new Error(`Unknown target "${targetArg}". Use one of: ${validTargets.join(', ')}`);
+    }
 
-    const cacheLibsDir = path.join(ROOT_DIR, '.cache_libs');
-    fs.mkdirSync(cacheLibsDir, { recursive: true });
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
 
     for (const item of LIBS) {
-        const cachedFile = path.join(cacheLibsDir, item.file);
+        const cachedFile = path.join(CACHE_DIR, item.file);
         if (!fs.existsSync(cachedFile) || fs.statSync(cachedFile).size === 0) {
             console.log(`Downloading ${item.file}...`);
             await download(item.url, cachedFile);
@@ -87,6 +231,16 @@ async function prepare() {
     htmlContent = htmlContent.split('https://db.onlinewebfonts.com/t/f0034555c887b9dbfb67c6fd228d8f33.woff2').join('fonts/f0034555c887b9dbfb67c6fd228d8f33.woff2');
     htmlContent = htmlContent.split('https://db.onlinewebfonts.com/t/f0034555c887b9dbfb67c6fd228d8f33.woff').join('fonts/f0034555c887b9dbfb67c6fd228d8f33.woff');
     htmlContent = htmlContent.split('https://db.onlinewebfonts.com/t/f0034555c887b9dbfb67c6fd228d8f33.ttf').join('fonts/f0034555c887b9dbfb67c6fd228d8f33.ttf');
+
+    const fontResult = await bundleGoogleFonts(htmlContent);
+    htmlContent = fontResult.html;
+    const bundledFonts = fontResult.fonts;
+
+    for (const font of FONTS) {
+        if (!fs.existsSync(font.src)) {
+            throw new Error(`Missing local font source: ${font.src}`);
+        }
+    }
 
     const destinations = [];
     if (targetArg === 'all' || targetArg === 'android') {
@@ -106,31 +260,42 @@ async function prepare() {
         fs.writeFileSync(path.join(destDir, 'index.html'), htmlContent, 'utf8');
 
         for (const item of LIBS) {
-            fs.copyFileSync(path.join(cacheLibsDir, item.file), path.join(libsDir, item.file));
+            fs.copyFileSync(path.join(CACHE_DIR, item.file), path.join(libsDir, item.file));
         }
 
         for (const f of FONTS) {
-            if (fs.existsSync(f.src)) {
-                fs.copyFileSync(f.src, path.join(fontsDir, f.name));
+            fs.copyFileSync(f.src, path.join(fontsDir, f.name));
+        }
+
+        if (bundledFonts) {
+            fs.copyFileSync(path.join(GFONTS_DIR, 'google-fonts.css'), path.join(fontsDir, 'google-fonts.css'));
+            const gfontsDest = path.join(fontsDir, 'gfonts');
+            fs.mkdirSync(gfontsDest, { recursive: true });
+            for (const font of bundledFonts.files) {
+                fs.copyFileSync(font.cacheFile, path.join(gfontsDest, font.name));
             }
         }
 
         for (const item of DATA_FILES) {
-            if (fs.existsSync(item.src)) {
-                fs.copyFileSync(item.src, path.join(destDir, item.name));
+            if (!fs.existsSync(item.src)) {
+                throw new Error(`Missing bundled data file: ${item.src}`);
             }
+            fs.copyFileSync(item.src, path.join(destDir, item.name));
         }
+
+        copyMaktaba(destDir);
+        verifyDestination(destDir, bundledFonts);
     }
 
-    const androidDrawableDir = path.join(ROOT_DIR, 'builds', 'android', 'app', 'src', 'main', 'res', 'drawable');
-    fs.mkdirSync(androidDrawableDir, { recursive: true });
-    if (fs.existsSync(path.join(ROOT_DIR, 'icon-192.png'))) {
+    if (targetArg === 'all' || targetArg === 'android') {
+        const androidDrawableDir = path.join(ROOT_DIR, 'builds', 'android', 'app', 'src', 'main', 'res', 'drawable');
+        fs.mkdirSync(androidDrawableDir, { recursive: true });
         fs.copyFileSync(path.join(ROOT_DIR, 'icon-192.png'), path.join(androidDrawableDir, 'ic_launcher.png'));
     }
 
-    const electronDir = path.join(ROOT_DIR, 'builds', 'electron');
-    fs.mkdirSync(electronDir, { recursive: true });
-    if (fs.existsSync(path.join(ROOT_DIR, 'icon-512.png'))) {
+    if (targetArg === 'all' || targetArg === 'electron') {
+        const electronDir = path.join(ROOT_DIR, 'builds', 'electron');
+        fs.mkdirSync(electronDir, { recursive: true });
         fs.copyFileSync(path.join(ROOT_DIR, 'icon-512.png'), path.join(electronDir, 'icon.png'));
     }
 

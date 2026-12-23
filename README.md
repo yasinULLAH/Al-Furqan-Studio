@@ -220,8 +220,8 @@ python -m http.server 8080
 
 ### 4. Native Offline Builds (Android APK & Windows Portable EXE)
 Pre-packaged offline builds are generated automatically via `.github/workflows/build.yml` and published on the **Releases** page:
-- **Android (`Al-Furqan-Studio.apk`)**: Fullscreen Gradle WebView wrapper bundling all local corpus assets.
-- **Windows (`Al-Furqan-Studio-Portable.exe`)**: Standalone Electron package requiring no installation.
+- **Android (`Al-Furqan-Studio.apk`)**: Fullscreen Gradle WebView wrapper bundling the full offline corpus, Maktaba Tafsir Hub chunks, Duas pack, local JS libraries, and fonts (no network needed except optional streaming audio / online sync).
+- **Windows (`Al-Furqan-Studio-Portable.exe`)**: Standalone Electron package with the same complete offline dataset, requiring no installation.
 
 ### 5. First Launch Tip
 On first open, Nur Al-Quran loads the active translation `.AM` file immediately for fast startup and hydrates the remaining `.AM` translations and word corpus in the background into IndexedDB. You can check indexing status or trigger a full import anytime under **Data Management -> Offline Quran Corpus Manager**.

@@ -105,8 +105,8 @@ jobs:
           body: |
             Automated build for commit ${{ github.sha }}.
             
-            - **Android APK**: `Al-Furqan-Studio.apk` (Install directly on Android phones, 100% offline, fullscreen)
-            - **Windows Portable EXE**: `Al-Furqan-Studio-Portable.exe` (Standalone portable, no installation needed, 100% offline, fullscreen)
+            - **Android APK**: `Al-Furqan-Studio.apk` (Install directly on Android phones, 100% offline, fullscreen, full Maktaba Tafsir + Duas data, libraries, and fonts bundled)
+            - **Windows Portable EXE**: `Al-Furqan-Studio-Portable.exe` (Standalone portable, no installation needed, 100% offline, fullscreen, full Maktaba Tafsir + Duas data, libraries, and fonts bundled)
           draft: false
           prerelease: false
           files: release-files/*
