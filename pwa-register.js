@@ -1,7 +1,7 @@
 if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v27').then(reg => {
+        navigator.serviceWorker.register('./sw.js?v29').then(reg => {
             if (reg && typeof reg.update === 'function') {
                 reg.update().catch(() => {});
             }
