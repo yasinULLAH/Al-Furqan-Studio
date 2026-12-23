@@ -5,7 +5,11 @@ builds/android/app/build/
 builds/android/.gradle/
 builds/android/build/
 builds/android/local.properties
-builds/android/app/src/main/assets/
+builds/android/app/src/bundled/assets/
+builds/android/release/
 builds/electron/dist/
 builds/electron/node_modules/
 builds/electron/app/
+*.keystore
+*.jks
+release-files/

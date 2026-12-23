@@ -2,26 +2,93 @@ plugins {
     id 'com.android.application'
 }
 
+// Read the version from the environment BEFORE it is used. Assigning the env
+// vars to local Groovy variables avoids the "Value is null" Groovy error that
+// happens when System.getenv() is called inline inside the android block.
+def vc = (System.getenv("APP_VERSION_CODE") ?: "1").trim().toInteger()
+def vn = (System.getenv("APP_VERSION_NAME") ?: "1.0.0").trim()
+
+// Permanent release signing. The keystore is decoded from GitHub Secrets into
+// the CI workspace and referenced through KEYSTORE_FILE. Never committed.
+def keystorePath = System.getenv("KEYSTORE_FILE")
+def hasReleaseKeystore = keystorePath != null && !keystorePath.trim().isEmpty() && file(keystorePath).exists()
+
 android {
     namespace 'com.alfurqan.studio'
     compileSdk 34
 
     defaultConfig {
         applicationId "com.alfurqan.studio"
-        minSdk 21
+        minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
+
+        versionCode vc
+        versionName vn
+
+        manifestPlaceholders = [appLabel: "Nur Al-Quran Studio"]
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKeystore) {
+                storeFile file(keystorePath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+                // All three schemes on purpose: V2/V3 keep in-place updates
+                // working on Android 7+ and V1 keeps very old devices happy.
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    flavorDimensions "mode"
+
+    productFlavors {
+        // Full offline bundle: the entire app is copied into the APK.
+        bundled {
+            dimension "mode"
+            applicationIdSuffix ""
+            manifestPlaceholders = [appLabel: "Nur Al-Quran Studio"]
+            buildConfigField "String", "START_URL", "\"https://appassets.androidplatform.net/assets/index.html\""
+        }
+
+        // Thin shell that opens the live GitHub Pages PWA. The site's own
+        // service worker provides the offline cache after the first launch.
+        live {
+            dimension "mode"
+            applicationIdSuffix ".live"
+            manifestPlaceholders = [appLabel: "Nur Al-Quran Studio Live"]
+            buildConfigField "String", "START_URL", "\"https://yasinullah.github.io/Al-Furqan-Studio/index.html\""
+        }
+    }
+
+    sourceSets {
+        // Only the bundled flavor carries the offline payload. Keeping the
+        // assets in a flavor source set (not src/main) means the live APK
+        // stays tiny no matter what is prepared for the bundled build.
+        bundled {
+            assets.srcDirs = ['src/bundled/assets']
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
         debug {
-            applicationIdSuffix ""
+            applicationIdSuffix ".debug"
             debuggable true
         }
     }
@@ -30,9 +97,19 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+
+    // Release lint is disabled on purpose. lintVitalAnalyzeRelease downloads
+    // artifacts from Maven Central and regularly fails with HTTP 429 in CI.
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
+    // WebViewAssetLoader gives the bundled build a real https:// origin
+    // instead of the insecure file:// scheme, so service workers, clipboard,
+    // camera/mic and IndexedDB behave exactly like on the web.
     implementation 'androidx.webkit:webkit:1.10.0'
 }

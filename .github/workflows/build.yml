@@ -1,4 +1,4 @@
-name: Build Fullscreen Offline APK and EXE
+name: Build & Release (APK + EXE)
 
 on:
   push:
@@ -6,110 +6,482 @@ on:
       - main
       - master
   workflow_dispatch:
+    inputs:
+      rebuild_live_apk:
+        description: Rebuild the thin live APK even when the Android shell did not change
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
+env:
+  APP_SLUG: Al-Furqan-Studio
+  ANDROID_PROJECT: builds/android
+  GRADLE_VERSION: "8.7"
+  NODE_VERSION: "22"
+  JAVA_VERSION: "17"
+
 jobs:
-  build-android:
-    name: Build Android APK
+  # ---------------------------------------------------------------------------
+  # 1. Resolve the single monotonic version shared by both APKs and the EXE.
+  # ---------------------------------------------------------------------------
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version_name: ${{ steps.version.outputs.version_name }}
+      version_code: ${{ steps.version.outputs.version_code }}
+      build_number: ${{ steps.version.outputs.build_number }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Bump version
+        id: version
+        run: node builds/build-scripts/version.js
+
+      - name: Stamp PWA service worker
+        env:
+          APP_BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+        run: node builds/build-scripts/stamp-release.js stamp
+
+      - name: Write version summary
+        run: |
+          {
+            echo "### Nur Al-Quran Studio v${{ steps.version.outputs.version_name }}"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| versionName | \`${{ steps.version.outputs.version_name }}\` |"
+            echo "| versionCode | \`${{ steps.version.outputs.version_code }}\` |"
+            echo "| tag | \`${{ steps.version.outputs.tag }}\` |"
+            echo "| commit | \`${{ github.sha }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # 2. Offline / bundled APK - whole app inside the file, rebuilt every commit.
+  # ---------------------------------------------------------------------------
+  android-bundled:
+    name: Offline APK (bundled)
+    needs: version
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: ${{ env.JAVA_VERSION }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: ${{ env.NODE_VERSION }}
 
-      - name: Prepare Offline Assets
+      - name: Cache third-party web libraries
+        uses: actions/cache@v6
+        with:
+          path: .cache_libs
+          key: web-libs-${{ hashFiles('builds/build-scripts/prepare-app.js') }}
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Prepare offline assets (app + 423 MB Maktaba corpus + fonts)
         run: node builds/build-scripts/prepare-app.js android
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: 8.5
-          cache-disabled: true
-
-      - name: Build APK
+      - name: Check signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          cd builds/android
-          gradle assembleDebug --no-daemon --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Al-Furqan-Studio.apk
+          missing=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            eval "value=\${$name}"
+            if [ -z "$value" ]; then
+              echo "::error::$name secret is not configured. The APK would be unsigned."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then exit 1; fi
 
-      - name: Upload Android APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Al-Furqan-Studio-Android-APK
-          path: builds/android/app/build/outputs/apk/debug/Al-Furqan-Studio.apk
-          retention-days: 30
-
-  build-windows:
-    name: Build Windows Portable EXE
-    runs-on: windows-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Prepare Offline Assets
-        run: node builds/build-scripts/prepare-app.js electron
-
-      - name: Install Electron and Build Portable EXE
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          cd builds/electron
-          npm install
-          npm run build:portable
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
-      - name: Upload Windows Portable EXE
-        uses: actions/upload-artifact@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
         with:
-          name: Al-Furqan-Studio-Windows-EXE
-          path: builds/electron/dist/Al-Furqan-Studio-Portable.exe
-          retention-days: 30
+          gradle-version: ${{ env.GRADLE_VERSION }}
 
-  publish-release:
-    name: Publish Release
-    needs: [build-android, build-windows]
+      - name: Build bundled release APK
+        working-directory: builds/android
+        env:
+          APP_VERSION_CODE: ${{ needs.version.outputs.version_code }}
+          APP_VERSION_NAME: ${{ needs.version.outputs.version_name }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleBundledRelease --no-daemon --stacktrace
+
+      - name: Verify alignment and signature
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/34.0.0"
+          APK="builds/android/app/build/outputs/apk/bundled/release/app-bundled-release.apk"
+          echo "APK: $(du -h "$APK" | cut -f1)"
+          "$BUILD_TOOLS/zipalign" -c 4 "$APK"
+          # --min-sdk-version 21 makes apksigner report the V1 scheme too (it is
+          # skipped in the report when the APK's own minSdk is 24+).
+          "$BUILD_TOOLS/apksigner" verify --min-sdk-version 21 --verbose --print-certs "$APK" \
+            | tee /tmp/apksigner.txt
+
+          for scheme in "v1 scheme (JAR signing)" "v2 scheme (APK Signature Scheme v2)" "v3 scheme (APK Signature Scheme v3)"; do
+            if ! grep -q "Verified using $scheme: true" /tmp/apksigner.txt; then
+              echo "::error::$scheme was not verified"
+              exit 1
+            fi
+          done
+
+          APK_DIGEST=$(grep -m1 "certificate SHA-256 digest" /tmp/apksigner.txt | awk '{print tolower($NF)}')
+          KS_DIGEST=$(keytool -list -v -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" \
+            | grep -m1 "SHA256:" | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          echo "APK certificate : $APK_DIGEST"
+          echo "Keystore cert   : $KS_DIGEST"
+          if [ -z "$APK_DIGEST" ] || [ "$APK_DIGEST" != "$KS_DIGEST" ]; then
+            echo "::error::APK is not signed with the permanent release keystore."
+            exit 1
+          fi
+          echo "SIGNER_SHA256=$KS_DIGEST" >> "$GITHUB_ENV"
+
+      - name: Stage artifact
+        run: |
+          mkdir -p release-files
+          cp builds/android/app/build/outputs/apk/bundled/release/app-bundled-release.apk \
+             "release-files/${APP_SLUG}-v${{ needs.version.outputs.version_name }}-offline.apk"
+
+      - name: Upload offline APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-offline
+          path: release-files/*.apk
+          retention-days: 14
+          compression-level: 0
+
+  # ---------------------------------------------------------------------------
+  # 3. Thin live APK - built once, reused until the Android shell changes.
+  # ---------------------------------------------------------------------------
+  android-live:
+    name: Live APK (thin shell)
+    needs: version
     runs-on: ubuntu-latest
     steps:
-      - name: Download Android Artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: Al-Furqan-Studio-Android-APK
-          path: release-files
+      - name: Checkout
+        uses: actions/checkout@v7
 
-      - name: Download Windows Artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: Al-Furqan-Studio-Windows-EXE
-          path: release-files
+      - name: Detect Android shell changes
+        id: shell
+        run: node builds/build-scripts/stamp-release.js hash
 
-      - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@v2
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+      - name: Try to reuse the published live APK
+        id: reuse
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE_REBUILD: ${{ github.event.inputs.rebuild_live_apk }}
+        run: |
+          mkdir -p release-files
+          if [ "$FORCE_REBUILD" = "true" ]; then
+            echo "Forced rebuild requested."; echo "reused=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "${{ steps.shell.outputs.shell_changed }}" = "true" ]; then
+            echo "Android shell changed - a fresh live APK is required."
+            echo "reused=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if gh release download --repo "${{ github.repository }}" \
+               --pattern "${APP_SLUG}-live.apk" --dir release-files --clobber; then
+            echo "Reusing the live APK from the previous release."
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No published live APK found - building one."
+            echo "reused=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.reuse.outputs.reused != 'true'
+        uses: actions/setup-java@v6
         with:
-          tag_name: latest
-          name: Al-Furqan Studio Fullscreen Offline (APK & EXE)
-          body: |
-            Automated build for commit ${{ github.sha }}.
-            
-            - **Android APK**: `Al-Furqan-Studio.apk` (Install directly on Android phones, 100% offline, fullscreen, full Maktaba Tafsir + Duas data, libraries, and fonts bundled)
-            - **Windows Portable EXE**: `Al-Furqan-Studio-Portable.exe` (Standalone portable, no installation needed, 100% offline, fullscreen, full Maktaba Tafsir + Duas data, libraries, and fonts bundled)
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Install Android SDK packages
+        if: steps.reuse.outputs.reused != 'true'
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Decode release keystore
+        if: steps.reuse.outputs.reused != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is not configured."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle
+        if: steps.reuse.outputs.reused != 'true'
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Build live release APK
+        if: steps.reuse.outputs.reused != 'true'
+        working-directory: builds/android
+        env:
+          APP_VERSION_CODE: ${{ needs.version.outputs.version_code }}
+          APP_VERSION_NAME: ${{ needs.version.outputs.version_name }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleLiveRelease --no-daemon --stacktrace
+
+      - name: Verify alignment and signature
+        if: steps.reuse.outputs.reused != 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/34.0.0"
+          APK="builds/android/app/build/outputs/apk/live/release/app-live-release.apk"
+          echo "APK: $(du -h "$APK" | cut -f1)"
+          "$BUILD_TOOLS/zipalign" -c 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --min-sdk-version 21 --verbose --print-certs "$APK" \
+            | tee /tmp/apksigner-live.txt
+
+          for scheme in "v1 scheme (JAR signing)" "v2 scheme (APK Signature Scheme v2)" "v3 scheme (APK Signature Scheme v3)"; do
+            if ! grep -q "Verified using $scheme: true" /tmp/apksigner-live.txt; then
+              echo "::error::$scheme was not verified"
+              exit 1
+            fi
+          done
+
+          APK_DIGEST=$(grep -m1 "certificate SHA-256 digest" /tmp/apksigner-live.txt | awk '{print tolower($NF)}')
+          KS_DIGEST=$(keytool -list -v -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" \
+            | grep -m1 "SHA256:" | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          if [ -z "$APK_DIGEST" ] || [ "$APK_DIGEST" != "$KS_DIGEST" ]; then
+            echo "::error::Live APK is not signed with the permanent release keystore."
+            exit 1
+          fi
+          cp "$APK" "release-files/${APP_SLUG}-live.apk"
+
+      - name: Upload live APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-live
+          path: release-files/*.apk
+          retention-days: 14
+          compression-level: 0
+
+  # ---------------------------------------------------------------------------
+  # 4. Portable Windows EXE - fully offline, single file, no installer.
+  # ---------------------------------------------------------------------------
+  windows-exe:
+    name: Portable EXE (Windows)
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache third-party web libraries
+        uses: actions/cache@v6
+        with:
+          path: .cache_libs
+          key: web-libs-win-${{ hashFiles('builds/build-scripts/prepare-app.js') }}
+
+      - name: Cache npm downloads
+        uses: actions/cache@v6
+        with:
+          path: ~\AppData\Local\npm-cache
+          key: npm-electron-${{ hashFiles('builds/electron/package.json') }}
+
+      - name: Prepare offline assets for Electron
+        run: node builds/build-scripts/prepare-app.js electron
+
+      - name: Apply release version
+        env:
+          APP_VERSION_FORCE_NAME: ${{ needs.version.outputs.version_name }}
+          APP_VERSION_FORCE_CODE: ${{ needs.version.outputs.version_code }}
+          APP_VERSION_FORCE_BUILD: ${{ needs.version.outputs.build_number }}
+        run: node builds/build-scripts/version.js
+
+      - name: Install Electron build tools
+        working-directory: builds/electron
+        run: npm install --no-audit --no-fund --loglevel=error
+
+      - name: Build portable EXE
+        working-directory: builds/electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win portable --publish never
+
+      - name: Stage artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release-files | Out-Null
+          $exe = Get-ChildItem builds/electron/dist -Filter *.exe | Select-Object -First 1
+          if (-not $exe) { throw "Portable EXE was not produced." }
+          Copy-Item $exe.FullName "release-files/${{ env.APP_SLUG }}-portable.exe"
+          Get-Item "release-files/${{ env.APP_SLUG }}-portable.exe" | Select-Object Name, Length
+
+      - name: Upload portable EXE
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-portable
+          path: release-files/*.exe
+          retention-days: 14
+          compression-level: 0
+
+  # ---------------------------------------------------------------------------
+  # 5. Publish the release with a stable download table.
+  # ---------------------------------------------------------------------------
+  release:
+    name: Publish release
+    needs: [version, android-bundled, android-live, windows-exe]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 30
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Add stable offline APK name
+        run: |
+          SRC="release-files/${APP_SLUG}-v${{ needs.version.outputs.version_name }}-offline.apk"
+          cp "$SRC" "release-files/${APP_SLUG}-offline.apk"
+          ls -lh release-files
+
+      - name: Generate checksums
+        run: |
+          cd release-files
+          sha256sum *.apk *.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Collect changes since the previous release
+        run: |
+          git log -25 --pretty=format:'- %s (%h)' \
+            | grep -v -i 'chore(release)' \
+            | head -n 15 > changes.md || true
+          echo "" >> changes.md
+          echo "Full diff: https://github.com/${{ github.repository }}/commit/${{ github.sha }}" >> changes.md
+
+      - name: Generate release notes
+        env:
+          REPO: ${{ github.repository }}
+          VERSION_NAME: ${{ needs.version.outputs.version_name }}
+          VERSION_CODE: ${{ needs.version.outputs.version_code }}
+          BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
+          COMMIT_SHA: ${{ github.sha }}
+          CHANGES_FILE: changes.md
+          RELEASE_NOTES_FILE: release-notes.md
+        run: node builds/build-scripts/release-notes.js
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: Nur Al-Quran Studio ${{ needs.version.outputs.tag }}
+          body_path: release-notes.md
+          files: release-files/*
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: true
           draft: false
           prerelease: false
-          files: release-files/*
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Write release summary
+        run: |
+          {
+            echo "## Published ${{ needs.version.outputs.tag }}"
+            echo ""
+            echo "- Live APK: https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.tag }}/${APP_SLUG}-live.apk"
+            echo "- Offline APK: https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.tag }}/${APP_SLUG}-v${{ needs.version.outputs.version_name }}-offline.apk"
+            echo "- Portable EXE: https://github.com/${{ github.repository }}/releases/download/${{ needs.version.outputs.tag }}/${APP_SLUG}-portable.exe"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # 6. Persist the version + service worker cache name + shell hash in the repo.
+  #    The push uses GITHUB_TOKEN, so it never re-triggers this workflow.
+  # ---------------------------------------------------------------------------
+  commit-version:
+    name: Record version in repo
+    needs: [version, release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply released version and stamp PWA cache
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
+          APP_VERSION_FORCE_NAME: ${{ needs.version.outputs.version_name }}
+          APP_VERSION_FORCE_CODE: ${{ needs.version.outputs.version_code }}
+          APP_VERSION_FORCE_BUILD: ${{ needs.version.outputs.build_number }}
+          APP_BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
+        run: |
+          node builds/build-scripts/version.js
+          node builds/build-scripts/stamp-release.js stamp
+          node builds/build-scripts/stamp-release.js write-hash
+
+      - name: Commit and push
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing to record."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.json builds/electron/package.json sw.js pwa-register.js builds/android-shell.sha256
+          git commit -m "chore(release): v${{ needs.version.outputs.version_name }} [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:${{ github.ref_name }}; then
+              echo "Pushed."; exit 0
+            fi
+            echo "Push rejected (attempt $attempt), rebasing on the remote branch..."
+            git pull --rebase --autostash origin ${{ github.ref_name }} || true
+          done
+          echo "::error::Could not push the version bump."
+          exit 1

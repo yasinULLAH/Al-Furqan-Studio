@@ -31,6 +31,8 @@ const DATA_FILES = [
     { src: path.join(ROOT_DIR, 'word2.AM'), name: 'word2.AM' },
     { src: path.join(ROOT_DIR, 'info.csv'), name: 'info.csv' },
     { src: path.join(ROOT_DIR, 'manifest.json'), name: 'manifest.json' },
+    { src: path.join(ROOT_DIR, 'sw.js'), name: 'sw.js' },
+    { src: path.join(ROOT_DIR, 'pwa-register.js'), name: 'pwa-register.js' },
     { src: path.join(ROOT_DIR, 'favicon.png'), name: 'favicon.png' },
     { src: path.join(ROOT_DIR, 'icon-192.png'), name: 'icon-192.png' },
     { src: path.join(ROOT_DIR, 'icon-512.png'), name: 'icon-512.png' }
@@ -74,8 +76,22 @@ function fetchBuffer(url, headers = {}, redirects = 0) {
 }
 
 async function download(url, dest) {
-    const buffer = await fetchBuffer(url);
-    fs.writeFileSync(dest, buffer);
+    let lastError = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            const buffer = await fetchBuffer(url);
+            if (!buffer || buffer.length === 0) {
+                throw new Error(`Empty response for ${url}`);
+            }
+            fs.writeFileSync(dest, buffer);
+            return;
+        } catch (err) {
+            lastError = err;
+            console.warn(`Download attempt ${attempt} failed for ${url}: ${err.message}`);
+            await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+        }
+    }
+    throw lastError || new Error(`Failed to download ${url}`);
 }
 
 async function bundleGoogleFonts(htmlContent) {
@@ -244,7 +260,9 @@ async function prepare() {
 
     const destinations = [];
     if (targetArg === 'all' || targetArg === 'android') {
-        destinations.push(path.join(ROOT_DIR, 'builds', 'android', 'app', 'src', 'main', 'assets'));
+        // Flavor source set: only the "bundled" APK carries these assets, so the
+        // "live" shell stays tiny even after a bundled prepare run.
+        destinations.push(path.join(ROOT_DIR, 'builds', 'android', 'app', 'src', 'bundled', 'assets'));
     }
     if (targetArg === 'all' || targetArg === 'electron') {
         destinations.push(path.join(ROOT_DIR, 'builds', 'electron', 'app'));

@@ -7,6 +7,7 @@
 **Offline-First Quranic Research, Tafsir, Memorization & Recitation Suite**
 
 [![Live App](https://img.shields.io/badge/Live%20App-GitHub%20Pages-0d9488?style=flat-square)](https://yasinullah.github.io/Al-Furqan-Studio/)
+[![Latest release](https://img.shields.io/github/v/release/yasinULLAH/Al-Furqan-Studio?style=flat-square&color=0d9488&label=release)](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![Offline First](https://img.shields.io/badge/Storage-IndexedDB%20%2B%20PWA-15803d?style=flat-square)](#getting-started)
 [![Zero Backend](https://img.shields.io/badge/Sync-Zero--Backend%20CRDT-0284c7?style=flat-square)](#connect--sync-devices)
@@ -14,6 +15,48 @@
 [English Documentation](#english-documentation) · [اردو دستاویز](#urdu-documentation) · [Screenshots](#screenshots) · [Getting Started](#getting-started) · [Shortcuts](#keyboard-shortcuts) · [Legacy PHP Edition](#legacy-php-edition)
 
 </div>
+
+---
+
+<a id="download"></a>
+
+## Download & Install
+
+All builds are produced by GitHub Actions on every commit and published on the
+[**Releases page**](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest).
+
+| Download | File | What it is |
+| :--- | :--- | :--- |
+| 📱 **Live APK** *(recommended)* | [`Al-Furqan-Studio-live.apk`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-live.apk) | Thin Android shell that opens the hosted app. Needs internet **only for the first launch**; the service worker then caches everything so it works with no internet and updates itself quietly. Install once, forget forever. |
+| 📱 **Offline APK** *(frozen copy)* | [`Al-Furqan-Studio-offline.apk`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-offline.apk) | The **whole app is inside the APK** (~113 MB) — 604-page Mushaf, 30 Tafsirs, 25 translations, Duas, libraries and fonts. Works on the very first launch with airplane mode on. Updating means installing the newer APK; your data is kept. |
+| 💻 **Portable EXE** | [`Al-Furqan-Studio-portable.exe`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-portable.exe) | Single Windows file, no installer, no local server. Runs from a USB stick, fully offline and fullscreen. |
+| 🌐 **Web / PWA** | [yasinullah.github.io/Al-Furqan-Studio](https://yasinullah.github.io/Al-Furqan-Studio/) | Nothing to download — install straight from the browser. |
+
+Checksums for every file: [`SHA256SUMS.txt`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/SHA256SUMS.txt) ·
+All versions: [releases](https://github.com/yasinULLAH/Al-Furqan-Studio/releases)
+
+**Which APK should I use?**
+
+- **Live APK** — the daily driver. Small download, auto-updating, offline after the first online launch.
+- **Offline APK** — for a device that will never see the internet, for archiving an exact build, or when you
+  want zero dependence on GitHub Pages.
+
+> Both APKs are signed with the same permanent release keystore, so each one updates straight over its own
+> older versions. They are two separate Android apps (`com.alfurqan.studio` and `com.alfurqan.studio.live`)
+> and can be installed side by side — but their local data is **not** shared. Use the app's
+> **Export / Import** if you want to move your notes and progress between them.
+
+**Install in 30 seconds**
+
+1. Open the download link on the phone and tap the APK. Allow *"Install unknown apps"* when Android asks.
+2. Fullscreen by design: no status bar, no navigation bar, no title bar. Swipe from an edge to reveal the
+   system bars temporarily; the keyboard still lifts the page correctly.
+3. Stuck on *"Installing…"* on Infinix XOS / Tecno / Realme? Temporarily turn **Play Protect** off during
+   installation. The APK is zipaligned and V1+V2+V3 signed — it is an installer quirk, not a broken file.
+4. Live APK shows *"internet needed"* on first launch? It needs one successful online load before the
+   offline cache exists. Connect, tap **Retry**, done.
+
+Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTALL.md`](docs/DOWNLOAD_AND_INSTALL.md).
 
 ---
 
@@ -219,9 +262,30 @@ python -m http.server 8080
 - **iOS Safari**: Share -> *Add to Home Screen*.
 
 ### 4. Native Offline Builds (Android APK & Windows Portable EXE)
-Pre-packaged offline builds are generated automatically via `.github/workflows/build.yml` and published on the **Releases** page:
-- **Android (`Al-Furqan-Studio.apk`)**: Fullscreen Gradle WebView wrapper bundling the full offline corpus, Maktaba Tafsir Hub chunks, Duas pack, local JS libraries, and fonts (no network needed except optional streaming audio / online sync).
-- **Windows (`Al-Furqan-Studio-Portable.exe`)**: Standalone Electron package with the same complete offline dataset, requiring no installation.
+Every commit to `main` triggers [`.github/workflows/build.yml`](.github/workflows/build.yml), which builds and
+publishes three artifacts with one monotonic version (`versionName` = `1.0.<build>`, `versionCode` kept
+strictly increasing so Android never rejects an update as a downgrade):
+
+| Artifact | Flavor | Rebuilt |
+| :--- | :--- | :--- |
+| `Al-Furqan-Studio-vX.Y.Z-offline.apk` (+ stable alias `Al-Furqan-Studio-offline.apk`) | `bundled` — full corpus inside the APK, served from the secure `https://appassets.androidplatform.net/` origin | every commit |
+| `Al-Furqan-Studio-live.apk` | `live` — thin shell pointing at the GitHub Pages PWA | only when the Android shell (manifest, Java, theme, icon, URL) changes; otherwise the previous asset is reused |
+| `Al-Furqan-Studio-portable.exe` | Electron portable, whole app embedded, no installer | every commit |
+
+Both APKs come from **one** Gradle project with two `productFlavors` sharing the same `MainActivity`
+(fullscreen, cookies, insets, downloads, file picker, crash screen), and both are signed with the project's
+permanent release keystore. CI verifies every APK with `zipalign -c 4` and `apksigner verify --print-certs`,
+compares the certificate digest against the keystore, and publishes `SHA256SUMS.txt` with the release.
+
+Build locally if you want:
+
+```bash
+node builds/build-scripts/prepare-app.js android   # copies app + corpus into the bundled flavor assets
+cd builds/android && gradle assembleBundledRelease assembleLiveRelease
+```
+
+The release body (download table, install notes, changelog) is generated by
+`builds/build-scripts/release-notes.js`, and the version is tracked in `version.json`.
 
 ### 5. First Launch Tip
 On first open, Nur Al-Quran loads the active translation `.AM` file immediately for fast startup and hydrates the remaining `.AM` translations and word corpus in the background into IndexedDB. You can check indexing status or trigger a full import anytime under **Data Management -> Offline Quran Corpus Manager**.
@@ -384,7 +448,7 @@ A matching mirror is uploaded to Google Drive (`gdrive:Al-Furqan-Studio-Datasets
 1. **آن لائن براہِ راست استعمال کریں**: جدید براؤزر میں [ہوسٹ شدہ ویب ایپ](https://yasinullah.github.io/Al-Furqan-Studio/) کھولیں۔
 2. **مقامی کمپیوٹر پر چلائیں**: پروجیکٹ فولڈر میں HTTP سرور چلائیں (کیونکہ IndexedDB اور سروس ورکر کے لیے `file://` کی بجائے HTTP ضروری ہے):
    - کمانڈ چلائیں: `python -m http.server 8080` اور براؤزر میں `http://localhost:8080` کھولیں۔
-3. **PWA، اینڈرائیڈ اور ونڈوز**: براؤزر سے بطور PWA انسٹال کریں یا GitHub Releases سے `Al-Furqan-Studio.apk` (اینڈرائیڈ) اور `Al-Furqan-Studio-Portable.exe` (ونڈوز) ڈاؤن لوڈ کریں۔
+3. **PWA، اینڈرائیڈ اور ونڈوز**: براؤزر سے بطور PWA انسٹال کریں یا GitHub Releases سے `Al-Furqan-Studio-live.apk` (اینڈرائیڈ) اور `Al-Furqan-Studio-portable.exe` (ونڈوز) ڈاؤن لوڈ کریں۔
 
 ---
 

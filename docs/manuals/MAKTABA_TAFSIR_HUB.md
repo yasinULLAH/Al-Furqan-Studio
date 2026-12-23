@@ -10,6 +10,20 @@ Two new research modules were added to **Nur Al-Quran Studio**, both fed by the
 
 ---
 
+## Download the app (includes this whole Tafsir pack offline)
+
+| Download | Link |
+| :--- | :--- |
+| Live APK (recommended, self-updating) | [`Al-Furqan-Studio-live.apk`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-live.apk) |
+| Offline APK (whole pack inside the file) | [`Al-Furqan-Studio-offline.apk`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-offline.apk) |
+| Portable Windows EXE | [`Al-Furqan-Studio-portable.exe`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-portable.exe) |
+| Web / PWA | <https://yasinullah.github.io/Al-Furqan-Studio/> |
+
+The bundled APK/EXE carry all 671 `data/maktaba/` chunks and `duas.json`, so both modules work with no
+internet at all. Install/update/troubleshooting notes: [`../DOWNLOAD_AND_INSTALL.md`](../DOWNLOAD_AND_INSTALL.md).
+
+---
+
 ## 1. Where to find it in the app
 
 **Tafsir Hub**

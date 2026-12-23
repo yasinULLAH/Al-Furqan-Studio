@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Al-Furqan Studio</string>
+    <string name="app_name">Nur Al-Quran Studio</string>
+    <string name="startup_error_title">Startup Error</string>
+    <string name="copy_error">Copy Error</string>
 </resources>

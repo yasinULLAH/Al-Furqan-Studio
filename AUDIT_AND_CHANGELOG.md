@@ -1,6 +1,21 @@
 # Al-Furqan Studio (Nur-Ul-Quran Offline) — Production Audit & Changelog (v25)
 
-## 0. v27 — PWA Refresh & Mobile Toolbar Layout Fixes
+## 0.1 v28 - Automated Dual-APK + EXE Release Pipeline
+
+1. **Two signed APK flavors from one Gradle project (new)**
+   - `bundled` (`com.alfurqan.studio`): the entire app, Maktaba pack, Duas, libraries and fonts are packed into the APK and served through `WebViewAssetLoader` from `https://appassets.androidplatform.net/assets/index.html`, so the secure origin keeps service workers, camera/mic, clipboard and storage working with zero internet.
+   - `live` (`com.alfurqan.studio.live`): a ~0.4 MB shell pointing at the GitHub Pages PWA. Needs internet only for the first launch, then the site's service worker serves it offline. Both APKs can be installed side by side.
+   - Flavor assets live in `app/src/bundled/assets` (flavor source set), so the live shell never grows no matter how large the offline prepare is.
+2. **Permanent release signing** - one RSA 2048 keystore (validity 10000 days) stored in GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), V1+V2+V3 explicitly enabled. CI asserts all three schemes, runs `zipalign -c 4`, and compares the APK certificate SHA-256 with the keystore digest. Result: every future update installs over the previous one without uninstalling and without losing data.
+3. **Auto-incrementing versioning** - `version.json` + `builds/build-scripts/version.js`; `versionName` = `1.0.<build>`, `versionCode` strictly increasing, shared by both APKs and the EXE. The released version, the `sw.js` cache name and the Android shell hash are committed back to the repo with `[skip ci]`.
+4. **Release notes generated per build** - `builds/build-scripts/release-notes.js` emits the download table, install steps, OEM troubleshooting, Play Protect note, signature/data-sharing disclosure and the changelog, and every release carries `SHA256SUMS.txt`.
+5. **Fullscreen / OEM crash hardening** - `setDecorFitsSystemWindows`, `getInsetsController`, `setAttributes` and system-bar calls only run after `setContentView` inside `rootLayout.post(...)` with `try/catch (Throwable)`; cookie calls are wrapped; only the IME inset is padded (no empty top strip); renderer-crash recovery plus a selectable "Startup Error" screen with a Copy Error button.
+6. **Native app parity for exports/imports** - `DownloadListener` plus a blob/data download bridge writes exports to `Downloads/Nur Al-Quran Studio/` via MediaStore, and `onShowFileChooser` wires the existing `<input type="file">` import flow to the system picker.
+7. **Docs** - new `docs/DOWNLOAD_AND_INSTALL.md`, a Download & Install section in `README.md`, and a 1280x640 social preview image at `docs/media/social-preview.png`.
+
+---
+
+## 0. v27 - PWA Refresh & Mobile Toolbar Layout Fixes
 
 1. **Maktaba Jibreel mobile toolbar broken layout (reported bug)**
    - **Root Cause**: the Quran viewer's mobile rule `.quran-subtoolbar > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr; }` also matched the Maktaba toolbar, because that card reuses `class="quran-subtoolbar mj-subtoolbar"` and its `.mj-icon-toolbar` is the last `div`. All 9 reading controls (A-, 100%, A+, line-height, width, compare, bookmark, bookmarks, history) were forced into a stretched 2-column grid.
