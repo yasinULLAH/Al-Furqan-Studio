@@ -1,4 +1,6 @@
 .cache_libs/
+_stage/
+__pycache__/
 builds/android/app/build/
 builds/android/.gradle/
 builds/android/build/

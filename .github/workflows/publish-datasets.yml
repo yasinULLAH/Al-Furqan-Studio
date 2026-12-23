@@ -1,0 +1,203 @@
+name: Publish Datasets to Kaggle & Google Drive
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "info.csv"
+      - "*.AM"
+      - "data/**"
+      - "docs/datasets/**"
+      - "scripts/publish_datasets.py"
+      - ".github/workflows/publish-datasets.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to publish the staged dataset packages"
+        type: choice
+        options:
+          - all
+          - kaggle
+          - gdrive
+        default: all
+      dry_run:
+        description: "Preview only: stage files and dry-run uploads (no Kaggle upload, no manifest commit, no Drive transfer)"
+        type: boolean
+        default: false
+      force:
+        description: "Force a new Kaggle dataset version even when fingerprints are unchanged"
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-datasets
+  cancel-in-progress: false
+
+env:
+  PYTHONIOENCODING: "utf-8"
+  DRIVE_DEST: "gdrive:Al-Furqan-Studio-Datasets"
+
+jobs:
+  kaggle:
+    name: Publish datasets to Kaggle
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'kaggle' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Kaggle credentials secret
+        env:
+          KAGGLE_CREDENTIALS_JSON: ${{ secrets.KAGGLE_CREDENTIALS_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KAGGLE_CREDENTIALS_JSON:-}" ]; then
+            echo "::error::Repository secret KAGGLE_CREDENTIALS_JSON is missing."
+            exit 1
+          fi
+          echo "Kaggle credentials secret is available."
+
+      - name: Install and configure Kaggle CLI
+        env:
+          KAGGLE_CREDENTIALS_JSON: ${{ secrets.KAGGLE_CREDENTIALS_JSON }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --disable-pip-version-check "kaggle>=2.2.5" pillow six
+          mkdir -p ~/.kaggle
+          printf '%s' "$KAGGLE_CREDENTIALS_JSON" > ~/.kaggle/credentials.json
+          chmod 600 ~/.kaggle/credentials.json
+          kaggle --version
+
+      - name: Stage and publish datasets to Kaggle
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          df -h
+          ARGS=()
+          if [ "${DRY_RUN:-false}" = "true" ]; then ARGS+=(--dry-run); fi
+          if [ "${FORCE:-false}" = "true" ]; then ARGS+=(--force); fi
+          python scripts/publish_datasets.py "${ARGS[@]}"
+
+      - name: Commit updated Kaggle manifest
+        if: ${{ !cancelled() && inputs.dry_run != true }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- scripts/kaggle_manifest.json && [ -z "$(git ls-files --others --exclude-standard scripts/kaggle_manifest.json)" ]; then
+            echo "Kaggle manifest unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B main
+          git add scripts/kaggle_manifest.json
+          if git diff --cached --quiet; then
+            echo "Kaggle manifest unchanged."
+            exit 0
+          fi
+          git commit -m "data: record Kaggle dataset sync [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+            sleep 5
+          done
+          echo "::error::Could not push updated scripts/kaggle_manifest.json."
+          exit 1
+
+  gdrive:
+    name: Publish datasets to Google Drive
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'gdrive' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Google Drive credential secret
+        env:
+          RCLONE_CONF_B64: ${{ secrets.RCLONE_CONF_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RCLONE_CONF_B64:-}" ]; then
+            echo "::error::Repository secret RCLONE_CONF_B64 is missing."
+            exit 1
+          fi
+          echo "Google Drive rclone config secret is available."
+
+      - name: Install rclone and write Drive config
+        env:
+          RCLONE_CONF_B64: ${{ secrets.RCLONE_CONF_B64 }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone > /dev/null
+          mkdir -p ~/.config/rclone
+          printf '%s' "$RCLONE_CONF_B64" | base64 -d > ~/.config/rclone/rclone.conf
+          chmod 600 ~/.config/rclone/rclone.conf
+          rclone version
+          echo "Configured remotes: $(rclone listremotes | tr '\n' ' ')"
+
+      - name: Stage dataset packages
+        run: |
+          set -euo pipefail
+          python scripts/publish_datasets.py --stage-only _stage
+          find _stage -maxdepth 2 -type f | sort | head -40
+
+      - name: Sync dataset packages to Google Drive
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          ARGS=(
+            copy
+            _stage
+            "$DRIVE_DEST"
+            --checksum
+            --fast-list
+            --transfers 8
+            --checkers 16
+            --drive-chunk-size 128M
+            --retries 5
+            --low-level-retries 20
+            --stats 30s
+            --stats-one-line
+            --log-level INFO
+          )
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            ARGS+=(--dry-run)
+            echo "DRY RUN: previewing rclone upload (nothing will be transferred)."
+          fi
+          rclone "${ARGS[@]}"
+
+      - name: Report destination size
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          set -euo pipefail
+          echo "### Google Drive dataset mirror" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          rclone size "$DRIVE_DEST" --fast-list | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

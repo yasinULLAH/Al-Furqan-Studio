@@ -298,6 +298,18 @@ python tools/scripts/build_maktaba_duas_data.py
 as a release asset, or on your own server. `data/maktaba/quran/manifest.json` (29 KB) stays in the repo so
 the app always knows which sources exist.
 
+### Public Datasets (Kaggle & Google Drive)
+
+The corpus, Maktaba Jibreel tafsir/translation pack, legacy databases and Tajweed HTML are packaged and published automatically from GitHub Actions ([`.github/workflows/publish-datasets.yml`](.github/workflows/publish-datasets.yml)):
+
+| Dataset | Kaggle |
+| --- | --- |
+| Core Quran corpus, 4 translations, word-by-word data & research files | <https://www.kaggle.com/datasets/yasinullah/nur-al-quran-studio-core-corpus> |
+| Maktaba Jibreel — 25 translations, 30 tafsirs & Duas/Adhkar | <https://www.kaggle.com/datasets/yasinullah/maktaba-jibreel-quran-tafsirs-translations> |
+| Legacy SQLite/MySQL databases, SQL backups & Tajweed HTML | <https://www.kaggle.com/datasets/yasinullah/nur-al-quran-studio-databases-tajweed> |
+
+A matching mirror is uploaded to Google Drive (`gdrive:Al-Furqan-Studio-Datasets/`) with rclone. See [`docs/datasets/PUBLISHING.md`](docs/datasets/PUBLISHING.md) for the pipeline, required secrets and manual triggers.
+
 ---
 
 ## Privacy, Offline Design & Acknowledgements
