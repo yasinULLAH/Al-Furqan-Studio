@@ -1,4 +1,4 @@
-const { app, BrowserWindow, protocol, net, shell, session } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, session, dialog } = require('electron');
 const path = require('path');
 const url = require('url');
 const fs = require('fs');
@@ -64,7 +64,28 @@ function createWindow() {
         win.focus();
     });
 
+    // Safety net: never leave the user with an invisible window if the first
+    // paint never reports ready (broken bundle, GPU reset, ...).
+    setTimeout(() => {
+        try {
+            if (!win.isVisible()) {
+                win.show();
+                win.focus();
+            }
+        } catch (err) {
+            // ignore
+        }
+    }, 4000);
+
     win.loadURL(`${APP_ORIGIN}/index.html`);
+
+    win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+        if (!isMainFrame) return;
+        dialog.showErrorBox(
+            'Nur Al-Quran Studio',
+            `The bundled app could not be loaded.\n\n${errorDescription} (${errorCode})\n${validatedURL}`
+        );
+    });
 
     // Links that point outside the app open in the user's real browser instead
     // of creating an empty Electron window.
@@ -111,7 +132,16 @@ app.whenReady().then(() => {
         try {
             const folder = path.join(app.getPath('downloads'), 'Nur Al-Quran Studio');
             fs.mkdirSync(folder, { recursive: true });
-            item.setSavePath(path.join(folder, item.getFilename()));
+            // Never overwrite a previous export silently.
+            const original = item.getFilename() || `download-${Date.now()}`;
+            const dot = original.lastIndexOf('.');
+            const base = dot > 0 ? original.slice(0, dot) : original;
+            const ext = dot > 0 ? original.slice(dot) : '';
+            let target = path.join(folder, original);
+            for (let i = 1; fs.existsSync(target) && i < 500; i++) {
+                target = path.join(folder, `${base}-${i}${ext}`);
+            }
+            item.setSavePath(target);
         } catch (err) {
             // fall back to Electron's default save behaviour
         }
