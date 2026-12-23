@@ -1,0 +1,41 @@
+{
+  "username": "yasinullah",
+  "datasets": {
+    "nur-al-quran-studio-core-corpus": {
+      "slug": "yasinullah/nur-al-quran-studio-core-corpus",
+      "title": "Nur Al-Quran Studio Core Quran Corpus",
+      "fingerprint": "5bf8573b025dbfb8fbea347f09cc9e020c7117131c40c0c31b820c8dc6e6c9ac",
+      "data_files": 38,
+      "total_bytes": 104947871,
+      "staged_files": 43,
+      "created": true,
+      "last_synced_utc": "2026-12-23T07:02:29Z",
+      "commit": "e793838",
+      "action": "created"
+    },
+    "maktaba-jibreel-quran-tafsirs-translations": {
+      "slug": "yasinullah/maktaba-jibreel-quran-tafsirs-translations",
+      "title": "Maktaba Jibreel Quran Tafsirs & Translations",
+      "fingerprint": "ae030a6b2f05c962649cee01dbb63f5f3b129bd1816e1e5658dabfa62cd3829e",
+      "data_files": 673,
+      "total_bytes": 423468198,
+      "staged_files": 678,
+      "created": true,
+      "last_synced_utc": "2026-12-23T07:03:14Z",
+      "commit": "e793838",
+      "action": "created"
+    },
+    "nur-al-quran-studio-databases-tajweed": {
+      "slug": "yasinullah/nur-al-quran-studio-databases-tajweed",
+      "title": "Nur Al-Quran Studio Databases & Tajweed Pack",
+      "fingerprint": "b5f8423e7d9a234c54d658a75dbc98313dc0e8df0f0817291f3aeae239929204",
+      "data_files": 6221,
+      "total_bytes": 129098128,
+      "staged_files": 6226,
+      "created": true,
+      "last_synced_utc": "2026-12-23T07:03:37Z",
+      "commit": "e793838",
+      "action": "created"
+    }
+  }
+}
