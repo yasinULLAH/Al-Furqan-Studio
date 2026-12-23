@@ -41,7 +41,7 @@ APP_URL = "https://yasinullah.github.io/Al-Furqan-Studio/"
 
 CORE_DESCRIPTION = """# Nur Al-Quran Studio — Core Quran Corpus
 
-Complete 114-surah Quran corpus used by the offline-first **Nur Al-Quran Studio (Al-Furqan Studio)** study application: **6,236 ayah records** with Arabic text paired with **Urdu, English, Bengali and Pashto** translations, a **77,429-row trilingual word-by-word dataset**, word position metadata, and a curated folder of 31 research/raw datasets.
+Complete 114-surah Quran corpus used by the offline-first **Nur Al-Quran Studio (Al-Furqan Studio)** study application: **6,236 ayah records** with Arabic text paired with **Urdu, English, Bengali and Pashto** translations, a **77,429-row multilingual word-by-word dataset**, word position metadata, and a curated folder of 31 research/raw datasets.
 
 ## Contents (`data/`)
 
@@ -60,10 +60,10 @@ Complete 114-surah Quran corpus used by the offline-first **Nur Al-Quran Studio 
 **Translation `.AM` line format (one ayah per line):**
 
 ```text
-<Arabic ayah> ترجمہ: <translation><br/>س 001 آ 001
+[ARABIC_AYAH] ترجمہ: [TRANSLATION][br/]س 001 آ 001
 ```
 
-The delimiter is ` ترجمہ: ` and each line ends with a `<br/>س XXX آ YYY` surah/ayah reference. The `word_id` column links `data5 new.AM` and `word2.AM` to the ayah words.
+Each line uses ` ترجمہ: ` between the Arabic ayah and the translation, followed by a literal HTML line-break marker (`br/` tag) and the `س XXX آ YYY` surah/ayah reference. The `word_id` column links `data5 new.AM` and `word2.AM` to the ayah words.
 
 ### `research-datasets/` — 31 auxiliary & research files
 
@@ -79,11 +79,11 @@ Raw/intermediate datasets used during corpus construction, including:
 
 - Quranic NLP, text alignment, word-by-word translation and morphology research
 - Search / RAG pipelines, educational applications and offline Quran readers
-- Multilingual translation studies (Arabic → Urdu / English / Bengali / Pashto)
+- Multilingual translation studies (Arabic to Urdu / English / Bengali / Pashto)
 
 ## Compatibility
 
-The `quran-corpus/` files keep their original names and formats so they can be imported directly into the **Nur Al-Quran Studio** offline study suite (Data Management → offline `.AM` corpus importer).
+The `quran-corpus/` files keep their original names and formats so they can be imported directly into the **Nur Al-Quran Studio** offline study suite (Data Management to offline `.AM` corpus importer).
 
 - **Live application:** https://yasinullah.github.io/Al-Furqan-Studio/
 - **Source repository:** https://github.com/yasinULLAH/Al-Furqan-Studio
@@ -150,7 +150,7 @@ Source catalog and per-surah chunk map:
 
 ## Attribution
 
-Tafsir and translation texts originate from **Maktaba Jibreel** (<https://github.com/yasinULLAH/Maktaba-Jibreel-Andriod-Version-With-Books-and-info>) and remain the property of their respective authors, translators and publishers. Compilation and packaging by **Nur Al-Quran Studio** is provided for non-commercial educational and research use.
+Tafsir and translation texts originate from [Maktaba Jibreel](https://github.com/yasinULLAH/Maktaba-Jibreel-Andriod-Version-With-Books-and-info) and remain the property of their respective authors, translators and publishers. Compilation and packaging by **Nur Al-Quran Studio** is provided for non-commercial educational and research use.
 
 - **Live application:** https://yasinullah.github.io/Al-Furqan-Studio/
 - **Source repository:** https://github.com/yasinULLAH/Al-Furqan-Studio
@@ -185,7 +185,7 @@ Fourteen SQLite databases (plus DB Browser `.sqbpro` project files and one journ
 
 ### `tajweed-html/` — 6,200 Tajweed HTML files (~3.5 MB)
 
-Files named `{surah}/{ayah}.html` (114 surah folders) scraped from `api.quran.com/api/v4/quran/verses/uthmani_tajweed`, using `<tajweed class="...">` spans and an `<span class="end">` ayah marker. 6,200 of 6,236 ayahs are present (36 ayahs missing across 9 surahs: 96, 98, 100, 104, 107, 109, 111, 113, 114).
+Files named `{surah}/{ayah}.html` (114 surah folders) scraped from `api.quran.com/api/v4/quran/verses/uthmani_tajweed`, using `tajweed` span elements (`class="..."`) and an `end` span ayah marker. 6,200 of 6,236 ayahs are present (36 ayahs missing across 9 surahs: 96, 98, 100, 104, 107, 109, 111, 113, 114).
 
 ### `archive-uploads/` — 2 legacy `.AM` snapshots (~5.1 MB)
 
@@ -213,18 +213,53 @@ DATASETS = [
         "subtitle": "6,236 Ayahs, 4 Translations & 77,429 Word-by-Word Records (AR/UR/EN/BN/PS)",
         "description": CORE_DESCRIPTION,
         "keywords": [
-            "quran",
-            "islam",
-            "quran translations",
-            "word by word",
+            "nlp",
+            "text",
+            "json",
+            "languages",
+            "religion and belief systems",
+            "education",
+            "question answering",
+            "translation",
+            "arabic",
             "urdu",
             "english",
             "bengali",
-            "pashto",
-            "nlp",
-            "religious text",
+            "multilingual",
         ],
-        "cover": "docs/media/screenshots/01-quran-viewer-desktop.png",
+        "expectedUpdateFrequency": "annually",
+        "userSpecifiedSources": "%s\n%s" % (REPO_URL, APP_URL),
+        "cover": "docs/media/dataset-covers/nur-al-quran-studio-core-corpus.png",
+        "resources": [
+            {
+                "path": "data/quran-corpus/info.csv",
+                "description": "Manifest mapping corpus keys to .AM files, languages, and text directions.",
+            },
+            {
+                "path": "data/quran-corpus/data new.AM",
+                "description": "6,236 Quran ayahs in Arabic paired with Urdu translation.",
+            },
+            {
+                "path": "data/quran-corpus/dataENG.AM",
+                "description": "6,236 Quran ayahs in Arabic paired with English translation.",
+            },
+            {
+                "path": "data/quran-corpus/dataBNG.AM",
+                "description": "6,236 Quran ayahs in Arabic paired with Bengali translation.",
+            },
+            {
+                "path": "data/quran-corpus/dataPS.AM",
+                "description": "6,236 Quran ayahs in Arabic paired with Pashto translation.",
+            },
+            {
+                "path": "data/quran-corpus/data5 new.AM",
+                "description": "77,429 word-by-word Quran records with Arabic, Urdu, English, and Pashto meanings.",
+            },
+            {
+                "path": "data/quran-corpus/word2.AM",
+                "description": "77,429 word position records mapping word_id to surah, ayah, and 0-indexed position.",
+            },
+        ],
         "includes": [
             ("info.csv", "data/quran-corpus/info.csv"),
             ("data new.AM", "data/quran-corpus/data new.AM"),
@@ -242,18 +277,36 @@ DATASETS = [
         "subtitle": "25 Translations, 30 Tafsirs, 6,348 Ayah Records, 671 JSON Chunks & Duas",
         "description": MAKTABA_DESCRIPTION,
         "keywords": [
-            "quran",
-            "tafsir",
-            "quran translations",
-            "islam",
+            "nlp",
+            "text",
+            "json",
+            "languages",
+            "religion and belief systems",
+            "education",
+            "question answering",
+            "translation",
+            "arabic",
             "urdu",
             "english",
-            "arabic",
-            "duas",
-            "adhkar",
-            "nlp",
+            "multilingual",
         ],
-        "cover": "docs/media/screenshots/09-curated-quranic-duas.png",
+        "expectedUpdateFrequency": "annually",
+        "userSpecifiedSources": "%s\n%s" % (REPO_URL, APP_URL),
+        "cover": "docs/media/dataset-covers/maktaba-jibreel-quran-tafsirs-translations.png",
+        "resources": [
+            {
+                "path": "data/maktaba/quran/manifest.json",
+                "description": "Catalog of 25 translations, 30 tafsirs, and per-surah chunk mappings.",
+            },
+            {
+                "path": "data/maktaba/duas/duas.json",
+                "description": "76 Masnoon Adhkar entries plus Hisn al-Hasin chapter TOC and pages.",
+            },
+            {
+                "path": "README.md",
+                "description": "Dataset schema, source catalog summary, and attribution details.",
+            },
+        ],
         "includes": [
             ("data/maktaba/quran/manifest.json", "data/maktaba/quran/manifest.json"),
             ("data/maktaba/quran/chunks", "data/maktaba/quran/chunks"),
@@ -266,18 +319,32 @@ DATASETS = [
         "subtitle": "17 SQLite DBs, 2 MySQL Dumps, 6,200 Tajweed HTML Files & Archive Uploads",
         "description": LEGACY_DESCRIPTION,
         "keywords": [
-            "quran",
-            "sqlite",
-            "mysql",
-            "database",
-            "tajweed",
-            "html",
-            "islam",
+            "nlp",
+            "text",
+            "json",
+            "sql",
+            "languages",
+            "religion and belief systems",
+            "education",
+            "question answering",
+            "translation",
+            "arabic",
             "urdu",
             "english",
-            "religious text",
         ],
-        "cover": "docs/media/screenshots/02-mushaf-reader-holo-dark.png",
+        "expectedUpdateFrequency": "annually",
+        "userSpecifiedSources": "%s\n%s" % (REPO_URL, APP_URL),
+        "cover": "docs/media/dataset-covers/nur-al-quran-studio-databases-tajweed.png",
+        "resources": [
+            {
+                "path": "README.md",
+                "description": "Inventory of legacy SQLite databases, MySQL dumps, Tajweed HTML files, and .AM snapshots.",
+            },
+            {
+                "path": "DATA_TERMS.md",
+                "description": "Attribution, licensing, and non-commercial research usage terms.",
+            },
+        ],
         "includes": [
             ("data/databases", "data/databases"),
             ("data/sql-backups", "data/sql-backups"),
@@ -319,13 +386,13 @@ def load_json(path, default):
         return json.load(handle)
 
 
-def save_json_atomic(path, payload):
+def save_json_atomic(path, payload, ensure_ascii=False):
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
-        json.dump(payload, handle, indent=2, ensure_ascii=False)
+        json.dump(payload, handle, indent=2, ensure_ascii=ensure_ascii)
         handle.write("\n")
     os.replace(tmp, path)
 
@@ -399,8 +466,8 @@ def append_package_stats(readme, file_count, total_bytes):
         + "- **Data files in this package:** %s\n" % f"{file_count:,}"
         + "- **Uncompressed data size:** %s\n" % human_size(total_bytes)
         + "- **Generated by:** `scripts/publish_datasets.py` on GitHub Actions\n"
-        + "- **Live application:** <https://yasinullah.github.io/Al-Furqan-Studio/>\n"
-        + "- **Source repository:** <https://github.com/yasinULLAH/Al-Furqan-Studio>\n"
+        + "- **Live application:** https://yasinullah.github.io/Al-Furqan-Studio/\n"
+        + "- **Source repository:** https://github.com/yasinULLAH/Al-Furqan-Studio\n"
         + "- **Terms & attribution:** see `DATA_TERMS.md`\n"
     )
 
@@ -431,7 +498,7 @@ def stage_dataset(ds, out_root, username):
     cover_src = os.path.join(ROOT, ds["cover"])
     if not os.path.isfile(cover_src):
         raise FileNotFoundError("Missing cover image: %s" % ds["cover"])
-    shutil.copy2(cover_src, os.path.join(stage_dir, "dataset-cover.png"))
+    shutil.copy2(cover_src, os.path.join(stage_dir, "dataset-cover-image.png"))
 
     file_count, total_bytes = data_stats(stage_dir)
     description = append_package_stats(ds["description"], file_count, total_bytes)
@@ -446,9 +513,13 @@ def stage_dataset(ds, out_root, username):
         "isPrivate": False,
         "licenses": [{"name": "CC-BY-NC-SA-4.0"}],
         "keywords": ds["keywords"],
-        "image": "dataset-cover.png",
+        "expectedUpdateFrequency": ds.get("expectedUpdateFrequency", "annually"),
+        "userSpecifiedSources": ds.get("userSpecifiedSources", "%s\n%s" % (REPO_URL, APP_URL)),
+        "image": "dataset-cover-image.png",
     }
-    save_json_atomic(os.path.join(stage_dir, "dataset-metadata.json"), metadata)
+    if ds.get("resources"):
+        metadata["resources"] = ds["resources"]
+    save_json_atomic(os.path.join(stage_dir, "dataset-metadata.json"), metadata, ensure_ascii=True)
     return stage_dir, file_count, total_bytes
 
 
@@ -507,8 +578,8 @@ def write_index(out_root, staged, zipped=False):
             "",
             "Each folder contains the same staged files uploaded to Kaggle:",
             "`README.md`, `DATA_TERMS.md`, `LICENSE`, `dataset-metadata.json`,",
-            "`dataset-cover.png` and the `data/` directory." if not zipped else
-            "`dataset-cover.png`, plus the complete dataset tree compressed as `data.zip` (unzip to get the same `data/` folder uploaded to Kaggle).",
+            "`dataset-cover-image.png` and the `data/` directory." if not zipped else
+            "`dataset-cover-image.png`, plus the complete dataset tree compressed as `data.zip` (unzip to get the same `data/` folder uploaded to Kaggle).",
             "",
             "- **Live application:** %s" % APP_URL,
             "- **Source repository:** %s" % REPO_URL,
@@ -583,6 +654,33 @@ def run_kaggle_upload(action, stage_dir, version_note, max_retries=4):
         return action, False, output
 
     return action, False, "Exceeded retry attempts"
+
+
+def run_kaggle_metadata_update(dataset_ref, stage_dir, max_retries=3):
+    cmd = ["kaggle", "datasets", "metadata", "--update", "-p", stage_dir, dataset_ref]
+    for attempt in range(1, max_retries + 1):
+        say("Running: %s" % " ".join(cmd))
+        proc = subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        output = (proc.stdout or "").strip()
+        if output:
+            say(output)
+        if proc.returncode == 0:
+            return True, output
+        lowered = output.lower()
+        if any(token in lowered for token in ("429", "too many requests", "rate limit", "slow down")) and attempt < max_retries:
+            wait_seconds = 15 * attempt
+            say("Rate limited by Kaggle (attempt %d/%d); retrying in %ds..." % (attempt, max_retries, wait_seconds))
+            time.sleep(wait_seconds)
+            continue
+        return False, output
+    return False, "Exceeded retry attempts"
 
 
 def append_summary(markdown):
@@ -670,6 +768,10 @@ def kaggle_mode(args, datasets):
             failures.append(slug)
             summary_rows.append("| `%s` | FAILED | — |" % slug)
             continue
+
+        meta_ok, meta_output = run_kaggle_metadata_update(ref, stage_dir)
+        if not meta_ok:
+            say("WARNING: Kaggle metadata/cover update failed for %s: %s" % (ref, meta_output))
 
         manifest["datasets"][slug] = {
             "slug": ref,

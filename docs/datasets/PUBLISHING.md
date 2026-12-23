@@ -22,8 +22,8 @@ For Google Drive, each package's `data/` tree is compressed into a single `data.
 The script builds three clean packages under `_stage/<slug>/`, each containing:
 
 - `README.md` — dataset documentation and file formats
-- `dataset-metadata.json` — Kaggle metadata (title, subtitle, license, keywords, cover, description)
-- `dataset-cover.png` — cover image used on Kaggle
+- `dataset-metadata.json` — Kaggle metadata (title, subtitle, license, valid keywords, update frequency, source URLs, file descriptions, cover, ASCII-safe JSON)
+- `dataset-cover-image.png` — branded 560×280 cover image used on Kaggle (applied via `kaggle datasets metadata --update` after upload)
 - `LICENSE` (MIT — app code) and `DATA_TERMS.md` (attribution & non-commercial terms)
 - `data/` — the dataset files (original formats and filenames preserved)
 

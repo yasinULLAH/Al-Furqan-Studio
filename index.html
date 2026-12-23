@@ -3437,13 +3437,15 @@
                 padding: 4px 6px;
                 font-size: 0.74rem;
             }
-            .quran-subtoolbar > div:last-child {
+            /* Scoped to the Quran viewer only — the Maktaba toolbar reuses
+               .quran-subtoolbar, so a bare descendant selector broke its controls. */
+            #quran .quran-subtoolbar > div:last-child {
                 display: grid !important;
                 grid-template-columns: 1fr 1fr;
                 gap: 6px;
                 width: 100%;
             }
-            .quran-subtoolbar > div:last-child button {
+            #quran .quran-subtoolbar > div:last-child button {
                 min-height: 34px;
                 font-size: 0.78rem;
                 padding: 4px 8px;
@@ -5446,8 +5448,8 @@
             }
 
             .mj-toolbar .quran-controls-grid {
-                display: flex;
-                flex-direction: column;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 width: 100%;
                 min-width: 0;
                 gap: 8px;
@@ -5462,16 +5464,70 @@
                 max-width: 100%;
             }
 
-            .mj-subtoolbar {
+            .mj-toolbar .mj-source-picker-col,
+            .mj-toolbar #mjCompareSelectCol {
+                grid-column: 1 / -1;
+            }
+
+            .mj-toolbar .mj-subtoolbar {
+                display: flex;
                 flex-direction: column;
                 align-items: stretch;
+                justify-content: flex-start;
+                flex-wrap: nowrap;
                 gap: 8px;
             }
 
-            .mj-nav-btns,
-            .mj-icon-toolbar {
+            /* Row 1: prev / next / play navigation */
+            .mj-toolbar .mj-nav-btns {
+                display: flex;
+                align-items: center;
                 justify-content: flex-start;
+                flex-wrap: nowrap;
+                gap: 8px;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .mj-toolbar .mj-nav-btns .mj-icon-btn {
+                width: 42px;
+                height: 42px;
+                min-width: 42px;
+                min-height: 42px;
+                border-radius: 12px;
+            }
+
+            /* Rows 2 & 3: text size (A- / 100% / A+) then the 6 reading tools.
+               Every control keeps an identical touch target instead of collapsing
+               into a stretched 2-column grid. */
+            .mj-toolbar .mj-icon-toolbar {
+                display: grid !important;
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                align-items: stretch;
                 gap: 6px;
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+                padding-right: 0;
+            }
+
+            .mj-toolbar .mj-icon-toolbar > * {
+                width: 100%;
+                min-width: 0;
+                height: 40px;
+                min-height: 40px;
+                border-radius: 12px;
+            }
+
+            .mj-toolbar .mj-icon-toolbar > :nth-child(-n+3) {
+                grid-column: span 2;
+            }
+
+            .mj-toolbar .mj-icon-toolbar .mj-icon-btn,
+            .mj-toolbar .mj-icon-toolbar .mj-size-pill {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
             }
 
             .mj-search-row {
