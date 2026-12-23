@@ -15,6 +15,8 @@ Script: [`scripts/publish_datasets.py`](../../scripts/publish_datasets.py)
 
 **Google Drive mirror:** `gdrive:Al-Furqan-Studio-Datasets/` (same package folders plus root `README.md`, `LICENSE`, `DATA_TERMS.md`).
 
+For Google Drive, each package's `data/` tree is compressed into a single `data.zip` before upload so the job transfers only three archives plus docs instead of ~7,000 small files (6,200 Tajweed HTML files, 671 chunks, etc.). The Drive job mirrors `_stage` with `rclone sync` and prints progress/percentage every 10 seconds.
+
 ## What Gets Published
 
 The script builds three clean packages under `_stage/<slug>/`, each containing:
@@ -62,7 +64,7 @@ $b64 | gh secret set RCLONE_CONF_B64 --repo yasinULLAH/Al-Furqan-Studio
 - `scripts/kaggle_manifest.json` records a SHA-256 fingerprint per dataset (computed from every staged file: data, README, metadata, terms, cover).
 - Unchanged datasets are skipped on Kaggle; changed ones are uploaded as a **new version** of the same dataset slug (or created if missing).
 - The workflow commits the updated manifest with `[skip ci]`; that manifest-only commit does not re-trigger the workflow.
-- Google Drive uses `rclone copy --checksum`, so only new/changed files are transferred.
+- Google Drive uses `rclone sync --checksum` for an exact mirror of `_stage` (adds/updates changed files and removes stale extras in the dedicated destination folder). Packages are uploaded as `data.zip` archives so thousands of small files transfer quickly with visible rclone progress/percentage.
 
 ## Local Checks
 
@@ -70,8 +72,8 @@ $b64 | gh secret set RCLONE_CONF_B64 --repo yasinULLAH/Al-Furqan-Studio
 # Stage packages and preview Kaggle actions (no upload)
 python scripts/publish_datasets.py --dry-run
 
-# Stage only (what the Drive job does before rclone)
-python scripts/publish_datasets.py --stage-only _stage
+# Stage only (what the Drive job does before rclone, compressed as data.zip)
+python scripts/publish_datasets.py --stage-only _stage --zip-data
 
 # Publish a single dataset package
 python scripts/publish_datasets.py --dataset nur-al-quran-studio-core-corpus

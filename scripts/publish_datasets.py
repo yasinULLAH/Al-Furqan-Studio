@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import time
+import zipfile
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -472,7 +473,21 @@ def stage_state(stage_dir):
     }
 
 
-def write_index(out_root, staged):
+def zip_stage_data(stage_dir):
+    """Compress the package's data/ tree into data.zip for fast Drive uploads."""
+    data_dir = os.path.join(stage_dir, "data")
+    zip_path = os.path.join(stage_dir, "data.zip")
+    if os.path.exists(zip_path):
+        os.remove(zip_path)
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as zf:
+        for path in walk_files(data_dir):
+            arcname = "data/" + os.path.relpath(path, data_dir).replace("\\", "/")
+            zf.write(path, arcname)
+    shutil.rmtree(data_dir)
+    return zip_path
+
+
+def write_index(out_root, staged, zipped=False):
     lines = [
         "# Nur Al-Quran Studio — Public Dataset Packages",
         "",
@@ -492,7 +507,8 @@ def write_index(out_root, staged):
             "",
             "Each folder contains the same staged files uploaded to Kaggle:",
             "`README.md`, `DATA_TERMS.md`, `LICENSE`, `dataset-metadata.json`,",
-            "`dataset-cover.png` and the `data/` directory.",
+            "`dataset-cover.png` and the `data/` directory." if not zipped else
+            "`dataset-cover.png`, plus the complete dataset tree compressed as `data.zip` (unzip to get the same `data/` folder uploaded to Kaggle).",
             "",
             "- **Live application:** %s" % APP_URL,
             "- **Source repository:** %s" % REPO_URL,
@@ -589,9 +605,13 @@ def prepare_stage(out_root, datasets, username):
     return staged
 
 
-def stage_only_mode(out_root, datasets, username):
+def stage_only_mode(out_root, datasets, username, zip_data=False):
     staged = prepare_stage(out_root, datasets, username or resolve_username("") or "yasinullah")
-    write_index(out_root, [(ds, {"file_count": count, "total_bytes": total}) for ds, _, count, total in staged])
+    if zip_data:
+        for ds, stage_dir, _, _ in staged:
+            zip_path = zip_stage_data(stage_dir)
+            say("Compressed %s -> %s (%s)" % (os.path.join(stage_dir, "data"), zip_path, human_size(os.path.getsize(zip_path))))
+    write_index(out_root, [(ds, {"file_count": count, "total_bytes": total}) for ds, _, count, total in staged], zipped=zip_data)
     for ds, stage_dir, file_count, total_bytes in staged:
         say("%-48s %5d data files  %8s  -> %s" % (ds["slug"], file_count, human_size(total_bytes), stage_dir))
     say("Staged %d dataset package(s) in %s" % (len(staged), out_root))
@@ -686,6 +706,7 @@ def main():
     parser.add_argument("--dataset", action="append", default=None, help="Dataset slug(s) to process (can be repeated or comma-separated).")
     parser.add_argument("--username", default="", help="Kaggle username (defaults to KAGGLE_USERNAME or ~/.kaggle credentials).")
     parser.add_argument("--stage-only", metavar="DIR", default="", help="Only stage packages into DIR (used for the Google Drive rclone job).")
+    parser.add_argument("--zip-data", action="store_true", help="With --stage-only, compress each package's data/ folder into data.zip for fast Drive uploads.")
     parser.add_argument("--dry-run", action="store_true", help="Stage packages and preview Kaggle actions without uploading.")
     parser.add_argument("--force", action="store_true", help="Upload a new Kaggle version even when the fingerprint is unchanged.")
     args = parser.parse_args()
@@ -694,7 +715,7 @@ def main():
 
     if args.stage_only:
         out_root = os.path.abspath(args.stage_only)
-        return stage_only_mode(out_root, datasets, args.username)
+        return stage_only_mode(out_root, datasets, args.username, zip_data=args.zip_data)
 
     return kaggle_mode(args, datasets)
 

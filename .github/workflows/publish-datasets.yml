@@ -160,19 +160,19 @@ jobs:
           rclone version
           echo "Configured remotes: $(rclone listremotes | tr '\n' ' ')"
 
-      - name: Stage dataset packages
+      - name: Stage dataset packages (compressed for fast upload)
         run: |
           set -euo pipefail
-          python scripts/publish_datasets.py --stage-only _stage
-          find _stage -maxdepth 2 -type f | sort | head -40
+          python scripts/publish_datasets.py --stage-only _stage --zip-data
+          find _stage -maxdepth 2 -type f -printf '%p\t%s bytes\n' | sort
 
-      - name: Sync dataset packages to Google Drive
+      - name: Mirror dataset packages to Google Drive
         env:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
           ARGS=(
-            copy
+            sync
             _stage
             "$DRIVE_DEST"
             --checksum
@@ -180,17 +180,22 @@ jobs:
             --transfers 8
             --checkers 16
             --drive-chunk-size 128M
+            --drive-use-trash=true
             --retries 5
             --low-level-retries 20
-            --stats 30s
+            --progress
+            --stats 10s
             --stats-one-line
+            --stats-log-level NOTICE
             --log-level INFO
           )
           if [ "${DRY_RUN:-false}" = "true" ]; then
             ARGS+=(--dry-run)
             echo "DRY RUN: previewing rclone upload (nothing will be transferred)."
           fi
+          echo "Starting rclone mirror to $DRIVE_DEST (progress updates every 10s)..."
           rclone "${ARGS[@]}"
+          echo "Google Drive mirror complete."
 
       - name: Report destination size
         if: ${{ inputs.dry_run != true }}
