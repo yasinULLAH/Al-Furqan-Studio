@@ -400,11 +400,22 @@ jobs:
 
       - name: Collect changes since the previous release
         run: |
-          git log -25 --pretty=format:'- %s (%h)' \
-            | grep -v -i 'chore(release)' \
-            | head -n 15 > changes.md || true
+          PREV_COMMIT=$(git log --format='%H %s' -60 | grep -m1 'chore(release)' | awk '{print $1}' || true)
+          {
+            if [ -n "$PREV_COMMIT" ]; then
+              git log "$PREV_COMMIT"..HEAD --pretty=format:'- %s (%h)' \
+                | grep -v -i 'chore(release)' | head -n 15 || true
+            else
+              git log -15 --pretty=format:'- %s (%h)' \
+                | grep -v -i 'chore(release)' || true
+            fi
+          } > changes.md
+          if [ ! -s changes.md ]; then
+            echo "- Maintenance build (see commit history)." > changes.md
+          fi
           echo "" >> changes.md
           echo "Full diff: https://github.com/${{ github.repository }}/commit/${{ github.sha }}" >> changes.md
+          cat changes.md
 
       - name: Generate release notes
         env:

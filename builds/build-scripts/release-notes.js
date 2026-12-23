@@ -46,9 +46,9 @@ Everything runs on your own device: no account, no server, no tracking.
 
 | Download | File | Size | What it is |
 | --- | --- | --- | --- |
-| **Live APK (recommended)** | [\`${liveApk}\`](${latest}/${liveApk}) | ~1 MB shell | Install once and forget. Opens the hosted app; after the first online launch the service worker keeps the whole app cached, so it works with no internet and quietly updates itself from the web. |
-| **Offline APK (frozen copy)** | [\`${offlineStable}\`](${latest}/${offlineStable}) | full app inside | The complete app is bundled inside the APK. Works offline on the very first launch, forever. To update it, install the newer APK; your saved data is kept. Version-pinned copy: \`${offlineVersioned}\`. |
-| **Portable EXE (Windows)** | [\`${portableExe}\`](${latest}/${portableExe}) | single file | No installer, no local server. Runs from a USB stick, fully offline, fullscreen. |
+| **Live APK (recommended)** | [\`${liveApk}\`](${latest}/${liveApk}) | ~0.4 MB shell | Install once and forget. Opens the hosted app; after the first online launch the service worker keeps the whole app cached, so it works with no internet and quietly updates itself from the web. |
+| **Offline APK (frozen copy)** | [\`${offlineStable}\`](${latest}/${offlineStable}) | ~113 MB | The complete app is bundled inside the APK. Works offline on the very first launch, forever. To update it, install the newer APK; your saved data is kept. Version-pinned copy: \`${offlineVersioned}\`. |
+| **Portable EXE (Windows)** | [\`${portableExe}\`](${latest}/${portableExe}) | ~124 MB | No installer, no local server. Runs from a USB stick, fully offline, fullscreen. |
 
 All older builds: [releases](${releasesUrl}) - checksums: [\`SHA256SUMS.txt\`](${latest}/SHA256SUMS.txt)
 
@@ -78,7 +78,7 @@ All older builds: [releases](${releasesUrl}) - checksums: [\`SHA256SUMS.txt\`]($
 ### Troubleshooting
 
 - **Stuck on "Installing..."** on some OEM installers (Infinix XOS, Tecno, Realme): temporarily turn off
-  Play Protect during installation. The APK is zipaligned and V2/V3 signed; the stall is an installer
+  Play Protect during installation. The APK is zipaligned and V1+V2+V3 signed; the stall is an installer
   quirk, not a broken download.
 - **Live APK shows "internet needed" on first launch**: it needs one successful online load before the
   offline cache exists. Connect, tap Retry, and it will never ask again.
