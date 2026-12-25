@@ -274,9 +274,8 @@
         }
 
         html, body {
-            height: 100%;
+            min-height: 100%;
             max-width: 100%;
-            overflow-x: hidden;
             overflow-x: clip;
         }
 
@@ -3578,20 +3577,20 @@
                 margin-bottom: 8px;
             }
             #uxActiveAyahBadge {
-                max-width: 114px;
+                max-width: 100%;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
-                font-size: 0.68rem;
+                font-size: 0.7rem;
                 padding: 4px 8px;
-                flex-shrink: 0;
+                flex: 0 1 auto;
             }
             .ux-quick-jump-group {
-                flex: 1 1 115px;
+                flex: 1 1 125px;
             }
             .ux-quick-jump-group input {
-                padding: 3px 6px !important;
-                font-size: 13px !important;
+                padding: 4px 6px !important;
+                font-size: 16px !important;
             }
             .ux-quick-jump-group button {
                 min-height: 28px;
@@ -3614,21 +3613,16 @@
                 margin-left: 0;
                 width: 100%;
                 gap: 6px;
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
+                flex-wrap: wrap;
                 padding-bottom: 2px;
             }
-            #quranHeadingDownloadButtons::-webkit-scrollbar {
-                display: none;
-            }
             #quranHeadingDownloadButtons button {
-                flex: 0 0 auto;
+                flex: 0 1 auto;
                 border-radius: 9999px;
-                min-height: 30px;
-                padding: 4px 10px;
+                min-height: 34px;
+                padding: 5px 11px;
                 font-size: 0.76rem;
+                white-space: nowrap;
             }
             #quran .mobile-secondary-tool-btn {
                 display: none;
@@ -3785,8 +3779,8 @@
             #quran-display .ayah-arabic,
             #quran-continuous-display .ayah-arabic {
                 order: 2;
-                font-size: clamp(1.36rem, calc(var(--viewer-arabic-size, 2.1rem) * 0.72), 1.8rem);
-                line-height: 1.92;
+                font-size: clamp(1.36rem, calc(var(--viewer-arabic-size, 2.1rem) * 0.85), 3.4rem);
+                line-height: 2.02;
                 margin-bottom: 8px;
             }
             .ayah-arabic span.arabic-word {
@@ -3812,23 +3806,24 @@
             #quran-continuous-display .ayah-actions-bar {
                 order: 5;
                 width: 100%;
-                justify-content: space-between;
+                display: grid;
+                grid-template-columns: repeat(8, minmax(0, 1fr));
+                gap: 4px;
                 margin-top: 10px;
                 padding-top: 8px;
                 border-top: 1px solid var(--color-border);
             }
             #quran-display .ayah-quick-actions,
             #quran-continuous-display .ayah-quick-actions {
-                flex: 1;
-                justify-content: space-between;
-                gap: 5px;
+                display: contents;
             }
             .action-icon, button.generate-image-btn {
-                width: 34px;
-                height: 34px;
-                min-height: 34px;
+                width: 100%;
+                min-width: 0;
+                height: 36px;
+                min-height: 36px;
                 border-radius: 9px;
-                font-size: 0.88rem;
+                font-size: 0.92rem;
             }
             .ayah-translation,
             .parallel-trans-text {
@@ -3870,12 +3865,17 @@
                 padding: 14px;
                 border-radius: 16px;
             }
-            .tafsir-tag-btn,
             .tafsir-filter-chips {
                 flex-wrap: nowrap;
                 overflow-x: auto;
                 -webkit-overflow-scrolling: touch;
                 scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+            .tafsir-tag-btn {
+                flex-shrink: 0;
+                min-height: 32px;
+                padding: 4px 10px;
             }
             .tafsir-filter-chips::-webkit-scrollbar {
                 display: none;
@@ -3921,13 +3921,20 @@
             }
             .recitation-log-form > .flex-group.responsive-stack:first-of-type {
                 display: grid !important;
-                grid-template-columns: 1.5fr 1fr 1fr;
-                gap: 6px;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .recitation-log-form > .flex-group.responsive-stack:first-of-type > select {
+                grid-column: 1 / -1;
             }
             .recitation-log-form > .flex-group.responsive-stack:nth-of-type(2) {
                 display: grid !important;
                 grid-template-columns: 1fr 1fr;
-                gap: 6px;
+                gap: 8px;
+            }
+            .recitation-log-form > .flex-group.responsive-stack:nth-of-type(2) > #rec-qari {
+                grid-column: 1 / -1;
+                grid-row: 1;
             }
             #tafsir-notebook-search,
             #hifz-surah-select,
@@ -4046,7 +4053,7 @@
             }
             #fsReaderContent {
                 padding: 8px;
-                font-size: clamp(1.22rem, calc(var(--fs-font-size, 2.2rem) * 0.68), 1.72rem);
+                font-size: clamp(1.2rem, calc(var(--fs-font-size, 2.2rem) * 0.85), 4.2rem);
             }
             .fsReaderPage {
                 padding: 12px 11px;
@@ -4070,10 +4077,10 @@
                 left: max(8px, var(--safe-left)) !important;
                 right: max(8px, var(--safe-right)) !important;
                 top: auto !important;
-                bottom: calc(62px + var(--safe-bottom));
+                bottom: calc(64px + var(--safe-bottom));
                 width: auto;
                 max-width: none;
-                max-height: calc(92dvh - 76px - var(--safe-top) - var(--safe-bottom));
+                max-height: calc(100dvh - 134px - var(--safe-top) - var(--safe-bottom));
                 border-radius: 20px;
             }
             .game-play-area {
@@ -4142,12 +4149,21 @@
                 display: none;
             }
             #theme-switcher {
-                max-width: 86px;
+                max-width: 78px;
                 font-size: 0.72rem;
                 padding: 2px 4px;
             }
             header h1 {
-                font-size: 0.86rem;
+                font-size: 0.84rem;
+            }
+            #pwaInstallHeaderBtn {
+                font-size: 0;
+                padding: 0 9px;
+                gap: 0;
+            }
+            #pwaInstallHeaderBtn::before {
+                content: "⬇";
+                font-size: 0.9rem;
             }
         }
 
@@ -5426,7 +5442,12 @@
                 -webkit-overflow-scrolling: touch;
                 overscroll-behavior-x: contain;
                 scroll-snap-type: x proximity;
+                scrollbar-width: none;
                 padding: 0 4px 2px;
+            }
+
+            .sidebar nav::-webkit-scrollbar {
+                display: none;
             }
 
             .sidebar nav ul {
@@ -5687,19 +5708,13 @@
 
             #maktabaHeadingButtons {
                 width: 100%;
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
+                flex-wrap: wrap;
+                gap: 6px;
                 padding-bottom: 2px;
             }
 
-            #maktabaHeadingButtons::-webkit-scrollbar {
-                display: none;
-            }
-
             #maktabaHeadingButtons > * {
-                flex: 0 0 auto;
+                flex: 0 1 auto;
             }
 
             .mj-toolbar .quran-controls-grid {
@@ -5880,6 +5895,19 @@
                 min-height: 34px;
                 padding: 0;
                 border-radius: 10px;
+            }
+
+            #headerReadingStreakBadge {
+                padding: 2px 6px;
+                font-size: 0.68rem;
+                gap: 2px;
+            }
+
+            #pwaInstallHeaderBtn {
+                height: 34px;
+                min-height: 34px;
+                padding: 0 8px;
+                font-size: 0.7rem;
             }
 
             #openSyncModalHeaderBtn {
@@ -6117,17 +6145,15 @@
            GOOGLE MATERIAL 3 ADAPTIVE LAYOUT SYSTEM (MOBILE <=640px + TABLET 641-1024px)
            ========================================================================== */
         @media (max-width: 1024px) {
-            /* Zero horizontal overflow guarantee across all mobile & tablet screens */
             html,
             body,
             .container,
             .main-content,
             .section {
-                max-width: 100vw;
+                max-width: 100%;
                 overflow-x: clip;
             }
 
-            /* Prevent iOS Safari zoom on text inputs ONLY (never blow up compact <select> dropdowns!) */
             input[type="text"],
             input[type="number"],
             input[type="date"],
@@ -6136,132 +6162,56 @@
                 font-size: 16px;
             }
 
-            /* Authentic Google Material 3 Modal Navigation Drawer (.sidebar) */
             .sidebar {
-                background-color: var(--color-bg-secondary) !important;
-                border-top: none !important;
-                border-right: 1px solid var(--color-border) !important;
-                box-shadow: 0 16px 48px rgba(15, 23, 42, 0.26) !important;
-                padding: calc(16px + var(--safe-top)) 14px calc(24px + var(--safe-bottom)) 14px !important;
+                backdrop-filter: saturate(180%) blur(18px);
+                -webkit-backdrop-filter: saturate(180%) blur(18px);
+                background-color: rgba(var(--color-bg-secondary-rgb, 255, 255, 255), 0.94) !important;
+                border-top: 1px solid var(--color-border);
+                box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.10);
             }
             body.theme-holo .sidebar {
-                background-color: #0f172a !important;
-                border-right-color: rgba(148, 163, 184, 0.22) !important;
+                background-color: rgba(15, 23, 42, 0.94) !important;
+                border-top-color: rgba(148, 163, 184, 0.22);
             }
             body.theme-manuscript .sidebar {
-                background-color: #fefcf6 !important;
-            }
-            .sidebar nav {
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
-                scrollbar-width: none;
-            }
-            .sidebar nav::-webkit-scrollbar {
-                display: none;
+                background-color: rgba(254, 252, 246, 0.96) !important;
             }
             .sidebar nav a {
-                width: 100%;
-                min-width: 0;
-                min-height: 48px;
-                padding: 10px 16px;
-                border-radius: 999px;
-                font-size: 0.92rem;
-                font-weight: 600;
-                gap: 12px;
+                min-width: 68px;
+                min-height: 54px;
+                padding: 6px 10px 5px;
+                border-radius: 14px;
                 transition: transform 0.14s var(--m3-spring), color 0.16s ease, background-color 0.16s ease;
             }
-            .sidebar nav a:active {
-                transform: scale(0.98);
+            .sidebar nav a .nav-icon {
+                border-radius: 999px;
+                transition: background-color 0.2s var(--m3-spring), transform 0.18s var(--m3-spring);
             }
             .sidebar nav a.active {
-                background: rgba(13, 148, 136, 0.14) !important;
+                background: transparent !important;
                 color: var(--color-accent-dark) !important;
-                font-weight: 700;
+                font-weight: 800;
             }
             body.theme-holo .sidebar nav a.active {
-                background: rgba(34, 211, 238, 0.18) !important;
                 color: #67e8f9 !important;
             }
             body.theme-manuscript .sidebar nav a.active {
-                background: rgba(217, 119, 6, 0.16) !important;
                 color: #92400e !important;
+            }
+            .sidebar nav a.active .nav-icon {
+                background-color: rgba(13, 148, 136, 0.16);
+                color: var(--color-accent-dark);
+                transform: translateY(-1px);
+            }
+            body.theme-holo .sidebar nav a.active .nav-icon {
+                background-color: rgba(34, 211, 238, 0.22);
+                color: #67e8f9;
+            }
+            body.theme-manuscript .sidebar nav a.active .nav-icon {
+                background-color: rgba(217, 119, 6, 0.18);
+                color: #92400e;
             }
 
-            /* Authentic Google Material 3 Navigation Bar (.mobile-bottom-nav + .mobile-tab-btn) */
-            .mobile-bottom-nav {
-                display: flex !important;
-                align-items: center;
-                justify-content: space-around;
-                height: calc(var(--bottom-nav-height, 64px) + var(--safe-bottom, 0px));
-                padding: 4px max(8px, var(--safe-right)) calc(4px + var(--safe-bottom, 0px)) max(8px, var(--safe-left));
-                background-color: rgba(var(--color-bg-secondary-rgb, 255, 255, 255), 0.95) !important;
-                backdrop-filter: saturate(180%) blur(18px);
-                -webkit-backdrop-filter: saturate(180%) blur(18px);
-                border-top: 1px solid var(--color-border);
-                box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
-            }
-            body.theme-holo .mobile-bottom-nav {
-                background-color: rgba(15, 23, 42, 0.95) !important;
-                border-top-color: rgba(148, 163, 184, 0.2);
-                box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
-            }
-            body.theme-manuscript .mobile-bottom-nav {
-                background-color: rgba(254, 252, 246, 0.96) !important;
-            }
-            .mobile-tab-btn {
-                flex: 1 1 0;
-                min-width: 0;
-                max-width: 116px;
-                min-height: 52px;
-                padding: 4px 2px;
-                border-radius: 14px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 3px;
-                font-size: 0.72rem;
-                font-weight: 600;
-                color: var(--color-text-secondary);
-                transition: transform 0.14s var(--m3-spring), color 0.16s ease;
-            }
-            .mobile-tab-btn .tab-icon {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                min-width: 52px;
-                height: 28px;
-                border-radius: 999px;
-                font-size: 1.15rem;
-                line-height: 1;
-                transition: background-color 0.2s var(--m3-spring), transform 0.18s var(--m3-spring);
-            }
-            .mobile-tab-btn.active {
-                color: var(--color-accent-dark) !important;
-                font-weight: 700;
-            }
-            .mobile-tab-btn.active .tab-icon {
-                background-color: rgba(13, 148, 136, 0.16) !important;
-                color: var(--color-accent-dark) !important;
-                transform: scale(1.03);
-            }
-            body.theme-holo .mobile-tab-btn.active {
-                color: #67e8f9 !important;
-            }
-            body.theme-holo .mobile-tab-btn.active .tab-icon {
-                background-color: rgba(34, 211, 238, 0.22) !important;
-                color: #67e8f9 !important;
-            }
-            body.theme-manuscript .mobile-tab-btn.active {
-                color: #92400e !important;
-            }
-            body.theme-manuscript .mobile-tab-btn.active .tab-icon {
-                background-color: rgba(217, 119, 6, 0.18) !important;
-                color: #92400e !important;
-            }
-
-            /* Crisp cards, single-row bookmarks rail & tactile buttons */
             .bookmarks-strip {
                 flex-wrap: nowrap !important;
                 overflow-x: auto !important;
@@ -6285,11 +6235,10 @@
                 transform: scale(0.95);
             }
 
-            /* Consistent Material 3 Modal Close Button */
             .modal .close-button {
-                width: 36px;
-                height: 36px;
-                min-height: 36px;
+                width: 38px;
+                height: 38px;
+                min-height: 38px;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -6299,24 +6248,21 @@
                 color: var(--color-text-primary);
                 font-size: 1.2rem;
                 line-height: 1;
-                top: 14px;
-                right: 14px;
+                top: 12px;
+                right: 12px;
                 z-index: 10;
             }
         }
 
-        /* ==========================================================================
-           TABLET ADAPTIVE MATERIAL 3 LAYOUT (641px – 1024px: iPad & Android Tablets)
-           ========================================================================== */
         @media (min-width: 641px) and (max-width: 1024px) {
             :root {
-                --bottom-nav-height: 66px;
+                --bottom-nav-height: 70px;
             }
             .main-content {
                 max-width: 960px;
                 margin: 0 auto;
                 width: 100%;
-                padding: 16px 24px calc(var(--bottom-nav-height) + 36px + var(--safe-bottom)) !important;
+                padding: 16px 24px calc(var(--bottom-nav-height) + 34px + var(--safe-bottom)) !important;
             }
             header.app-header {
                 height: calc(60px + var(--safe-top));
@@ -6327,10 +6273,6 @@
                 min-height: 40px;
                 padding: 4px 12px;
                 border-radius: 12px;
-            }
-            .mobile-bottom-nav {
-                justify-content: center !important;
-                gap: 16px;
             }
             .quran-controls-grid {
                 display: grid !important;
@@ -6352,7 +6294,6 @@
                 justify-content: space-between !important;
                 gap: 12px;
             }
-            /* Tablet Audio Bar: clean 4-column select row */
             .quran-audio-bar {
                 padding: 12px 16px !important;
                 border-radius: 18px !important;
@@ -6376,18 +6317,6 @@
                 padding: 4px 8px;
                 border-radius: 10px;
             }
-            /* Multi-column Tablet Bento Grids (never waste tablet width on 1-column lists) */
-            #reportingContent,
-            .data-bento-grid,
-            .themes-workspace-grid {
-                display: grid !important;
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 14px !important;
-            }
-            .data-clear-danger-card {
-                grid-column: 1 / -1;
-            }
-            /* Tablet Material 3 Centered Elevated Dialogs */
             .modal {
                 align-items: center !important;
                 justify-content: center !important;
@@ -6407,31 +6336,43 @@
             }
         }
 
-        /* ==========================================================================
-           MOBILE PHONE MATERIAL 3 / REACT NATIVE LAYOUT (<= 640px)
-           ========================================================================== */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            #reportingContent,
+            .data-bento-grid,
+            .themes-workspace-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 14px !important;
+            }
+            .data-clear-danger-card {
+                grid-column: 1 / -1;
+            }
+        }
+
         @media (max-width: 640px) {
             :root {
-                --bottom-nav-height: 60px;
+                --bottom-nav-height: 68px;
             }
             header.app-header {
                 height: calc(52px + var(--safe-top));
                 padding: var(--safe-top) max(10px, var(--safe-right)) 0 max(10px, var(--safe-left));
                 gap: 6px;
             }
+            #toggleAppFullscreenBtn {
+                display: none !important;
+            }
             #theme-switcher {
                 font-size: 0.78rem !important;
-                min-height: 38px;
-                height: 38px;
-                padding: 2px 8px;
-                max-width: 106px;
+                min-height: 36px;
+                height: 36px;
+                padding: 2px 6px;
+                max-width: 100px;
                 border-radius: 11px;
             }
             .main-content {
-                padding: 10px 12px calc(var(--bottom-nav-height) + 32px + var(--safe-bottom)) !important;
+                padding: 10px 12px calc(var(--bottom-nav-height) + 28px + var(--safe-bottom)) !important;
             }
 
-            /* Compact 2x2 Quran controls grid with zero clipped select text */
             .quran-toolbar-card {
                 padding: 10px 12px !important;
                 gap: 8px !important;
@@ -6454,7 +6395,6 @@
                 border-radius: 10px !important;
             }
 
-            /* Fixed Mobile Audio Bar: clean 2x2 grid for all 4 selects + slim seek row */
             .quran-audio-bar {
                 padding: 10px 12px !important;
                 gap: 8px !important;
@@ -6465,14 +6405,20 @@
                 width: 100%;
                 display: flex;
                 align-items: center;
-                flex-wrap: nowrap !important;
+                flex-wrap: wrap !important;
                 gap: 6px;
             }
             .quran-audio-bar > .flex-group:first-child button {
-                flex-shrink: 0;
+                flex: 1 1 auto;
                 min-height: 36px;
                 padding: 4px 10px;
                 font-size: 0.78rem;
+                white-space: nowrap;
+            }
+            #mainAudioStatusLabel {
+                flex: 1 1 100%;
+                text-align: left;
+                font-size: 0.72rem !important;
             }
             .quran-audio-bar > .flex-group:nth-of-type(2) {
                 width: 100%;
@@ -6498,7 +6444,6 @@
                 gap: 8px;
             }
 
-            /* Compact 1-to-2 line Surah Progress Strip on mobile */
             .surah-progress-strip {
                 padding: 8px 10px !important;
                 gap: 6px 8px !important;
@@ -6513,12 +6458,11 @@
                 padding: 2px 7px;
             }
             #jumpDailyAyahBtn {
-                min-height: 30px;
-                padding: 3px 9px;
+                min-height: 32px;
+                padding: 4px 10px;
                 font-size: 0.74rem;
             }
 
-            /* Unobstructed Mobile Reading Card */
             .ayah {
                 padding: 14px 13px !important;
                 border-radius: 16px !important;
@@ -6527,36 +6471,81 @@
                 line-height: 2.25;
             }
 
-            /* Word Inspector Mobile Sheet: clean 2-col breakdown */
+            #word-translation-area {
+                padding-top: 0;
+            }
+            .word-sheet-header-mobile {
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                background: var(--color-bg-secondary);
+                padding: 10px 0 12px;
+                margin-bottom: 4px;
+            }
+            .word-sheet-close-btn {
+                top: 4px;
+                width: 40px !important;
+                height: 40px !important;
+                min-height: 40px !important;
+            }
             #word-translation-area .word-breakdown-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 8px;
             }
-            .word-sheet-close-btn {
-                width: 38px !important;
-                height: 38px !important;
-                min-height: 38px !important;
-            }
 
-            /* True Material 3 Bottom Sheet presentation for modals on mobile */
-            .modal {
+            .modal:not(#commandPalette) {
                 align-items: flex-end !important;
                 padding: 0 !important;
             }
-            .modal .modal-content {
+            .modal:not(#commandPalette) .modal-content {
                 width: 100% !important;
                 max-width: 100% !important;
                 margin: 0 !important;
                 border-radius: 24px 24px 0 0 !important;
                 max-height: 90dvh !important;
-                overflow-y: auto !important;
                 overflow-x: hidden !important;
                 overscroll-behavior: contain;
                 padding: 14px 16px calc(20px + var(--safe-bottom, 0px)) 16px !important;
                 box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.28) !important;
                 animation: m3BottomSheetUp 0.24s var(--m3-spring);
             }
-            .modal .modal-content::before {
+            .modal:not(#quranGameModal):not(#quranicDuasModal):not(#themeSynthesisModal):not(#themeAyahsModal):not(#rootOccurrencesModal):not(#goalDetailsModal):not(#wbwLanguagesModal):not(#commandPalette) .modal-content {
+                overflow-y: auto !important;
+            }
+            #wbwLanguagesModal .modal-content {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden !important;
+            }
+            #wbwLanguagesModal .wbw-lang-grid {
+                flex: 1 1 auto;
+                min-height: 0;
+                max-height: none;
+            }
+            #quranicDuasModal .mj-tabbar {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            #quranicDuasModal .mj-tabbar::-webkit-scrollbar {
+                display: none;
+            }
+            #quranicDuasModal .mj-tabbar .mj-tab {
+                flex: 0 0 auto;
+                white-space: nowrap;
+            }
+            #duasFilterRow input,
+            #duasFilterRow select {
+                min-width: 0 !important;
+                width: 100% !important;
+                flex: 1 1 100% !important;
+            }
+            #commandPalette.modal {
+                align-items: flex-start !important;
+                padding: calc(16px + var(--safe-top)) 12px !important;
+            }
+            .modal:not(#commandPalette) .modal-content::before {
                 content: '';
                 display: block;
                 flex-shrink: 0;
@@ -6564,32 +6553,57 @@
                 height: 4px;
                 border-radius: 999px;
                 background: var(--color-border);
-                margin: 0 auto 14px;
+                margin: 0 auto 12px;
                 opacity: 0.9;
             }
             @keyframes m3BottomSheetUp {
                 from { transform: translateY(36px); opacity: 0.85; }
                 to { transform: translateY(0); opacity: 1; }
             }
+            .reporting-filters-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .reporting-filters-grid > div:nth-child(5),
+            .reporting-filters-grid > div:last-child {
+                grid-column: 1 / -1;
+            }
+            .hifz-ayah-card .hifz-arabic-preview {
+                font-size: 1.38rem;
+                line-height: 2.05;
+            }
             .viewer-toggles-bar,
             .hifz-summary-banner,
             .qari-compare-card {
                 border-radius: 16px;
             }
-            .mobile-tab-btn {
-                min-height: 48px;
-                font-size: 0.67rem;
-                gap: 2px;
+            body.mini-audio-visible .mobile-back-to-top-btn {
+                bottom: calc(var(--bottom-nav-height, 68px) + var(--safe-bottom, 0px) + 74px);
             }
-            .mobile-tab-btn .tab-icon {
-                min-width: 46px;
-                height: 26px;
-                font-size: 1.08rem;
+            body.nav-hidden .mobile-back-to-top-btn {
+                bottom: calc(16px + var(--safe-bottom, 0px));
             }
-            /* Prevent Back-to-Top button from overlapping Mini Audio Bar */
-            body:has(.mini-audio-bar.visible) .mobile-back-to-top-btn,
-            body.mini-audio-active .mobile-back-to-top-btn {
-                bottom: calc(var(--bottom-nav-height, 60px) + var(--safe-bottom, 0px) + 74px);
+            body.nav-hidden.mini-audio-visible .mobile-back-to-top-btn {
+                bottom: calc(74px + var(--safe-bottom, 0px));
+            }
+            body.mini-audio-visible #app-toast-container {
+                bottom: calc(var(--bottom-nav-height, 68px) + 76px + var(--safe-bottom, 0px));
+            }
+            body.nav-hidden.mini-audio-visible #app-toast-container {
+                bottom: calc(76px + var(--safe-bottom, 0px));
+            }
+        }
+
+        @media (max-width: 380px) {
+            #word-translation-area .word-breakdown-grid {
+                grid-template-columns: 1fr;
+            }
+            #quran-display .ayah-actions-bar,
+            #quran-continuous-display .ayah-actions-bar {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 6px;
+            }
+            .reporting-filters-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -10363,6 +10377,7 @@
                 }
             });
             container.addEventListener('focusin', (e) => {
+                if (window.innerWidth <= 1024) return;
                 const wordSpan = e.target?.closest ? e.target.closest('.arabic-word') : null;
                 if (wordSpan) handleWordClick({ currentTarget: wordSpan, target: wordSpan });
             });
@@ -15119,6 +15134,7 @@
             const overlay = document.getElementById('fullScreenReaderOverlay');
             if (!overlay) return;
             isFullScreenReaderActive = true;
+            document.body.classList.add('fs-reader-active');
             document.body.style.overflow = 'hidden';
             overlay.style.display = 'flex';
 
@@ -15160,6 +15176,7 @@
             const overlay = document.getElementById('fullScreenReaderOverlay');
             if (overlay) overlay.style.display = 'none';
             document.body.style.overflow = '';
+            document.body.classList.remove('fs-reader-active');
             isFullScreenReaderActive = false;
             if (document.fullscreenElement || document.webkitFullscreenElement) {
                 const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
@@ -20476,7 +20493,7 @@
         if ('serviceWorker' in navigator) {
             const hadServiceWorkerController = !!navigator.serviceWorker.controller;
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v37').then((reg) => {
+                navigator.serviceWorker.register('./sw.js?v39').then((reg) => {
                     if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
                 }).catch(() => {});
             });
