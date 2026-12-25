@@ -33,6 +33,11 @@ The script builds three clean packages under `_stage/<slug>/`, each containing:
 | `maktaba-jibreel-quran-tafsirs-translations` | `data/maktaba/quran/manifest.json` + 671 chunks + `duas.json` (~404 MB) |
 | `nur-al-quran-studio-databases-tajweed` | `data/databases/`, `data/sql-backups/`, `data/tajweed_data/`, `data/uploads/` |
 
+> **Not yet included (v1.0.40):** the 40-language word-by-word packs (`data/wbw/`, 42 files, ~57 MB) and their
+> source CSV (`word_by_word_full.csv`) are shipped in the app and native builds, but they are not staged by
+> `scripts/publish_datasets.py` yet. Add them to the core corpus package if you want the public Kaggle/Drive
+> datasets to include the 40-language word-by-word data.
+
 ## Required Repository Secrets
 
 | Secret | Value |

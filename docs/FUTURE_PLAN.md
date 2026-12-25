@@ -1,9 +1,27 @@
 # Nur Al-Quran Studio (Al-Furqan Studio) — Future Plan & Dataset Research
 
 > Snapshot date: 2026-12-24
+> Last progress update: 2026-12-25 (v1.0.40 / PWA cache v39)
 > Scope: dataset sourcing, image optimization, production-readiness upgrades.
 > All download/scrape speeds below were measured live from the dev machine
 > (base first-byte latency here ≈ 1–2.5 s).
+
+---
+
+## 0. Progress Update — Shipped Since This Plan (2026-12-25)
+
+Completed and documented in [`AUDIT_AND_CHANGELOG.md`](../AUDIT_AND_CHANGELOG.md):
+
+- **40-language word-by-word packs + transliteration** (`data/wbw/`, 42 files, IndexedDB `wbw_langs`, searchable language picker) — the “More languages (word-by-word)” item is now done for 40 languages.
+- **Maktaba Jibreel Tafsir Hub** (30 tafsirs + 25 translations, 671 chunks) and **Dua Collections** (81 Quranic Duas, 76 Masnoon Adhkar, Hisn al-Hasin 256 chapters / 359 pages).
+- **Digital Tasbih 2.0** — SVG progress ring, WebAudio click sound toggle, custom dhikr phrase and target count.
+- **Quran Viewer UX** — Surah Progress & Daily Ayah ribbon, audio seek scrubber with time labels, touch swipe navigation, recent search history chips, floating Back-to-Top button.
+- **Material 3 phone & tablet layouts** — adaptive grids, bottom-sheet modals, larger Arabic text, accessible focus outlines.
+- **Distribution** — signed dual Android APKs (bundled + live) + portable Windows EXE from one CI pipeline, permanent release keystore, generated release notes and `SHA256SUMS.txt`.
+- **Dataset publishing** — automatic Kaggle + Google Drive mirroring with compressed archives and incremental manifests.
+- **Offline builds** — both native wrappers bundle the `.AM` corpus, Maktaba pack, WBW packs, local JS libraries, and Google Fonts.
+
+Still open from the P0 list below: self-hosted CDN assets with SRI for the web PWA, end-to-end sync encryption, CSP/security hardening, data QA automation, and a per-dataset license/attribution screen inside the app.
 
 ---
 
@@ -101,7 +119,7 @@ Note: `docs/media/quran-images/` is not referenced by the active `index.html`; i
 | Medium | **99 Names of Allah + adhkar** | Expand Duas module | QUL / public collections |
 | Medium | **Audio + ayah timings** | Offline surah audio + accurate highlight/auto-scroll | QUL timings, mp3quran, EveryAyah, IslamicNetwork |
 | Medium | **Asbab al-Nuzul / Seerah / Quran dictionary** | Study context, full root lexicon (~1,600 roots) | QUL, OpenITI, public-domain texts |
-| Low | **More languages (word-by-word)** | Word-by-word for Hindi/Bengali/Indonesian etc. | QUL / QuranWBW (needs API key) |
+| Low | **More languages (word-by-word)** | Word-by-word for Hindi/Bengali/Indonesian etc. | ✅ Done in v35–v38: 40 languages + transliteration in `data/wbw/` (see Progress Update above) |
 
 **Zero-download wins already sitting in the repo:**
 - `data/datasets/quranic-corpus-morphology-0.4.txt`

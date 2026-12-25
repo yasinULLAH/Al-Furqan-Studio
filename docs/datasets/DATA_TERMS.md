@@ -20,6 +20,7 @@ Please retain attribution to the original sources and projects, including where 
 - **Tanzil.net / Quranic Arabic Corpus** — Tanzil metadata, Quranic Arabic Corpus morphology v0.4, and standard Quran text references
 - **Translation authors and publishers** — Fateh Muhammad Jalandhari, Ahmed Ali Lahori, Shah Abdul Qadir, Muhammad Ali, Pickthall, Abdul Majid Daryabadi, Taqi Usmani, Mufti Muhammad Shafi, Ashraf Ali Thanwi, Kanzul Iman, Tahir-ul-Qadri, and all other translators and exegetes represented in the dataset
 - **everyayah.com** and **islamic.network** — audio references used by the companion application
+- **40-language word-by-word corpus** — compiled in this repository as `word_by_word_full.csv` and published as the `data/wbw/` packs (meanings and transliteration for free, non-commercial educational use)
 
 ## Permitted Use
 

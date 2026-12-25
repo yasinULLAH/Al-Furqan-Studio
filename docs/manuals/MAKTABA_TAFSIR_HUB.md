@@ -112,8 +112,11 @@ Both scripts are standard-library only, print a summary, and are safe to re-run
 
 ## 5. Publishing note
 
-`data/maktaba/quran/chunks/` is **git-ignored** because of its size.
-Choose one of these when you deploy:
+`data/maktaba/quran/chunks/` is **committed to the repository** (671 files, ~403 MB) so the hosted
+PWA and GitHub Pages have the complete Tafsir corpus without an extra host. `data/maktaba/quran/manifest.json`
+(29 KB) stays next to it so the app always knows which sources exist.
+
+If the repository size becomes a problem, you can still move the chunks elsewhere — choose one of these:
 
 | Option | Notes |
 | :--- | :--- |
@@ -123,7 +126,16 @@ Choose one of these when you deploy:
 | Curated subset | Keep only the tafsirs you need by editing `TAFSIR_ORDER`/`TAFSIR_LABELS` in the builder |
 
 The app degrades gracefully when the pack is absent: it shows a clear message and the
-regeneration command instead of breaking.
+regeneration command instead of breaking. The Service Worker also skips `/data/maktaba/` so chunks
+are cached only in IndexedDB (`mj_quran`) and not stored twice.
+
+---
+
+## 5b. Recent app additions that touch this pack (v1.0.40)
+
+- The unified Duas modal now includes the **📿 Digital Tasbih 2.0** tab (progress ring, presets, sound toggle, custom phrase/target) alongside `Quranic Duas (81)`, `Masnoon Adhkar`, and `Hisn al-Hasin`.
+- On phones the Duas modal tab bar scrolls horizontally and the modal uses a bottom-sheet layout; the Tafsir Hub toolbar has a dedicated phone/tablet grid.
+- The Tafsir Hub toolbar and comparison tools are unchanged in behaviour; see [`../../README.md`](../../README.md) for the 40-language word-by-word packs and other v39 additions.
 
 ---
 

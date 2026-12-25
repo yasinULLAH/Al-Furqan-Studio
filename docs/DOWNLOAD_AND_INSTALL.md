@@ -11,8 +11,17 @@ Everything here is built automatically by GitHub Actions from the `main` branch 
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Live APK** *(recommended)* | [`Al-Furqan-Studio-live.apk`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-live.apk) | ~0.4 MB | After the first online launch, yes | Automatically, from the web | Daily use on a phone |
 | **Offline APK** | [`Al-Furqan-Studio-offline.apk`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-offline.apk) | ~113 MB | On the very first launch, forever | Reinstall the new APK | No-internet devices, archiving, frozen deployments |
-| **Portable EXE** | [`Al-Furqan-Studio-portable.exe`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-portable.exe) | ~130 MB | Yes | Replace the file | Windows desktops, USB sticks |
+| **Portable EXE** | [`Al-Furqan-Studio-portable.exe`](https://github.com/yasinULLAH/Al-Furqan-Studio/releases/latest/download/Al-Furqan-Studio-portable.exe) | ~124 MB | Yes | Replace the file | Windows desktops, USB sticks |
 | **Web / PWA** | [yasinullah.github.io/Al-Furqan-Studio](https://yasinullah.github.io/Al-Furqan-Studio/) | — | After first load | Automatically | Any browser, no install |
+
+### What's new in v1.0.40 (PWA cache v39)
+
+- **40-language word-by-word packs** with transliteration, selectable and cacheable offline.
+- **Surah Progress & Daily Ayah ribbon** in the Quran Viewer, plus **touch swipe** prev/next Ayah navigation.
+- **Audio seek scrubber** with elapsed/total time and buffering/playing status.
+- **Recent search history chips** and Enter-to-search / Enter-to-analyze shortcuts.
+- **Digital Tasbih 2.0** — progress ring, click sound toggle, custom dhikr phrase and target count.
+- **Material 3 phone & tablet layouts** — bottom-sheet modals, larger Arabic text, Back-to-Top button, and refined bottom navigation.
 
 Version-pinned copies of the offline APK are also published as
 `Al-Furqan-Studio-v<version>-offline.apk` (for example `Al-Furqan-Studio-v1.0.29-offline.apk`) so you can always
@@ -91,7 +100,8 @@ Exports (DOCX / PDF / JSON backups) are written to `Downloads\Nur Al-Quran Studi
 | PWA | Reload the page. The new service worker activates automatically. |
 
 Version numbers are auto-incrementing: every release gets `1.0.<build>` and a strictly larger `versionCode`,
-so Android never treats an update as a downgrade.
+so Android never treats an update as a downgrade. The current release is `v1.0.40`, and the web shell is
+cached as `nur-ul-quran-cache-v39` (`pwa-register.js` requests `./sw.js?v39`).
 
 ---
 

@@ -64,7 +64,9 @@ Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTAL
 
 ## Overview
 
-**Nur Al-Quran Studio** is an offline-first, single-file HTML/CSS/JS + IndexedDB Quranic study platform designed for students, researchers, teachers, and daily readers. It combines full-text Arabic reading, four parallel translations, a 604-page Tajweed Mushaf reader, personal Tafsir authoring, spaced-repetition memorization (Hifz), thematic and Arabic root analysis, Qari comparison, structured Khatam planning, curated Duas, interactive learning games, and peer-to-peer multi-device synchronization — all running locally in the browser with no account or backend required.
+**Nur Al-Quran Studio** is an offline-first, single-file HTML/CSS/JS + IndexedDB Quranic study platform designed for students, researchers, teachers, and daily readers. It combines full-text Arabic reading, four parallel translations, a **604-page Tajweed Mushaf reader**, a **Maktaba Jibreel Tafsir Hub (30 classical Tafsirs + 25 translations)**, **40-language word-by-word study packs with transliteration**, personal Tafsir authoring, spaced-repetition memorization (Hifz 2.0 SRS), thematic and Arabic root analysis, Qari comparison, structured Khatam planning, curated Duas (81 Quranic Duas · Masnoon Adhkar · Hisn al-Hasin), an interactive **Digital Tasbih**, interactive learning games and an Exam Studio, and peer-to-peer multi-device CRDT synchronization — all running locally in the browser with no account or backend required.
+
+> **Latest version:** `v1.0.40` (PWA cache `v39`). Recent additions: the **40-language Word-by-Word packs**, **Surah Progress & Daily Ayah ribbon**, **audio seek scrubber**, **recent search history chips**, **Tasbih 2.0 (progress ring, click sound, custom dhikr/target)**, **touch swipe Ayah navigation**, a **floating Back-to-Top button**, and a full **Material 3 tablet/mobile layout refresh**. See [`AUDIT_AND_CHANGELOG.md`](AUDIT_AND_CHANGELOG.md) for details.
 
 ---
 
@@ -155,10 +157,19 @@ Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTAL
 - **Complete Quran Corpus**: Full Arabic text with **Urdu**, **English**, **Bengali**, and **Pashto** translations sourced from bundled `.AM` corpus files.
 - **Parallel 4-Translation Mode**: Compare all four translations side-by-side underneath each verse in both Single-Ayah and Continuous-Surah reading modes.
 - **Latin Transliteration**: Toggleable inline transliteration in both the main viewer and fullscreen Mushaf reader (preferences persisted locally).
-- **Trilingual Word-by-Word Inspector**: Click or tap any Arabic word (including Tajweed-colored tokens) to view English, Urdu, and Pashto glosses along with a one-click **Find Root** shortcut.
+- **40-Language Word-by-Word Inspector**: Click or tap any Arabic word (including Tajweed-colored tokens) to view word meanings in **40 languages** plus **corpus transliteration**, along with a one-click **Find Root** shortcut. Open the searchable language picker (`#wbwLanguagesModal`) to choose languages, and cache any language pack into IndexedDB for offline use (RTL/LTR handled per language).
 - **Client-Side Tajweed Engine**: Rule highlighting (Laam Shamsiyyah, Qalqalah, Ghunnah, Iqlab, Idgham, Ikhfa, Madd) plus an interactive rules guide with playable audio examples.
-- **Persistent Audio Player**: Choose from six Qaris (`Alafasy`, `Husary`, `Abdul Basit`, `Minshawi`, `Sudais`, `Ghamdi`), adjust playback speed (`0.75x`–`1.5x`), toggle repeat-one Hifz loops, or play continuously across Ayahs and Surahs.
+- **Persistent Audio Player**: Choose from six Qaris (`Alafasy`, `Husary`, `Abdul Basit`, `Minshawi`, `Sudais`, `Ghamdi`), adjust playback speed (`0.75x`–`1.5x`), toggle repeat-one Hifz loops, **Repeat 3× / Repeat 5×**, or a **Sleep Timer** (`5m / 15m / 30m / 60m`), or play continuously across Ayahs and Surahs. A built-in **seek scrubber with elapsed / total time labels** (`#mainAudioSeekRange`, `#mainAudioTimeLabel`) shows buffering and playing status.
+- **Surah Progress & Daily Ayah Ribbon**: A compact progress strip under the toolbar shows the Surah revelation type (🕋 Meccan / 🕌 Medinan), current Ayah / total count pill, Juz pill, and a live percentage progress bar. The **✨ Daily Ayah** button jumps to a date-seeded curated Ayah from a 40-verse pool, consistent for the same day.
+- **Touch Swipe Navigation**: In Single-Ayah mode, swipe left / right on the verse area to move to the next / previous Ayah (with vertical-scroll guard, text-selection guard, and haptic feedback).
 - **Quick Bookmarks Strip**: Save up to 20 verses in a horizontal quick-jump strip with one-click navigation.
+- **Floating Back-to-Top Button**: A compact button (`#mobileBackToTopBtn`) appears after scrolling past 420 px; it hides automatically when the sidebar, word sheet, or fullscreen reader is open.
+
+### 40-Language Word-by-Word Packs (`data/wbw/`)
+- **40 Languages + Transliteration**: English, Urdu, Pashto (defaults), popular packs (Pashto Bannu, Indonesian, Bengali, Turkish, Hindi, Persian, Malay, French, Spanish), and additional packs (German, Russian, Chinese, Portuguese, Japanese, Korean, Italian, Dutch, Tamil, Malayalam, Punjabi, Sindhi, Kurdish, Bosnian, Uzbek, Azerbaijani, Kazakh, Swahili, Hausa, Somali, Albanian, Polish, Swedish, Thai, Vietnamese, Tagalog, Ukrainian, Amharic).
+- **Fast Indexed Lookup**: each language pack is a flat JSON array indexed by `word_id - 1` (77,429 words), loaded lazily into IndexedDB store `wbw_langs` and cached in memory for instant switching.
+- **Integrated Everywhere**: used by the Word-by-Word Inspector, Continuous-mode hover tooltip (up to 6 languages at once), the **Ayah Image Generator** searchable language table, **Word Whiz / Flashcard games**, and the **Data Management** language pack stats & manager.
+- **Offline Controls**: per-language download, **Download All** packs, cached-pack stats badge, and one-click cache clearing.
 
 ### Immersive 604-Page Mushaf Reader
 - **Reading Modes**: Switch seamlessly between **604-page paged Mushaf layout** and **Continuous Scroll**.
@@ -178,7 +189,7 @@ Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTAL
 - **Arabic Root Word Analyzer**: Search flexible root inputs (e.g., `ق-و-ل`, `ع ل م`, `ر۔ب`) across the entire corpus with normalized matching, highlighted matches, pagination, saved root notes, a 18-root Curated Lexicon, and an interactive Root Node Graph with quick verse jump.
 
 ### Memorization Hub (Hifz 2.0)
-- **Spaced-Repetition Review (SRS)**: Track Ayahs as `Not Started`, `In Progress`, or `Memorized` with automatic review scheduling (`nextReviewDate`) and a one-click **Review Due** queue launcher.
+- **Spaced-Repetition Review (SRS)**: Track Ayahs as `Not Started`, `In Progress`, or `Memorized` with automatic review scheduling (`nextReviewDate`), a **Global Due Reviews Banner** across all 114 Surahs, a one-click **Review Due** queue launcher, and **4-button SRS quality grading** (`Again`, `Hard`, `Good`, `Easy`). Grading inside the Review Due queue refreshes the queue in place and shows a **“Masha'Allah! All Hifz reviews are caught up”** state when nothing is due.
 - **Active Recall Modes**: Practice with **Full Verse Text**, **First & Last Word Cue**, or **Blindfold Self-Test** (tap-to-reveal words).
 - **Bulk & Quick Controls**: Per-Surah progress stats, status filtering, `Mark All Memorized`, `Reset Surah`, quick jump links back to the viewer, and instant Hifz cycling from the top workflow bar.
 
@@ -194,10 +205,13 @@ Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTAL
 - **Visual Analytics Dashboard**: Summary cards plus Hifz breakdown, Monthly Sessions, and 7-Day Daily Activity charts.
 - **Flexible Filtering**: Filter across report types (`All`, `Tafsir`, `Hifz`, `Themes`, `Roots`, `Recitations`), Surah, quick periods (`Today`, `This Week`, `This Month`, `This Year`, `All Time`), timezone-safe custom date ranges, keywords, plus a one-click **Reset** button and fullscreen report view.
 - **7-Scope Search Engine**: Search diacritic-normalized Arabic, translations, Tafsir, Themes, Roots, Recitation notes, and Hifz notes with highlighted matches, paginated batches, and direct action links.
+- **Recent Search History Chips**: Press **Enter** to search; recent terms (up to 8, stored in `nurQuranSearchHistoryV1`) appear as one-click chips with a **✕ Clear** button.
+- **Mobile & Tablet Adaptive UI (Material 3)**: Dedicated layouts for phones (`≤ 640 px`), tablets (`641–1024 px`), and compact phones (`≤ 380 px`) — glass bottom navigation, bottom-sheet modals with drag handle, 16 px input floor (no iOS zoom), 8-column Ayah action grid, readable Arabic font scaling, responsive reporting/data/themes grids, and visible keyboard focus outlines.
 
-### Curated Quranic Duas (81 Verified Supplications)
+### Curated Quranic Duas (81 Verified Supplications), Adhkar & Digital Tasbih
 - **Complete 40 Rabbana Set + Prophetic Duas**: Includes all **42 Rabbana supplications** (`2:127`–`66:8`) and **39 Prophetic & essential Qur'anic Duas** (Al-Fatihah, Ayatul Isti'adhah, Nuh, Ibrahim, Yusuf, Musa, Ayyub, Yunus, Sulaiman, Zakariyya, Lut, Parents, Al-Falaq, An-Nas).
 - **Filter, Search & Listen**: Filter by collection (`40 Rabbana Duas`, `Prophetic & Rabbi Duas`) or category (`Forgiveness`, `Guidance`, `Family`, `Relief`, `Protection`, `Gratitude`, `Hereafter`), search in Arabic/English/Urdu/`Surah:Ayah`, copy formatted text, listen to audio recitation, or jump directly to the verse.
+- **📿 Digital Tasbih 2.0**: Tactile tap orb with an animated **SVG progress ring**, Adhkar presets (33 / 34 / 100), **gentle WebAudio bead click sound with On / Off toggle**, haptic vibration feedback, daily total persistence, and a **custom dhikr phrase + custom target count (1–10000)**.
 
 ### Maktaba Jibreel Tafsir Hub (30 Tafsirs · 25 Translations)
 - **Parallel tafsir library**: Every one of the **6,348 ayah records** is aligned to **30 classical and modern tafsirs** — Ibn Kathir, Ma'arif al-Quran (Urdu + English), Bayan al-Quran, Tafsir Uthmani, Asan Quran (Taqi Usmani), Ashraf al-Tafasir, Qurtubi, Baghawi, Mazhari, Jalalayn, Madarik al-Tanzil, Dar Manthur, Ahkam al-Quran (Jassas), Mufradat al-Quran (Raghib), Ma'alim al-Irfan, Dhakhirat al-Jinan, Fawaid al-Quran, Siraj al-Bayan, Asrar al-Tanzil, Nukat al-Quran, Tafsir Mahmud, Mukhtasar Atiq, Tafsirat Ahmadiyya, Tafsir Ibn Abbas, Ma'arif al-Quran (Idris Kandhlawi) and more.
@@ -310,36 +324,40 @@ On first open, Nur Al-Quran loads the active translation `.AM` file immediately 
 
 ## Architecture & Project Structure
 
-- **Architecture**: Single-file HTML/CSS/JS studio with responsive light (`Serene Mosque`), warm (`Manuscript`), and dark (`Holo Dark`) themes, minimal custom scrollbars, mobile bottom navigation bar, and IndexedDB v9 storage (`quran`, `tafsir`, `themes`, `theme_ayahs`, `roots`, `root_ayahs`, `recitations`, `hifz`, `settings`, `word_translations`, `word_metadata`, `goals`, `mj_quran`, `mj_duas`).
-- **PWA Cache**: Service worker [`sw.js`](sw.js) (cache `v23`) registered via [`pwa-register.js`](pwa-register.js) and [`manifest.json`](manifest.json).
-- **Client Libraries**: `vis-network`, `docx`, `diff-match-patch`, `html2canvas`, `html2pdf.js`, `jszip`, `gun`, `mqtt`, `peerjs`, `qrcodejs`, `html5-qrcode`, and Google Fonts (Arabic, Urdu, Bengali, Latin).
+- **Architecture**: Single-file HTML/CSS/JS studio with responsive light (`Serene Mosque`), warm (`Manuscript`), and dark (`Holo Dark`) themes, minimal custom scrollbars, mobile bottom navigation bar, and IndexedDB v10 storage (`quran`, `tafsir`, `themes`, `theme_ayahs`, `roots`, `root_ayahs`, `recitations`, `hifz`, `settings`, `word_translations`, `word_metadata`, `goals`, `mj_quran`, `mj_duas`, `wbw_langs`).
+- **PWA Cache**: Service worker [`sw.js`](sw.js) (cache `v39`, with `/data/maktaba/` and `/data/wbw/` excluded because those packs are cached in IndexedDB) registered via [`pwa-register.js`](pwa-register.js) (`./sw.js?v39`) and [`manifest.json`](manifest.json).
+- **Client Libraries**: `vis-network`, `docx`, `diff-match-patch`, `html2canvas`, `html2pdf.js`, `jszip`, `gun`, `mqtt`, `peerjs`, `qrcodejs`, `html5-qrcode`, and Google Fonts (Arabic, Urdu, Bengali, Persian, Latin).
 
 ```text
 Al-Furqan-Studio/
 ├── index.html                  Complete single-file studio application (UI, styles, logic)
 ├── manifest.json               PWA manifest, icons, and home-screen shortcuts
-├── sw.js                       Service worker (cache v24) for offline shell caching
-├── pwa-register.js             Service-worker registration helper
+├── sw.js                       Service worker (cache v39) for offline shell caching
+├── pwa-register.js             Service-worker registration helper (v39)
 ├── info.csv                    Surah metadata & corpus manifest configuration
+├── version.json                Monotonic version tracking (versionName / versionCode / buildNumber)
 ├── data new.AM                 Primary Arabic + Urdu corpus
 ├── dataENG.AM                  English translation corpus
 ├── dataBNG.AM                  Bengali translation corpus
 ├── dataPS.AM                   Pashto translation corpus
 ├── data5 new.AM                Word-level corpus & semantic metadata
 ├── word2.AM                    Word-by-word meanings & linguistic metadata
+├── word_by_word_full.csv       Source 40-language word-by-word + transliteration CSV (77,429 rows)
 ├── data/
 │   ├── maktaba/quran/          Generated Tafsir Hub pack (manifest.json + 671 chunk files)
-│   └── maktaba/duas/           Generated Hisn al-Hasin + Masnoon Adhkar pack (duas.json)
-├── docs/                       Screenshots, manuals, sample exports, and media
+│   ├── maktaba/duas/           Generated Hisn al-Hasin + Masnoon Adhkar pack (duas.json)
+│   └── wbw/                    40-language word-by-word packs (manifest + trlit + 40 language files)
+├── docs/                       Screenshots, manuals, sample exports, dataset docs, and social preview
 ├── builds/
-│   ├── android/                Gradle Android WebView wrapper project
+│   ├── android/                Gradle Android WebView wrapper project (bundled + live flavors)
 │   ├── electron/               Electron wrapper for portable Windows EXE
-│   └── build-scripts/          Asset bundler & offline dependency packaging
-├── .github/workflows/          Automated CI builds for APK & Windows EXE releases
+│   └── build-scripts/          Asset bundler, version stamping, release notes & social preview builder
+├── .github/workflows/          Automated CI builds for APK & Windows EXE releases + dataset publishing
 ├── archive/                    Historical HTML/PHP editions & legacy screenshots
 └── tools/
     ├── scripts/build_maktaba_tafsir_data.py   Maktaba tafsir/translation pack builder
     ├── scripts/build_maktaba_duas_data.py     Hisn al-Hasin & adhkar pack builder
+    ├── scripts/build_wbw_data.py              40-language word-by-word pack builder
     └── scripts/                Repository helper & maintenance scripts
 ```
 
@@ -356,11 +374,15 @@ python tools/scripts/build_maktaba_tafsir_data.py --max-chars 300000   # smaller
 
 # Hisn al-Hasin chaptered book + 76 structured masnoon adhkar (~0.9 MB, one file)
 python tools/scripts/build_maktaba_duas_data.py
+
+# 40-language word-by-word packs + transliteration (42 files, ~57 MB raw / ~12.5 MB gzipped)
+python tools/scripts/build_wbw_data.py
 ```
 
-`data/maktaba/quran/chunks/` is deliberately git-ignored because of its size — host it with Git LFS,
-as a release asset, or on your own server. `data/maktaba/quran/manifest.json` (29 KB) stays in the repo so
-the app always knows which sources exist.
+`data/maktaba/quran/chunks/` is now committed to the repository (671 files, ~403 MB) so the hosted PWA
+and GitHub Pages have the full Tafsir corpus without an extra host. `data/maktaba/quran/manifest.json`
+(29 KB) stays in the repo so the app always knows which sources exist; you can still move the chunks to
+Git LFS, a release asset, or your own server if the repository size becomes a problem.
 
 ### Public Datasets (Kaggle & Google Drive)
 
@@ -398,12 +420,14 @@ A matching mirror is uploaded to Google Drive (`gdrive:Al-Furqan-Studio-Datasets
 
 ### نمایاں خصوصیات اور ماڈیولز
 
-#### 1. قرآن ویور، متوازی تراجم اور تجوید انجن
+#### 1. قرآن ویور، متوازی تراجم، 40 زبانیں اور تجوید انجن
 - **مکمل قرآنی متن اور چار تراجم**: عربی متن کے ساتھ اردو، انگریزی، بنگالی اور پشتو تراجم مقامی `.AM` کارپس فائلوں سے دستیاب ہیں۔
 - **متوازی (Parallel) تراجم اور تلفظ**: کسی بھی آیت کے نیچے چاروں تراجم بیک وقت دیکھیں اور ضرورت کے مطابق لاطینی تلفظ (Transliteration) آن یا آف کریں۔
-- **سہ لسانی لفظ بہ لفظ انسپکٹر**: کسی بھی عربی لفظ (حتیٰ کہ تجوید کے رنگوں والے الفاظ) پر کلک کر کے انگریزی، اردو اور پشتو معنی دیکھیں اور ایک کلک میں **Find Root** پر جائیں۔
+- **40 زبانی لفظ بہ لفظ پیک**: عربی الفاظ کے معنی 40 زبانوں میں (انگریزی، اردو، پشتو، انڈونیشی، بنگالی، ترکی، ہندی، فارسی، فرانسیسی، ہسپانوی اور مزید) اور تلفظ (Transliteration) دیکھیں، تلاش کے قابل زبان منتخب کریں اور آفلائن کے لیے کیش کریں۔
 - **تجوید انجن اور مخارج گائیڈ**: لامِ شمسیہ، قلقلہ، غنہ، اقلاب، ادغام، اخفاء اور مد کے قواعد کی رنگین نشان دہی مع قابلِ سماعت مثالوں کے۔
-- **مستقل آڈیو بار اور بک مارکس**: چھ مشہور قاریوں، رفتار کنٹرول (`0.75x` تا `1.5x`)، تکرارِ آیت اور 20 فوری بک مارکس کے ساتھ۔
+- **مستقل آڈیو بار، سیک بار اور بک مارکس**: چھ مشہور قاریوں، رفتار کنٹرول (`0.75x` تا `1.5x`)، تکرارِ آیت (3× / 5×)، سلیپ ٹائمر اور **پلے بیک سیک سلائیڈر + وقت کے لیبل** کے ساتھ۔
+- **سورہ پروگریس اور یوم کی آیت**: سورہ کی مکّی/مدنی حیثیت، آیت نمبر، پارہ نمبر، فیصد پروگریس بار اور **✨ Daily Ayah** بٹن جو روزانہ ایک منتخب آیت پر لے جاتا ہے۔
+- **اسکرین سوائپ نیویگیشن**: موبائل پر آیت کے حصے پر دائیں/بائیں سوائپ کر کے پچھلی یا اگلی آیت پر جائیں۔
 
 #### 2. عمیق 604 صفحات والا مصحف ریڈر
 - **دو پڑھائی موڈز**: 604 صفحات پر مشتمل مصحف طرز (Paged) یا مسلسل اسکرول (Continuous Scroll) موڈ۔
@@ -420,10 +444,11 @@ A matching mirror is uploaded to Google Drive (`gdrive:Al-Furqan-Studio-Datasets
 - `vis.js` انٹرایکٹو تھیم گراف اور پرنٹ/PDF کے قابل **Theme Synthesis** رپورٹ تیار کریں۔
 - عربی جڑ (مثلاً `ق-و-ل` یا `ع ل م`) پورے قرآن میں تلاش کریں، 18 بنیادی جڑوں کی لغت سے فائدہ اٹھائیں، اور بصری **Root Node Graph** دیکھیں۔
 
-#### 5. حفظ ہب (Hifz 2.0)، تقابلی قاری اسٹوڈیو اور ختم پلانر
+#### 5. حفظ ہب (Hifz 2.0)، تقابلی قاری اسٹوڈیو، ختم پلانر اور ڈیجیٹل تسبیح
 - **حفظ ٹریکنگ اور ایس آر ایس (SRS)**: آیات کو `Not Started`، `In Progress` یا `Memorized` قرار دیں، آج کے واجب دہراؤ (**Review Due**) فہرست دیکھیں، اور بلائنڈ فولڈ (Blindfold) خود آزمائشی موڈ استعمال کریں۔
 - **تقابلی تلاوت اسٹوڈیو**: ایک ہی آیت پر دو قاریوں (Qari A اور Qari B) کی تلاوت سن کر موازنہ کریں اور ایک کلک میں تلاوت لاگ محفوظ کریں۔
 - **ختم القرآن پلانر اور 11 قسم کے اہداف**: 3 سے 365 دن کا ختم شیڈول بنائیں، روزانہ ورد کا کوٹہ دیکھیں اور تلاوت مکمل ہونے پر خودکار آگے بڑھائیں۔
+- **📿 ڈیجیٹل تسبیح 2.0**: گھومنے والا پروگریس رنگ، تسبیح کے اذکار (33 / 34 / 100)، آواز آن/آف ٹوگل، حسبِ منشا ذکر اور ہدف کی تعداد (1–10000) کے ساتھ۔
 
 #### 6. 81 مستند قرآنی دعائیں، رپورٹنگ ڈیش بورڈ اور سرچ
 - **81 منتخب دعائیں**: تمام **42 ربنا دعائیں (`2:127` تا `66:8`)** اور **39 انبیائی و قرآنی دعائیں** عربی، انگریزی اور اردو ترجمے، کیٹیگری فلٹر، فوری تلاش، کاپی، آڈیو سماعت اور ویور لنک کے ساتھ۔
@@ -436,7 +461,10 @@ A matching mirror is uploaded to Google Drive (`gdrive:Al-Furqan-Studio-Datasets
 - **حصن حصین**: مکمل کتاب **256 ابواب / 359 صفحات** کے ساتھ باب بہ باب پڑھیں، عربی دعائیں نمایاں انداز میں۔
 - **انوار صبح و شام**: **76 مسنون اذکار** عربی متن، اردو ترجمہ، فضیلت و حوالہ، تکرار کی تعداد اور ایک کلک کاپی کے ساتھ۔
 
-#### 8. سات قرآنی گیمز، امتحانی نظام اور بغیر سرور ڈیوائس سنک
+#### 8. حالیہ موبائل UX اپ گریڈ (v39)
+- سورہ پروگریس سٹرپ اور **✨ Daily Ayah** بٹن، آڈیو سیک سلائیڈر، حالیہ سرچ چپس، **اوپر جانے والا بٹن** (Back-to-Top)، اور فون/ٹیبلٹ کے لیے نیا Material 3 ایڈاپٹو لے آؤٹ۔
+
+#### 9. سات قرآنی گیمز، امتحانی نظام اور بغیر سرور ڈیوائس سنک
 - تلاوت پریکٹس، آیت ٹائپنگ چیلنج (حرف اور اعراب موڈز کے ساتھ)، فلیش کارڈز و میموری میچ، تکمیل الآیۃ پزل (آسان/درمیانہ/مشکل)، نظم الآیۃ، ترجمہ میچ اور لغۃ النور گیمز۔
 - وقت کی پابندی کے ساتھ ملٹی کوئسچن امتحانی نظام اور سرٹیفکیٹ ویو۔
 - روم کوڈ یا QR اسکین کے ذریعے **Gun.js / MQTT**، **WebRTC / LAN** اور **Bluetooth / Sync Code** کی مدد سے تمام آلات پر CRDT سنک۔
@@ -448,7 +476,7 @@ A matching mirror is uploaded to Google Drive (`gdrive:Al-Furqan-Studio-Datasets
 1. **آن لائن براہِ راست استعمال کریں**: جدید براؤزر میں [ہوسٹ شدہ ویب ایپ](https://yasinullah.github.io/Al-Furqan-Studio/) کھولیں۔
 2. **مقامی کمپیوٹر پر چلائیں**: پروجیکٹ فولڈر میں HTTP سرور چلائیں (کیونکہ IndexedDB اور سروس ورکر کے لیے `file://` کی بجائے HTTP ضروری ہے):
    - کمانڈ چلائیں: `python -m http.server 8080` اور براؤزر میں `http://localhost:8080` کھولیں۔
-3. **PWA، اینڈرائیڈ اور ونڈوز**: براؤزر سے بطور PWA انسٹال کریں یا GitHub Releases سے `Al-Furqan-Studio-live.apk` (اینڈرائیڈ) اور `Al-Furqan-Studio-portable.exe` (ونڈوز) ڈاؤن لوڈ کریں۔
+3. **PWA، اینڈرائیڈ اور ونڈوز**: براؤزر سے بطور PWA انسٹال کریں یا GitHub Releases سے `Al-Furqan-Studio-live.apk` (اینڈرائیڈ)، `Al-Furqan-Studio-offline.apk` (مکمل آفلائن) اور `Al-Furqan-Studio-portable.exe` (ونڈوز) ڈاؤن لوڈ کریں۔
 
 ---
 

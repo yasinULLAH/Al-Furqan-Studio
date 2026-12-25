@@ -1,4 +1,53 @@
-# Al-Furqan Studio (Nur-Ul-Quran Offline) — Production Audit & Changelog (v25)
+# Al-Furqan Studio (Nur-Ul-Quran Offline) — Production Audit & Changelog (v40)
+
+## 0.4 v39 / v1.0.40 — Mobile UX Refresh, Surah Progress Strip, Audio Seek, Search History & Tasbih 2.0
+
+1. **Material 3 adaptive layouts (new)**
+   - Dedicated tablet (`641–1024 px`) and phone (`≤ 640 px`) layout systems plus compact-phone rules (`≤ 380 px`): glass bottom navigation, bottom-sheet modals with drag handle (all modals except Command Palette) and scrollable modal bodies, 16 px mobile input floor (no iOS focus zoom), responsive Reporting / Data / Themes grids, larger Arabic font clamp in the viewer and Mushaf reader, 8-column Ayah action grid, visible `:focus-visible` outlines, and tap-scale feedback.
+   - Mobile header: the PWA Install button collapses to an icon-only `⬇` button, the fullscreen toggle hides on phones, and the theme switcher is compacted. Sidebar nav scrollbar is hidden; toast and Back-to-Top positions respect the mini audio bar and hidden bottom nav.
+   - Phone quick workflow bar wraps cleanly, Arabic reader font scales up to `3.4rem` (`4.2rem` in Mushaf reader), and the mobile Recitation form uses a 2-column grid (Surah full width, Qari first).
+2. **Surah Progress & Daily Ayah ribbon (new)**
+   - `#surahProgressStrip` shows the revelation type pill (`🕋 Meccan` / `🕌 Medinan`), Ayah `n / total` pill, Juz pill, percentage progress bar (`role="progressbar"`), and a `✨ Daily Ayah` button.
+   - `✨ Daily Ayah` picks a date-seeded verse from a curated 40-Ayah pool, so the same day always shows the same Ayah. The strip refreshes live when the active Ayah badge changes.
+3. **Audio seek scrubber & time labels (new)**
+   - `#mainAudioSeekRow` adds a draggable progress range (`#mainAudioSeekRange`) and `elapsed / total` labels (`#mainAudioTimeLabel`) to the audio bar.
+   - Loading, buffering (`Buffering S:A...`), and playing (`Playing S:A (Surah)`) states update the status label. Stop resets and disables the scrubber.
+4. **Recent search history chips (new)**
+   - Press **Enter** in the search box to run a search; recent terms (up to 8, stored in `localStorage` key `nurQuranSearchHistoryV1`) render as one-click chips with a `✕ Clear` button under the search field.
+   - Root Word Analyzer also supports **Enter** to run the analysis.
+5. **Touch swipe navigation & floating Back-to-Top (new)**
+   - In Single-Ayah mode, swipe left / right on the verse area to jump to the next / previous Ayah (guarded against vertical scroll, active text selection, and slow gestures; haptic tick on Android).
+   - `#mobileBackToTopBtn` fades in after 420 px of scroll, scrolls smoothly to the top, and hides when the sidebar, word sheet, or fullscreen reader is open.
+6. **Digital Tasbih 2.0**
+   - Animated SVG progress ring around the tap orb, gentle WebAudio bead click sound with a `🔔 Sound: On / Off` toggle, completion chime, haptic feedback, and a custom dhikr phrase + custom target count (`1–10000`) bar.
+7. **Hifz Review Due queue fix**
+   - Grading a verse from the global **Review Due** queue now refreshes the due queue in place instead of reloading the selected Surah, shows a **“Masha'Allah! All Hifz reviews are caught up for today”** state when nothing is due, and suppresses duplicate toasts on silent refreshes.
+8. **Reliability & security hardening**
+   - Escaped peer id, transport, and last-seen values in the Connect & Sync peer list.
+   - Unified duplicate dialogs on `showConfirmModal`, enabled both Import and Smart Merge buttons from one file-input handler, and cleanly stops the QR camera scanner when the Connect & Sync modal closes (button, backdrop, or `Esc`).
+   - Word Inspector `focusin` auto-open handler is disabled on touch-sized screens (`≤ 1024 px`) so mobile taps behave as expected.
+9. **PWA bump** — `CACHE_NAME` → `nur-ul-quran-cache-v39`, registration → `./sw.js?v39`; release `v1.0.40`.
+
+---
+
+## 0.3 v35–v38 — 40-Language Word-by-Word Packs (commit `438a8a2`)
+
+- **Source → packs**: `word_by_word_full.csv` (77,429 rows × 46 columns) builds `data/wbw/` via `tools/scripts/build_wbw_data.py` — `manifest.json`, `trlit.json` (77,429 corpus transliterations), and 40 flat language arrays indexed by `word_id - 1` (42 files, 56.54 MB raw / ~12.47 MB gzipped).
+- **Languages**: defaults `en`, `ur`, `ps`; popular `ps-bannu`, `id`, `bn`, `tr`, `hi`, `fa`, `ms`, `fr`, `es`; additional 28 languages (`de`, `ru`, `zh`, `pt`, `ja`, `ko`, `it`, `nl`, `ta`, `ml`, `pa`, `sd`, `ku`, `bs`, `uz`, `az`, `kk`, `sw`, `ha`, `so`, `sq`, `pl`, `sv`, `th`, `vi`, `tl`, `uk`, `am`).
+- **Storage & loading**: IndexedDB upgraded to version **10** with new store `wbw_langs` (keyPath `code`). `initWbwEngine` / `ensureWbwPack` / `getWbwWordMeaningSync` / `getWbwTranslitSync` lazy-load packs with in-flight deduplication, `AbortSignal.timeout`, an in-memory `Map` cache, HTML escaping, and fallback to the legacy `word_translations` store when offline.
+- **UI integration**: Word-by-Word Inspector + searchable `#wbwLanguagesModal` picker, Continuous-mode hover tooltip (up to 6 languages), Ayah Image Generator language table, Word Whiz / Flashcards games, and Data Management language stats, per-language download, **Download All**, and cache clear.
+- **Service worker & builds**: `sw.js` skips `/data/wbw/` so packs are only stored in IndexedDB, and `prepare-app.js` bundles and verifies all 42 WBW files in the Android APK and Electron EXE.
+
+---
+
+## 0.2 v29–v34 — Release Pipeline & Dataset Publishing (summary)
+
+- **CI releases**: version-pinned offline APK + side-by-side live APK + portable EXE; release notes generated per build and scoped to the last release with real download sizes; version/service-worker cache name committed back with `[skip ci]`.
+- **Windows hardening**: never leave an invisible window and make exported downloads unique (`495403c`).
+- **Dataset publishing**: GitHub Actions workflow publishes the core corpus, Maktaba Jibreel pack, and legacy databases/Tajweed HTML to Kaggle and mirrors them to Google Drive with compressed `data.zip` archives and rclone progress (`e793838`, `22786d1`).
+- **Data sync**: automated Kaggle manifest sync commits records the published dataset versions.
+
+---
 
 ## 0.1 v28 - Automated Dual-APK + EXE Release Pipeline
 
