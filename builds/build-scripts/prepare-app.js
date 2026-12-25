@@ -40,6 +40,7 @@ const DATA_FILES = [
 
 // Full Maktaba Jibreel pack (Tafsir Hub + Duas) must be bundled for offline native builds.
 const MAKTABA_SRC = path.join(ROOT_DIR, 'data', 'maktaba');
+const WBW_SRC = path.join(ROOT_DIR, 'data', 'wbw');
 
 const FONTS = [
     { src: path.join(ROOT_DIR, 'archive', 'html-versions', 'app_backup', 'db.onlinewebfonts.com', 't', 'f0034555c887b9dbfb67c6fd228d8f33.woff2'), name: 'f0034555c887b9dbfb67c6fd228d8f33.woff2' },
@@ -154,6 +155,16 @@ function copyMaktaba(destDir) {
     return destMaktaba;
 }
 
+function copyWbw(destDir) {
+    if (!fs.existsSync(WBW_SRC)) {
+        throw new Error(`Missing WBW data directory: ${WBW_SRC}`);
+    }
+    const destWbw = path.join(destDir, 'data', 'wbw');
+    fs.mkdirSync(path.dirname(destWbw), { recursive: true });
+    fs.cpSync(WBW_SRC, destWbw, { recursive: true, force: true });
+    return destWbw;
+}
+
 function getDirectoryStats(dir) {
     let files = 0;
     let bytes = 0;
@@ -180,7 +191,8 @@ function verifyDestination(destDir, bundledFonts) {
         ...LIBS.map((item) => path.join('libs', item.file)),
         ...FONTS.map((item) => path.join('fonts', item.name)),
         path.join('data', 'maktaba', 'quran', 'manifest.json'),
-        path.join('data', 'maktaba', 'duas', 'duas.json')
+        path.join('data', 'maktaba', 'duas', 'duas.json'),
+        path.join('data', 'wbw', 'manifest.json')
     ];
 
     const missing = requiredFiles.filter((rel) => !fs.existsSync(path.join(destDir, rel)));
@@ -217,8 +229,19 @@ function verifyDestination(destDir, bundledFonts) {
         throw new Error(`Prepared build is missing ${missingChunks.length} Maktaba chunk(s): ${missingChunks.slice(0, 10).join(', ')}`);
     }
 
+    const wbwManifestPath = path.join(destDir, 'data', 'wbw', 'manifest.json');
+    const wbwManifest = JSON.parse(fs.readFileSync(wbwManifestPath, 'utf8'));
+    const wbwFiles = (wbwManifest.languages || []).map((l) => l.file).filter(Boolean);
+    if (wbwManifest.translit && wbwManifest.translit.file) {
+        wbwFiles.push(wbwManifest.translit.file);
+    }
+    const missingWbw = wbwFiles.filter((file) => !fs.existsSync(path.join(destDir, 'data', 'wbw', file)));
+    if (missingWbw.length) {
+        throw new Error(`Prepared build is missing ${missingWbw.length} WBW file(s): ${missingWbw.slice(0, 10).join(', ')}`);
+    }
+
     const stats = getDirectoryStats(destDir);
-    console.log(`Verified ${destDir}: ${stats.files} files, ${(stats.bytes / (1024 * 1024)).toFixed(1)} MB, ${chunkIds.size} Maktaba chunks.`);
+    console.log(`Verified ${destDir}: ${stats.files} files, ${(stats.bytes / (1024 * 1024)).toFixed(1)} MB, ${chunkIds.size} Maktaba chunks, ${wbwFiles.length} WBW packs.`);
 }
 
 async function prepare() {
@@ -302,6 +325,7 @@ async function prepare() {
         }
 
         copyMaktaba(destDir);
+        copyWbw(destDir);
         verifyDestination(destDir, bundledFonts);
     }
 

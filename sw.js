@@ -71,7 +71,7 @@ self.addEventListener('fetch', event => {
 
     // Maktaba tafsir chunks are cached in IndexedDB by the app itself;
     // keep them out of Cache Storage so we don't store the corpus twice.
-    if (urlObj.pathname.indexOf('/data/maktaba/') !== -1) return;
+    if (urlObj.pathname.indexOf('/data/maktaba/') !== -1 || urlObj.pathname.indexOf('/data/wbw/') !== -1) return;
 
     // Never intercept or cache live P2P sync brokers or streaming audio servers
     if (BYPASS_HOSTS.some(h => urlObj.hostname === h || urlObj.hostname.endsWith('.' + h))) return;

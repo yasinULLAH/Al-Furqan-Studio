@@ -1135,6 +1135,263 @@
             width: 100%;
         }
 
+        .wbw-inspector-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            direction: ltr;
+        }
+
+        .wbw-inspector-manage-btn {
+            min-height: 26px;
+            padding: 2px 9px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface-muted);
+            color: var(--color-accent-dark);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .wbw-inspector-manage-btn:hover {
+            border-color: var(--color-accent);
+            background: var(--color-accent-soft, rgba(13, 148, 136, 0.12));
+        }
+
+        .wbw-modal-content {
+            max-width: 820px;
+            width: min(820px, calc(100vw - 24px));
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .wbw-modal-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .wbw-search-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .wbw-search-input {
+            flex: 1 1 220px;
+            min-height: 36px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            margin: 0;
+        }
+
+        .wbw-filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .wbw-chip {
+            min-height: 28px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface-muted);
+            color: var(--color-text-secondary);
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .wbw-chip.active {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: #fff;
+        }
+
+        .wbw-lang-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 8px;
+            overflow-y: auto;
+            padding-right: 4px;
+            contain: layout style paint;
+            max-height: 46vh;
+        }
+
+        .wbw-lang-card {
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 9px 10px;
+            background: var(--color-surface-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .wbw-lang-card.selected {
+            border-color: var(--color-accent);
+            background: color-mix(in srgb, var(--color-accent) 9%, var(--color-bg-secondary));
+        }
+
+        .wbw-lang-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .wbw-lang-check-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            cursor: pointer;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .wbw-lang-check-label input[type="checkbox"] {
+            margin: 3px 0 0 0;
+            flex-shrink: 0;
+        }
+
+        .wbw-lang-names {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .wbw-lang-native {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            line-height: 1.25;
+        }
+
+        .wbw-lang-en {
+            font-size: 0.74rem;
+            color: var(--color-text-secondary);
+        }
+
+        .wbw-lang-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .wbw-badge-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .wbw-badge {
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-muted);
+            background: var(--color-bg-secondary);
+            text-transform: uppercase;
+        }
+
+        .wbw-badge.cached {
+            color: var(--color-success, #059669);
+            border-color: color-mix(in srgb, var(--color-success, #059669) 40%, transparent);
+        }
+
+        .wbw-mini-btn {
+            min-height: 24px;
+            padding: 1px 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            cursor: pointer;
+        }
+
+        .wbw-mini-btn:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent-dark);
+        }
+
+        .wbw-progress-wrap {
+            display: none;
+            width: 100%;
+            background: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
+            border-radius: 999px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .wbw-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--color-accent);
+            transition: width 0.2s ease;
+        }
+
+        .wbw-modal-footer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--color-border);
+            padding-top: 10px;
+        }
+
+        .wbw-image-lang-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 4px 10px;
+            max-height: 170px;
+            overflow-y: auto;
+            padding: 6px 4px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background: var(--color-surface-muted);
+        }
+
+        .wbw-image-lang-grid label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .wbw-loading-note {
+            font-size: 0.72rem;
+            color: var(--color-text-muted);
+            font-style: italic;
+        }
+
         /* ==========================================================================
            6. DESKTOP SPLIT GRIDS FOR TAFSIR, THEMES, ROOTS, RECITATION, HIFZ, DATA
            ========================================================================== */
@@ -6226,11 +6483,11 @@
                             <div class="word-sheet-grabber"></div>
                             <button type="button" id="closeWordSheetBtn" class="word-sheet-close-btn" aria-label="Close Word Inspector">✕</button>
                         </div>
-                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--color-border); padding-bottom:8px; margin-bottom:10px;">
+                        <div class="wbw-inspector-head">
                             <strong style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--color-text-muted);">Word-by-Word Inspector</strong>
-                            <span style="font-size:0.78rem; color:var(--color-accent-dark); font-weight:600;">Interactive</span>
+                            <button type="button" id="openWbwLanguagesBtn" class="wbw-inspector-manage-btn" title="Choose from 40 Word-by-Word languages">🌐 Languages</button>
                         </div>
-                        <p style="margin:0; font-size:0.86rem; color:var(--color-text-secondary);">Tap on any Arabic word in the verse to inspect its trilingual root and contextual meaning (English, Urdu, and Pashto).</p>
+                        <p style="margin:0; font-size:0.86rem; color:var(--color-text-secondary);">Tap on any Arabic word in the verse to inspect its transliteration and contextual meaning across 40 selectable languages (English, Urdu, Pashto, Bannu Pashto, Bengali, Indonesian, Turkish, Hindi, Persian, French, and more).</p>
                     </aside>
                 </div>
             </section>
@@ -6872,8 +7129,9 @@
                 </div>
                 <div class="settings-section">
                     <h3>Offline Quran Corpus Manager</h3>
-                    <p>Download and cache full Surahs (Arabic + English, Urdu, Bengali &amp; Pashto translations) and word-by-word meanings into IndexedDB for 100% offline study.</p>
+                    <p>Download and cache full Surahs (Arabic + English, Urdu, Bengali &amp; Pashto translations) and 40 word-by-word language packs into IndexedDB for 100% offline study.</p>
                     <div id="offlineCorpusStatsBadge" class="corpus-stats-pill">Checking local corpus...</div>
+                    <div id="wbwStatsBadge" class="corpus-stats-pill" style="margin-top:6px;">Word-by-Word Languages: Checking...</div>
                     <div class="flex-group" style="flex-wrap:wrap; margin-bottom:8px;">
                         <select id="cacheSurahSelect" style="margin:0; flex:1; min-width:160px;">
                             <option value="all">Full Quran (All 114 Surahs)</option>
@@ -6882,6 +7140,7 @@
                         </select>
                         <button type="button" id="downloadOfflineSurahBtn">Cache Offline</button>
                         <button type="button" id="loadLocalAmCorpusBtn" class="btn-secondary">Load Full Local .AM Corpus</button>
+                        <button type="button" id="manageWbwLangsBtn" class="btn-secondary">🌐 Manage 40 WBW Languages</button>
                     </div>
                     <p id="offline-cache-status" aria-live="polite"></p>
                 </div>
@@ -7039,11 +7298,48 @@
                 <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
                     <input type="checkbox" id="includeWordByWordTable"> Include Word-by-Word Table
                 </label>
-                <div id="wordByWordLanguageOptions" style="display: none;">
-                    <p style="margin-bottom: 5px; font-size: 0.9em;">Select languages for the table:</p>
+                <div id="wordByWordLanguageOptions" style="display: none; flex-direction: column; gap: 6px;">
+                    <p style="margin-bottom: 2px; font-size: 0.9em;">Select languages for the table (40 available):</p>
+                    <input type="search" id="wbwImageLangSearch" class="wbw-search-input" placeholder="Filter languages..." aria-label="Filter word-by-word languages" style="min-height:32px; padding:4px 10px;">
+                    <div id="wbwImageLangList" class="wbw-image-lang-grid"></div>
                 </div>
             </div>
             <button type="button" id="createImageBtn" style="margin-top: 20px; width:100%;">Create &amp; Download Image</button>
+        </div>
+    </div>
+
+    <div id="wbwLanguagesModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="wbwLanguagesModalTitle">
+        <div class="modal-content wbw-modal-content">
+            <span class="close-button" aria-label="Close Word-by-Word Languages Modal">×</span>
+            <div>
+                <h3 id="wbwLanguagesModalTitle" style="margin:0 0 4px 0;">Word-by-Word Languages (40)</h3>
+                <p id="wbwModalSummary" style="margin:0; font-size:0.82rem; color:var(--color-text-secondary);">Choose which languages appear in the word inspector and tooltips. Selected packs download on demand and stay offline in IndexedDB.</p>
+            </div>
+            <div class="wbw-modal-toolbar">
+                <div class="wbw-search-row">
+                    <input type="search" id="wbwLangSearchInput" class="wbw-search-input" placeholder="Search language by name or code (e.g. Bengali, Turkish, bn, Bannu)..." aria-label="Search word-by-word languages">
+                    <button type="button" id="wbwResetDefaultsBtn" class="btn-secondary" style="min-height:36px; padding:6px 12px;">Reset Defaults</button>
+                </div>
+                <div class="wbw-filter-chips" id="wbwFilterChips" role="group" aria-label="Filter languages">
+                    <button type="button" class="wbw-chip active" data-wbw-filter="all">All (40)</button>
+                    <button type="button" class="wbw-chip" data-wbw-filter="selected">Selected</button>
+                    <button type="button" class="wbw-chip" data-wbw-filter="cached">Downloaded</button>
+                    <button type="button" class="wbw-chip" data-wbw-filter="popular">Popular</button>
+                    <button type="button" class="wbw-chip" data-wbw-filter="rtl">RTL</button>
+                </div>
+                <div class="wbw-progress-wrap" id="wbwProgressWrap">
+                    <div class="wbw-progress-bar" id="wbwProgressBar"></div>
+                </div>
+                <div id="wbwModalStatus" aria-live="polite" style="font-size:0.78rem; color:var(--color-text-secondary); min-height:1em;"></div>
+            </div>
+            <div id="wbwLangGrid" class="wbw-lang-grid"></div>
+            <div class="wbw-modal-footer">
+                <div class="flex-group" style="flex-wrap:wrap; gap:6px;">
+                    <button type="button" id="wbwDownloadSelectedBtn">Download Selected</button>
+                    <button type="button" id="wbwDownloadAllBtn" class="btn-secondary">Download All 40</button>
+                </div>
+                <button type="button" id="wbwClearCacheBtn" class="btn-secondary">Clear Cached Packs</button>
+            </div>
         </div>
     </div>
 
@@ -7520,7 +7816,7 @@
            2. CONSTANTS, STATIC QURAN METADATA & OFFLINE FALLBACK SEED DATA
            -------------------------------------------------------------------------- */
         const DB_NAME = 'NurAlQuranStudioDBz';
-        const DB_VERSION = 9;
+        const DB_VERSION = 10;
         let db;
         let rootNetwork = null;
         let rootNodePopupEl = null;
@@ -7542,6 +7838,7 @@
         const STORE_WORD_METADATA = 'word_metadata';
         const STORE_MJ_QURAN = 'mj_quran';
         const STORE_MJ_DUAS = 'mj_duas';
+        const STORE_WBW_LANGS = 'wbw_langs';
 
         let totalProgressUnits = 0;
         let completedProgressUnits = 0;
@@ -7809,6 +8106,9 @@
                     }
                     if (!db.objectStoreNames.contains(STORE_MJ_DUAS)) {
                         db.createObjectStore(STORE_MJ_DUAS, { keyPath: 'id' });
+                    }
+                    if (!db.objectStoreNames.contains(STORE_WBW_LANGS)) {
+                        db.createObjectStore(STORE_WBW_LANGS, { keyPath: 'code' });
                     }
                 };
                 request.onsuccess = (event) => {
@@ -8329,6 +8629,406 @@
                 ]);
                 badge.textContent = `IndexedDB Corpus: ${qCount.toLocaleString()} / 6,236 Ayahs • ${wCount.toLocaleString()} / 77,429 Word Meanings`;
             } catch (e) {}
+            if (typeof syncWbwBadges === 'function') syncWbwBadges();
+        }
+
+        const WBW_MANIFEST_URL = 'data/wbw/manifest.json';
+        const WBW_STORAGE_SELECTED_KEY = 'wbwSelectedLangs';
+        const WBW_STORAGE_MANIFEST_KEY = 'wbwManifestCache';
+        const WBW_DEFAULT_LANGS = ['en', 'ur', 'ps'];
+        const WBW_TRANSLIT_KEY = 'trlit';
+        const WBW_FALLBACK_MANIFEST = {
+            version: 1,
+            wordCount: 77429,
+            defaultLangs: ['en', 'ur', 'ps'],
+            translit: { code: 'trlit', file: 'trlit.json', bytes: 755905, gzBytes: 203138 },
+            languages: [
+                { code: 'en', lang: 'en', label: 'English', nativeLabel: 'English', dir: 'ltr', file: 'en.json', bytes: 1003728, gzBytes: 269689, default: true, popular: true },
+                { code: 'ur', lang: 'ur', label: 'Urdu', nativeLabel: 'اردو', dir: 'rtl', file: 'ur.json', bytes: 1594385, gzBytes: 338301, default: true, popular: true },
+                { code: 'ps', lang: 'ps', label: 'Pashto', nativeLabel: 'پښتو', dir: 'rtl', file: 'ps.json', bytes: 1616939, gzBytes: 342525, default: true, popular: true }
+            ]
+        };
+
+        let wbwManifest = (() => {
+            try {
+                const raw = safeGetStorage(WBW_STORAGE_MANIFEST_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && Array.isArray(parsed.languages) && parsed.languages.length > 0) return parsed;
+            } catch (e) {}
+            return WBW_FALLBACK_MANIFEST;
+        })();
+
+        let wbwSelectedLangs = (() => {
+            try {
+                const raw = safeGetStorage(WBW_STORAGE_SELECTED_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(parsed) && parsed.length > 0) return [...new Set(parsed.map(String))];
+            } catch (e) {}
+            return [...WBW_DEFAULT_LANGS];
+        })();
+
+        const wbwMemoryCache = new Map();
+        const wbwInFlight = new Map();
+        const wbwCachedSet = new Set();
+        let wbwInitPromise = null;
+        let wbwActiveFilter = 'all';
+        let wbwSearchTerm = '';
+        let wbwDownloadBusy = false;
+        let wbwLastClickedWordKey = '';
+
+        function formatWbwBytes(bytes) {
+            const n = Number(bytes) || 0;
+            if (n >= 1048576) return `${(n / 1048576).toFixed(1)} MB`;
+            if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+            return `${n} B`;
+        }
+
+        function getWbwLanguageList() {
+            return Array.isArray(wbwManifest?.languages) && wbwManifest.languages.length > 0
+                ? wbwManifest.languages
+                : WBW_FALLBACK_MANIFEST.languages;
+        }
+
+        function getWbwLanguageMeta(code) {
+            return getWbwLanguageList().find(item => item.code === code) || null;
+        }
+
+        function getWbwFontForLang(code) {
+            if (code === 'ur') return 'var(--font-urdu)';
+            if (code === 'ps' || code === 'ps-bannu') return 'var(--font-pashto)';
+            if (code === 'fa' || code === 'ku' || code === 'sd') return "'Noto Naskh Arabic', 'Amiri', var(--font-urdu)";
+            if (code === 'bn') return 'var(--font-Bangali)';
+            if (code === 'hi' || code === 'pa') return "'Noto Sans Devanagari', 'Noto Sans Gurmukhi', system-ui, sans-serif";
+            if (code === 'ta' || code === 'ml' || code === 'th' || code === 'am') return 'system-ui, sans-serif';
+            if (code === 'zh' || code === 'ja' || code === 'ko') return 'system-ui, sans-serif';
+            return 'var(--font-english)';
+        }
+
+        function mapTranslationKeyToWbwCode(langKey) {
+            if (!langKey) return 'en';
+            const k = String(langKey);
+            if (k === 'urdu') return 'ur';
+            if (k === 'english') return 'en';
+            if (k === 'pashto') return 'ps';
+            if (k === 'Bangali' || k === 'bengali') return 'bn';
+            if (getWbwLanguageMeta(k)) return k;
+            if (k.startsWith('mj:')) {
+                const info = typeof mjSourceInfo === 'function' ? mjSourceInfo(k.slice(3)) : null;
+                const mjLang = info ? info.language : '';
+                if (mjLang && getWbwLanguageMeta(mjLang)) return mjLang;
+            }
+            return wbwSelectedLangs[0] || 'en';
+        }
+
+        function saveWbwSelectedLangs() {
+            safeSetStorage(WBW_STORAGE_SELECTED_KEY, JSON.stringify(wbwSelectedLangs));
+            syncWbwBadges();
+        }
+
+        function syncWbwBadges() {
+            const total = getWbwLanguageList().length;
+            const cachedLangCount = getWbwLanguageList().filter(l => wbwCachedSet.has(l.code)).length;
+            const badge = document.getElementById('wbwStatsBadge');
+            if (badge) {
+                badge.textContent = `Word-by-Word Packs: ${cachedLangCount} / ${total} cached offline • ${wbwSelectedLangs.length} active in Inspector`;
+            }
+            const manageBtn = document.getElementById('openWbwLanguagesBtn');
+            if (manageBtn) {
+                manageBtn.textContent = `🌐 ${wbwSelectedLangs.length}/${total}`;
+            }
+            const summary = document.getElementById('wbwModalSummary');
+            if (summary) {
+                summary.textContent = `${wbwSelectedLangs.length} selected • ${cachedLangCount} of ${total} downloaded offline in IndexedDB (77,429 words per pack).`;
+            }
+        }
+
+        async function refreshWbwCachedKeys() {
+            if (!db || !db.objectStoreNames.contains(STORE_WBW_LANGS)) return;
+            try {
+                const keys = await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_WBW_LANGS, 'readonly');
+                    const req = tx.objectStore(STORE_WBW_LANGS).getAllKeys();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                });
+                wbwCachedSet.clear();
+                keys.forEach(k => wbwCachedSet.add(String(k)));
+            } catch (e) {}
+            syncWbwBadges();
+        }
+
+        function getWbwPackMeta(code) {
+            if (code === WBW_TRANSLIT_KEY) {
+                return wbwManifest?.translit || WBW_FALLBACK_MANIFEST.translit;
+            }
+            return getWbwLanguageMeta(code);
+        }
+
+        async function ensureWbwPack(code, allowNetwork = true) {
+            if (!code) return null;
+            if (wbwMemoryCache.has(code)) return wbwMemoryCache.get(code);
+            if (wbwInFlight.has(code)) return wbwInFlight.get(code);
+
+            const task = (async () => {
+                if (db && db.objectStoreNames.contains(STORE_WBW_LANGS)) {
+                    try {
+                        const stored = await getData(STORE_WBW_LANGS, code);
+                        if (stored && Array.isArray(stored.data) && stored.data.length > 0) {
+                            wbwMemoryCache.set(code, stored.data);
+                            wbwCachedSet.add(code);
+                            syncWbwBadges();
+                            return stored.data;
+                        }
+                    } catch (e) {}
+                }
+                if (!allowNetwork) return null;
+                const meta = getWbwPackMeta(code);
+                if (!meta || !meta.file) return null;
+                try {
+                    const fetchOpts = (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function')
+                        ? { signal: AbortSignal.timeout(30000) }
+                        : {};
+                    const res = await fetch(`data/wbw/${meta.file}`, fetchOpts);
+                    if (!res.ok) return null;
+                    const arr = await res.json();
+                    if (!Array.isArray(arr) || arr.length === 0) return null;
+                    wbwMemoryCache.set(code, arr);
+                    wbwCachedSet.add(code);
+                    if (db && db.objectStoreNames.contains(STORE_WBW_LANGS)) {
+                        try {
+                            await putData(STORE_WBW_LANGS, {
+                                code,
+                                data: arr,
+                                version: wbwManifest?.version || 1,
+                                bytes: meta.bytes || 0,
+                                updatedAt: Date.now()
+                            });
+                        } catch (e) {}
+                    }
+                    syncWbwBadges();
+                    return arr;
+                } catch (e) {
+                    return null;
+                }
+            })().finally(() => {
+                wbwInFlight.delete(code);
+            });
+
+            wbwInFlight.set(code, task);
+            return task;
+        }
+
+        function getWbwWordMeaningSync(code, wordId, legacyTrans = null) {
+            if (!isNaN(wordId) && wordId >= 1) {
+                const arr = wbwMemoryCache.get(code);
+                if (arr && wordId - 1 < arr.length) {
+                    const val = arr[wordId - 1];
+                    if (val) return val;
+                }
+            }
+            if (legacyTrans) {
+                if (code === 'ur' && legacyTrans.ur_meaning) return legacyTrans.ur_meaning;
+                if (code === 'en' && legacyTrans.en_meaning) return legacyTrans.en_meaning;
+                if (code === 'ps' && legacyTrans.pashto_text) return legacyTrans.pashto_text;
+            }
+            return '';
+        }
+
+        function getWbwTranslitSync(wordId, rawWordText) {
+            if (!isNaN(wordId) && wordId >= 1) {
+                const arr = wbwMemoryCache.get(WBW_TRANSLIT_KEY);
+                if (arr && wordId - 1 < arr.length && arr[wordId - 1]) {
+                    return arr[wordId - 1];
+                }
+            }
+            return transliterateArabicText(rawWordText);
+        }
+
+        async function hydrateWbwSelectedIntoMemory(allowNetwork = true) {
+            const targets = [WBW_TRANSLIT_KEY, ...wbwSelectedLangs];
+            const uniqueTargets = [...new Set(targets)];
+            for (let i = 0; i < uniqueTargets.length; i += 3) {
+                const slice = uniqueTargets.slice(i, i + 3);
+                await Promise.allSettled(slice.map(code => ensureWbwPack(code, allowNetwork)));
+            }
+            syncWbwBadges();
+        }
+
+        async function initWbwEngine() {
+            if (wbwInitPromise) return wbwInitPromise;
+            wbwInitPromise = (async () => {
+                await refreshWbwCachedKeys();
+                try {
+                    const fetchOpts = (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function')
+                        ? { signal: AbortSignal.timeout(10000) }
+                        : {};
+                    const res = await fetch(WBW_MANIFEST_URL, fetchOpts);
+                    if (res.ok) {
+                        const remote = await res.json();
+                        if (remote && Array.isArray(remote.languages) && remote.languages.length > 0) {
+                            wbwManifest = remote;
+                            safeSetStorage(WBW_STORAGE_MANIFEST_KEY, JSON.stringify(remote));
+                            wbwSelectedLangs = wbwSelectedLangs.filter(c => getWbwLanguageMeta(c));
+                            if (wbwSelectedLangs.length === 0) {
+                                wbwSelectedLangs = [...(remote.defaultLangs || WBW_DEFAULT_LANGS)];
+                                saveWbwSelectedLangs();
+                            }
+                        }
+                    }
+                } catch (e) {}
+                syncWbwBadges();
+                await hydrateWbwSelectedIntoMemory(true);
+            })();
+            return wbwInitPromise;
+        }
+
+        async function downloadWbwBatch(codes, statusEl = null) {
+            if (wbwDownloadBusy) return;
+            const targets = [...new Set(codes.filter(Boolean))];
+            if (targets.length === 0) return;
+            wbwDownloadBusy = true;
+            const progressWrap = document.getElementById('wbwProgressWrap');
+            const progressBar = document.getElementById('wbwProgressBar');
+            const statusNode = statusEl || document.getElementById('wbwModalStatus');
+            if (progressWrap) progressWrap.style.display = 'block';
+            if (progressBar) progressBar.style.width = '0%';
+            let done = 0;
+            let ok = 0;
+            try {
+                for (let i = 0; i < targets.length; i += 3) {
+                    const slice = targets.slice(i, i + 3);
+                    const results = await Promise.all(slice.map(async code => {
+                        const res = await ensureWbwPack(code, true);
+                        done++;
+                        const pct = Math.round((done / targets.length) * 100);
+                        if (progressBar) progressBar.style.width = `${pct}%`;
+                        if (statusNode) statusNode.textContent = `Caching offline packs: ${done} / ${targets.length} (${pct}%)`;
+                        return Boolean(res);
+                    }));
+                    ok += results.filter(Boolean).length;
+                    if (typeof scheduler !== 'undefined' && typeof scheduler.yield === 'function') {
+                        await scheduler.yield();
+                    }
+                }
+                if (statusNode) {
+                    statusNode.textContent = ok === targets.length
+                        ? `Cached ${ok} pack(s) in IndexedDB for offline use.`
+                        : `Cached ${ok} of ${targets.length} pack(s). Some packs could not be fetched offline.`;
+                }
+                showToast(`Cached ${ok} word-by-word pack(s).`, ok > 0 ? 'success' : 'info');
+            } finally {
+                wbwDownloadBusy = false;
+                syncWbwBadges();
+                renderWbwLanguagesModal();
+                setTimeout(() => {
+                    if (progressWrap) progressWrap.style.display = 'none';
+                }, 1400);
+            }
+        }
+
+        async function removeWbwPack(code) {
+            wbwMemoryCache.delete(code);
+            wbwCachedSet.delete(code);
+            if (db && db.objectStoreNames.contains(STORE_WBW_LANGS)) {
+                try {
+                    await rawDeleteData(STORE_WBW_LANGS, code);
+                } catch (e) {}
+            }
+            syncWbwBadges();
+            renderWbwLanguagesModal();
+        }
+
+        async function clearAllWbwPacks() {
+            const confirmed = await showAppConfirm('Remove all cached word-by-word language packs from IndexedDB? You can re-download them anytime.', 'Clear WBW Cache');
+            if (!confirmed) return;
+            wbwMemoryCache.clear();
+            wbwCachedSet.clear();
+            if (db && db.objectStoreNames.contains(STORE_WBW_LANGS)) {
+                try {
+                    await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_WBW_LANGS, 'readwrite');
+                        const req = tx.objectStore(STORE_WBW_LANGS).clear();
+                        req.onsuccess = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (e) {}
+            }
+            const statusNode = document.getElementById('wbwModalStatus');
+            if (statusNode) statusNode.textContent = 'All cached word-by-word packs cleared.';
+            syncWbwBadges();
+            renderWbwLanguagesModal();
+            showToast('Word-by-word cache cleared.', 'info');
+        }
+
+        function renderWbwLanguagesModal() {
+            const grid = document.getElementById('wbwLangGrid');
+            if (!grid) return;
+            const list = getWbwLanguageList();
+            const q = wbwSearchTerm.trim().toLowerCase();
+            const selectedSet = new Set(wbwSelectedLangs);
+            const filtered = list.filter(item => {
+                if (wbwActiveFilter === 'selected' && !selectedSet.has(item.code)) return false;
+                if (wbwActiveFilter === 'cached' && !wbwCachedSet.has(item.code)) return false;
+                if (wbwActiveFilter === 'popular' && !item.popular) return false;
+                if (wbwActiveFilter === 'rtl' && item.dir !== 'rtl') return false;
+                if (!q) return true;
+                return item.label.toLowerCase().includes(q)
+                    || item.nativeLabel.toLowerCase().includes(q)
+                    || item.code.toLowerCase().includes(q)
+                    || (item.lang || '').toLowerCase().includes(q);
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1; padding:18px; text-align:center; color:var(--color-text-muted);">No matching languages found.</div>`;
+                syncWbwBadges();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const isSelected = selectedSet.has(item.code);
+                const isCached = wbwCachedSet.has(item.code);
+                const sizeText = formatWbwBytes(item.gzBytes || item.bytes);
+                return `
+                    <div class="wbw-lang-card ${isSelected ? 'selected' : ''}" data-wbw-code="${escapeHtml(item.code)}">
+                        <div class="wbw-lang-card-top">
+                            <label class="wbw-lang-check-label">
+                                <input type="checkbox" class="wbw-lang-toggle" value="${escapeHtml(item.code)}" ${isSelected ? 'checked' : ''}>
+                                <span class="wbw-lang-names">
+                                    <span class="wbw-lang-native" lang="${escapeHtml(item.lang)}" dir="${escapeHtml(item.dir)}" style="font-family:${getWbwFontForLang(item.code)}; text-align:${item.dir === 'rtl' ? 'right' : 'left'};">${escapeHtml(item.nativeLabel)}</span>
+                                    <span class="wbw-lang-en">${escapeHtml(item.label)} (${escapeHtml(item.code)})</span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="wbw-lang-meta">
+                            <span class="wbw-badge-group">
+                                <span class="wbw-badge">${escapeHtml(item.dir)}</span>
+                                <span class="wbw-badge">${escapeHtml(sizeText)}</span>
+                                ${isCached ? '<span class="wbw-badge cached">Offline</span>' : ''}
+                            </span>
+                            ${isCached
+                                ? `<button type="button" class="wbw-mini-btn wbw-remove-pack-btn" data-code="${escapeHtml(item.code)}" title="Remove cached pack">Remove</button>`
+                                : `<button type="button" class="wbw-mini-btn wbw-fetch-pack-btn" data-code="${escapeHtml(item.code)}" title="Download for offline use">⬇ Save</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            syncWbwBadges();
+        }
+
+        async function openWbwLanguagesModal() {
+            const modal = document.getElementById('wbwLanguagesModal');
+            if (!modal) return;
+            modal.style.display = 'flex';
+            renderWbwLanguagesModal();
+            await initWbwEngine();
+            renderWbwLanguagesModal();
+        }
+
+        function refreshWbwChipsUI() {
+            document.querySelectorAll('#wbwFilterChips .wbw-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.wbwFilter === wbwActiveFilter);
+            });
         }
 
         let isHydratingCorpus = false;
@@ -8440,6 +9140,7 @@
                 await loadAyah(currentSurah, currentAyah);
                 await updateOfflineCorpusStatsBadge();
                 const scheduleBgHydration = () => {
+                    initWbwEngine().catch(() => {});
                     loadLocalAmCorpus(false, true).then((cnt) => {
                         if (cnt > 0) loadAyah(currentSurah, currentAyah);
                     }).catch(() => {});
@@ -9075,6 +9776,8 @@
             if (!wordSpan) return;
             const wordId = parseInt(wordSpan.dataset.wordId, 10);
             const rawWordText = wordSpan.dataset.wordText || wordSpan.textContent.trim();
+            wbwLastClickedWordKey = `${wordId}:${rawWordText}`;
+            const currentClickKey = wbwLastClickedWordKey;
             document.querySelectorAll('.ayah-arabic span, #quran-continuous-display .arabic-word').forEach(span => {
                 span.style.backgroundColor = '';
             });
@@ -9089,84 +9792,97 @@
                 fullAyahTranslation = ayahCard.querySelector(`.parallel-trans-item[data-lang-key="${selectedTransKey}"] .parallel-trans-text`)?.textContent || '';
             }
 
-            let translations = {
-                ur: "—",
-                en: "—",
-                ps: "—"
-            };
-            if (!isNaN(wordId)) {
+            let legacyTrans = null;
+            const activeWbwCodes = wbwSelectedLangs.length > 0 ? wbwSelectedLangs : [...WBW_DEFAULT_LANGS];
+            const needsLegacyFallback = !isNaN(wordId) && activeWbwCodes.some(c => (c === 'en' || c === 'ur' || c === 'ps') && !wbwMemoryCache.has(c));
+            if (needsLegacyFallback) {
                 try {
-                    const trans = await getData(STORE_WORD_TRANSLATIONS, wordId);
-                    if (trans) {
-                        translations = {
-                            ur: trans.ur_meaning || "—",
-                            en: trans.en_meaning || "—",
-                            ps: trans.pashto_text || "—"
-                        };
-                    }
+                    legacyTrans = await getData(STORE_WORD_TRANSLATIONS, wordId);
                 } catch (e) {}
             }
 
-            const wordTranslit = transliterateArabicText(rawWordText);
-            translationArea.innerHTML = `
-                <div class="word-sheet-header-mobile">
-                    <div class="word-sheet-grabber"></div>
-                    <button type="button" id="closeWordSheetBtn" class="word-sheet-close-btn" aria-label="Close Word Inspector">✕</button>
-                </div>
-                <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--color-border); padding-bottom:8px; margin-bottom:10px; direction:ltr;">
-                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <span style="font-size:0.75rem; font-weight:700; color:var(--color-text-muted); text-transform:uppercase;">Selected Word</span>
-                        <button type="button" id="speakSelectedWordBtn" class="compact-pill-btn btn-secondary" data-word="${rawWordText}" title="Pronounce Arabic Word" style="min-height:26px; padding:2px 8px;">🔊</button>
-                        <button type="button" id="inspectWordRootBtn" class="compact-pill-btn btn-secondary" data-word="${rawWordText}" title="Find Occurrences in Root Analyzer" style="min-height:26px; padding:2px 8px;">🌱 Find Root</button>
-                    </div>
-                    <div style="text-align:right;">
-                        <div class="word-inspector-arabic" lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size: 1.85rem; color: var(--color-accent-dark); font-weight:700;">${rawWordText}</div>
-                        ${wordTranslit ? `<div dir="ltr" style="font-size:0.74rem; color:var(--color-text-muted); font-style:italic;">${wordTranslit}</div>` : ''}
-                    </div>
-                </div>
-                <div class="word-breakdown-grid">
-                    <div class="word-breakdown-item">
-                        <div class="wb-label" dir="ltr">English</div>
-                        <div class="wb-val" lang="en" dir="ltr" style="font-family: var(--font-english); text-align: left;">${translations.en}</div>
-                    </div>
-                    <div class="word-breakdown-item">
-                        <div class="wb-label" dir="ltr">Urdu</div>
-                        <div class="wb-val" lang="ur" dir="rtl" style="font-family: var(--font-urdu); text-align: right; line-height: 1.85;">${translations.ur}</div>
-                    </div>
-                    <div class="word-breakdown-item">
-                        <div class="wb-label" dir="ltr">Pashto</div>
-                        <div class="wb-val" lang="ps" dir="rtl" style="font-family: var(--font-pashto); text-align: right; line-height: 1.85;">${translations.ps}</div>
-                    </div>
-                </div>
-                ${fullAyahTranslation ? `
-                <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--color-border);">
-                    <div dir="ltr" style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--color-text-muted); margin-bottom:6px; text-align:left;">Ayah Context</div>
-                    <div lang="${fullTranslationInfo.lang}" dir="${fullTranslationInfo.dir}" style="font-family: ${fullTranslationInfo.font}; font-size:0.95rem; line-height:1.85; text-align:${fullTranslationInfo.dir === 'rtl' ? 'right' : 'left'}; color:var(--color-text-secondary);">${fullAyahTranslation}</div>
-                </div>` : ''}
-            `;
+            const renderInspectorPanel = (loadingCodes = []) => {
+                const wordTranslit = getWbwTranslitSync(wordId, rawWordText);
+                const loadingSet = new Set(loadingCodes);
+                const itemsHtml = activeWbwCodes.map(code => {
+                    const meta = getWbwLanguageMeta(code) || { code, lang: code, label: code.toUpperCase(), nativeLabel: code.toUpperCase(), dir: 'ltr' };
+                    const val = getWbwWordMeaningSync(code, wordId, legacyTrans);
+                    const isLoading = loadingSet.has(code) && !val;
+                    const displayVal = isLoading ? 'Loading pack...' : (val || '—');
+                    const align = meta.dir === 'rtl' ? 'right' : 'left';
+                    const lineHeight = meta.dir === 'rtl' ? 'line-height: 1.85;' : '';
+                    return `
+                        <div class="word-breakdown-item">
+                            <div class="wb-label" dir="ltr">${escapeHtml(meta.label)}${meta.nativeLabel && meta.nativeLabel !== meta.label ? ` • ${escapeHtml(meta.nativeLabel)}` : ''}</div>
+                            <div class="wb-val${isLoading ? ' wbw-loading-note' : ''}" lang="${escapeHtml(meta.lang || code)}" dir="${escapeHtml(meta.dir)}" style="font-family: ${getWbwFontForLang(code)}; text-align: ${align}; ${lineHeight}">${escapeHtml(displayVal)}</div>
+                        </div>
+                    `;
+                }).join('');
 
-            document.getElementById('speakSelectedWordBtn')?.addEventListener('click', (e) => {
-                const wTxt = e.currentTarget.dataset.word;
-                if ('speechSynthesis' in window) {
-                    const utter = new SpeechSynthesisUtterance(wTxt);
-                    utter.lang = 'ar-SA';
-                    utter.rate = 0.85;
-                    window.speechSynthesis.speak(utter);
-                } else {
-                    playAudioForAyahEnhanced(currentSurah, currentAyah);
-                }
-            });
-            document.getElementById('closeWordSheetBtn')?.addEventListener('click', closeWordInspectorSheet);
-            document.getElementById('inspectWordRootBtn')?.addEventListener('click', async (e) => {
-                const rawW = normalizeArabicForSearch(e.currentTarget.dataset.word || '').replace(/^(ال|و|ف|ب|ل|ك)/, '');
-                const rootInput = document.getElementById('root-input');
-                if (rootInput) rootInput.value = rawW || e.currentTarget.dataset.word;
-                closeWordInspectorSheet();
-                showSection('roots');
-                await analyzeRoot();
-            });
+                translationArea.innerHTML = `
+                    <div class="word-sheet-header-mobile">
+                        <div class="word-sheet-grabber"></div>
+                        <button type="button" id="closeWordSheetBtn" class="word-sheet-close-btn" aria-label="Close Word Inspector">✕</button>
+                    </div>
+                    <div class="wbw-inspector-head">
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <span style="font-size:0.75rem; font-weight:700; color:var(--color-text-muted); text-transform:uppercase;">Selected Word</span>
+                            <button type="button" id="speakSelectedWordBtn" class="compact-pill-btn btn-secondary" data-word="${escapeHtml(rawWordText)}" title="Pronounce Arabic Word" style="min-height:26px; padding:2px 8px;">🔊</button>
+                            <button type="button" id="inspectWordRootBtn" class="compact-pill-btn btn-secondary" data-word="${escapeHtml(rawWordText)}" title="Find Occurrences in Root Analyzer" style="min-height:26px; padding:2px 8px;">🌱 Find Root</button>
+                            <button type="button" id="openWbwLanguagesBtn" class="wbw-inspector-manage-btn" title="Choose from 40 Word-by-Word languages">🌐 ${activeWbwCodes.length}/${getWbwLanguageList().length}</button>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="word-inspector-arabic" lang="ar" dir="rtl" style="font-family: var(--font-arabic); font-size: 1.85rem; color: var(--color-accent-dark); font-weight:700;">${escapeHtml(rawWordText)}</div>
+                            ${wordTranslit ? `<div dir="ltr" style="font-size:0.74rem; color:var(--color-text-muted); font-style:italic;">${escapeHtml(wordTranslit)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="word-breakdown-grid">${itemsHtml}</div>
+                    ${fullAyahTranslation ? `
+                    <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--color-border);">
+                        <div dir="ltr" style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--color-text-muted); margin-bottom:6px; text-align:left;">Ayah Context</div>
+                        <div lang="${escapeHtml(fullTranslationInfo.lang)}" dir="${escapeHtml(fullTranslationInfo.dir)}" style="font-family: ${fullTranslationInfo.font}; font-size:0.95rem; line-height:1.85; text-align:${fullTranslationInfo.dir === 'rtl' ? 'right' : 'left'}; color:var(--color-text-secondary);">${escapeHtml(fullAyahTranslation)}</div>
+                    </div>` : ''}
+                `;
+
+                document.getElementById('openWbwLanguagesBtn')?.addEventListener('click', openWbwLanguagesModal);
+                document.getElementById('speakSelectedWordBtn')?.addEventListener('click', (e) => {
+                    const wTxt = e.currentTarget.dataset.word;
+                    if ('speechSynthesis' in window) {
+                        const utter = new SpeechSynthesisUtterance(wTxt);
+                        utter.lang = 'ar-SA';
+                        utter.rate = 0.85;
+                        window.speechSynthesis.speak(utter);
+                    } else {
+                        playAudioForAyahEnhanced(currentSurah, currentAyah);
+                    }
+                });
+                document.getElementById('closeWordSheetBtn')?.addEventListener('click', closeWordInspectorSheet);
+                document.getElementById('inspectWordRootBtn')?.addEventListener('click', async (e) => {
+                    const rawW = normalizeArabicForSearch(e.currentTarget.dataset.word || '').replace(/^(ال|و|ف|ب|ل|ك)/, '');
+                    const rootInput = document.getElementById('root-input');
+                    if (rootInput) rootInput.value = rawW || e.currentTarget.dataset.word;
+                    closeWordInspectorSheet();
+                    showSection('roots');
+                    await analyzeRoot();
+                });
+            };
+
+            const missingPacks = !isNaN(wordId)
+                ? [WBW_TRANSLIT_KEY, ...activeWbwCodes].filter(c => !wbwMemoryCache.has(c))
+                : [];
+
+            renderInspectorPanel(missingPacks);
+
             if (!event?.isAutoPreview && window.innerWidth <= 1024) {
                 openWordInspectorSheet();
+            }
+
+            if (missingPacks.length > 0) {
+                Promise.allSettled(missingPacks.map(c => ensureWbwPack(c, true))).then(() => {
+                    if (wbwLastClickedWordKey === currentClickKey) {
+                        renderInspectorPanel([]);
+                    }
+                });
             }
         }
 
@@ -9190,24 +9906,36 @@
             if (!span) return;
             const tooltip = document.getElementById('word-tooltip');
             const wordId = parseInt(span.dataset.wordId, 10);
+            const rawWordText = span.dataset.wordText || span.textContent.trim();
             if (isNaN(wordId)) {
-                tooltip.innerHTML = `<div lang="ar" dir="rtl" style="font-family:var(--font-arabic); font-size:1.35rem; text-align:right; font-weight:700;">${span.dataset.wordText}</div>`;
+                tooltip.innerHTML = `<div lang="ar" dir="rtl" style="font-family:var(--font-arabic); font-size:1.35rem; text-align:right; font-weight:700;">${escapeHtml(rawWordText)}</div>`;
             } else {
-                const trans = await getData(STORE_WORD_TRANSLATIONS, wordId);
+                const activeCodes = wbwSelectedLangs.length > 0 ? wbwSelectedLangs : [...WBW_DEFAULT_LANGS];
+                const shownCodes = activeCodes.slice(0, 6);
+                const extraCount = activeCodes.length - shownCodes.length;
+                const needsLegacy = shownCodes.some(c => (c === 'en' || c === 'ur' || c === 'ps') && !wbwMemoryCache.has(c));
+                const legacyTrans = needsLegacy ? await getData(STORE_WORD_TRANSLATIONS, wordId) : null;
+                const wordTranslit = getWbwTranslitSync(wordId, rawWordText);
+                const rowsHtml = shownCodes.map(code => {
+                    const meta = getWbwLanguageMeta(code) || { code, lang: code, label: code.toUpperCase(), dir: 'ltr' };
+                    const val = getWbwWordMeaningSync(code, wordId, legacyTrans) || '—';
+                    const align = meta.dir === 'rtl' ? 'right' : 'left';
+                    const size = meta.dir === 'rtl' ? '0.95rem' : '0.86rem';
+                    const lh = meta.dir === 'rtl' ? '1.75' : '1.4';
+                    return `
+                        <div style="margin-bottom:4px;">
+                            <div dir="ltr" style="font-size:0.66rem; font-weight:700; text-transform:uppercase; color:var(--color-text-muted); text-align:left;">${escapeHtml(meta.label)}</div>
+                            <div lang="${escapeHtml(meta.lang || code)}" dir="${escapeHtml(meta.dir)}" style="font-family:${getWbwFontForLang(code)}; text-align:${align}; font-size:${size}; line-height:${lh};">${escapeHtml(val)}</div>
+                        </div>
+                    `;
+                }).join('');
                 tooltip.innerHTML = `
-                    <div lang="ar" dir="rtl" style="font-family:var(--font-arabic); font-size:1.4rem; text-align:right; font-weight:700; color:var(--color-accent-dark); border-bottom:1px solid var(--color-border); padding-bottom:4px; margin-bottom:6px;">${span.dataset.wordText}</div>
-                    <div style="margin-bottom:4px;">
-                        <div dir="ltr" style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--color-text-muted); text-align:left;">Urdu</div>
-                        <div lang="ur" dir="rtl" style="font-family:var(--font-urdu); text-align:right; font-size:0.95rem; line-height:1.75;">${trans?.ur_meaning || "—"}</div>
+                    <div style="border-bottom:1px solid var(--color-border); padding-bottom:4px; margin-bottom:6px;">
+                        <div lang="ar" dir="rtl" style="font-family:var(--font-arabic); font-size:1.4rem; text-align:right; font-weight:700; color:var(--color-accent-dark);">${escapeHtml(rawWordText)}</div>
+                        ${wordTranslit ? `<div dir="ltr" style="font-size:0.7rem; color:var(--color-text-muted); font-style:italic; text-align:right;">${escapeHtml(wordTranslit)}</div>` : ''}
                     </div>
-                    <div style="margin-bottom:4px;">
-                        <div dir="ltr" style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--color-text-muted); text-align:left;">Pashto</div>
-                        <div lang="ps" dir="rtl" style="font-family:var(--font-pashto); text-align:right; font-size:0.95rem; line-height:1.75;">${trans?.pashto_text || "—"}</div>
-                    </div>
-                    <div>
-                        <div dir="ltr" style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--color-text-muted); text-align:left;">English</div>
-                        <div lang="en" dir="ltr" style="font-family:var(--font-english); text-align:left; font-size:0.88rem;">${trans?.en_meaning || "—"}</div>
-                    </div>
+                    ${rowsHtml}
+                    ${extraCount > 0 ? `<div dir="ltr" style="font-size:0.68rem; color:var(--color-text-muted); margin-top:4px; text-align:left;">+${extraCount} more language(s) in Inspector</div>` : ''}
                 `;
             }
             const maxTooltipWidth = Math.min(280, window.innerWidth - 24);
@@ -12877,14 +13605,42 @@
                 const currentlySelectedInUI = document.getElementById('translation-select').value;
                 const fullTransOptions = document.getElementById('imageTranslationOptions');
                 const wbywLangOptions = document.getElementById('wordByWordLanguageOptions');
+                const wbwImageLangList = document.getElementById('wbwImageLangList');
+                const wbwImageSearch = document.getElementById('wbwImageLangSearch');
                 fullTransOptions.innerHTML = '';
-                wbywLangOptions.innerHTML = '';
                 availableTranslations.forEach(config => {
-                    fullTransOptions.innerHTML += `<label><input type="checkbox" value="${config.key}" ${config.key === currentlySelectedInUI ? 'checked' : ''}> ${config.label}</label>`;
-                    if (config.key !== 'Bangali') {
-                        wbywLangOptions.innerHTML += `<label><input type="checkbox" class="wbyw-lang-option" value="${config.key}" ${config.key === currentlySelectedInUI ? 'checked' : ''}> ${config.label}</label>`;
-                    }
+                    fullTransOptions.innerHTML += `<label><input type="checkbox" value="${escapeHtml(config.key)}" ${config.key === currentlySelectedInUI ? 'checked' : ''}> ${escapeHtml(config.label)}</label>`;
                 });
+                const wbwLangs = getWbwLanguageList();
+                const selectedSet = new Set(wbwSelectedLangs);
+                const renderImageWbwList = (query = '') => {
+                    if (!wbwImageLangList) return;
+                    const q = query.trim().toLowerCase();
+                    const checkedNow = new Set(Array.from(wbwImageLangList.querySelectorAll('input:checked')).map(el => el.value));
+                    const useSet = wbwImageLangList.dataset.initialized ? checkedNow : selectedSet;
+                    wbwImageLangList.dataset.initialized = '1';
+                    wbwImageLangList.querySelectorAll('label').forEach(lbl => {
+                        const txt = (lbl.dataset.search || '').toLowerCase();
+                        lbl.style.display = (!q || txt.includes(q)) ? 'inline-flex' : 'none';
+                    });
+                    if (wbwImageLangList.children.length === 0) {
+                        wbwImageLangList.innerHTML = wbwLangs.map(lang => `
+                            <label data-search="${escapeHtml(`${lang.label} ${lang.nativeLabel} ${lang.code}`)}">
+                                <input type="checkbox" class="wbyw-lang-option" value="${escapeHtml(lang.code)}" ${useSet.has(lang.code) ? 'checked' : ''}>
+                                <span>${escapeHtml(lang.label)}</span>
+                            </label>
+                        `).join('');
+                    }
+                };
+                if (wbwImageLangList) {
+                    wbwImageLangList.innerHTML = '';
+                    delete wbwImageLangList.dataset.initialized;
+                }
+                renderImageWbwList('');
+                if (wbwImageSearch) {
+                    wbwImageSearch.value = '';
+                    wbwImageSearch.oninput = (ev) => renderImageWbwList(ev.target.value);
+                }
                 const includeWbyWCheckbox = document.getElementById('includeWordByWordTable');
                 includeWbyWCheckbox.checked = false;
                 wbywLangOptions.style.display = 'none';
@@ -12892,6 +13648,13 @@
                     wbywLangOptions.style.display = includeWbyWCheckbox.checked ? 'flex' : 'none';
                 };
                 modal.style.display = 'flex';
+                initWbwEngine().then(() => {
+                    if (wbwImageLangList && getWbwLanguageList().length !== wbwImageLangList.children.length) {
+                        wbwImageLangList.innerHTML = '';
+                        delete wbwImageLangList.dataset.initialized;
+                        renderImageWbwList(wbwImageSearch ? wbwImageSearch.value : '');
+                    }
+                }).catch(() => {});
             } catch (error) {
                 showToast(error.message, 'error');
             }
@@ -12912,22 +13675,31 @@
                 let wordTableHTML = '';
                 const includeWbw = document.getElementById('includeWordByWordTable')?.checked;
                 if (includeWbw) {
-                    const selectedWbwLangs = Array.from(document.querySelectorAll('#wordByWordLanguageOptions input:checked')).map(cb => cb.value);
-                    const words = ayahData.arabic.split(/\s+/).filter(Boolean);
-                    const wordMeta = await getAllDataInRange(STORE_WORD_METADATA, IDBKeyRange.bound([surah, ayah, 0], [surah, ayah, Infinity]), 'location_idx');
-                    const alignedIds = alignWordsToMetadata(words, wordMeta);
-                    let rowsHTML = '';
-                    for (let idx = 0; idx < words.length; idx++) {
-                        const wId = alignedIds[idx];
-                        const wTrans = (wId && wId !== 'null') ? await getData(STORE_WORD_TRANSLATIONS, wId) : null;
-                        const langCells = selectedWbwLangs.map(lk => {
-                            const { meaningText } = getDynamicLanguageData(wTrans, lk);
-                            return `<td>${meaningText || '-'}</td>`;
+                    const selectedWbwLangs = Array.from(document.querySelectorAll('#wordByWordLanguageOptions input.wbyw-lang-option:checked')).map(cb => cb.value);
+                    if (selectedWbwLangs.length > 0) {
+                        await Promise.allSettled(selectedWbwLangs.map(c => ensureWbwPack(c, true)));
+                        const words = ayahData.arabic.split(/\s+/).filter(Boolean);
+                        const wordMeta = await getAllDataInRange(STORE_WORD_METADATA, IDBKeyRange.bound([surah, ayah, 0], [surah, ayah, Infinity]), 'location_idx');
+                        const alignedIds = alignWordsToMetadata(words, wordMeta);
+                        let rowsHTML = '';
+                        for (let idx = 0; idx < words.length; idx++) {
+                            const wId = alignedIds[idx];
+                            const numericWId = (wId && wId !== 'null') ? parseInt(wId, 10) : NaN;
+                            const needsLegacy = !isNaN(numericWId) && selectedWbwLangs.some(c => (c === 'en' || c === 'ur' || c === 'ps') && !wbwMemoryCache.has(c));
+                            const wTrans = needsLegacy ? await getData(STORE_WORD_TRANSLATIONS, numericWId) : null;
+                            const langCells = selectedWbwLangs.map(code => {
+                                const meta = getWbwLanguageMeta(code) || { dir: 'ltr', lang: code };
+                                const meaningText = getWbwWordMeaningSync(code, numericWId, wTrans) || '-';
+                                return `<td dir="${escapeHtml(meta.dir)}" lang="${escapeHtml(meta.lang || code)}" style="font-family:${getWbwFontForLang(code)};">${escapeHtml(meaningText)}</td>`;
+                            }).join('');
+                            rowsHTML += `<tr><td class="arabic-word-cell">${escapeHtml(words[idx])}</td>${langCells}</tr>`;
+                        }
+                        const headersHTML = selectedWbwLangs.map(code => {
+                            const meta = getWbwLanguageMeta(code);
+                            return `<th>${escapeHtml(meta ? meta.label : code)}</th>`;
                         }).join('');
-                        rowsHTML += `<tr><td class="arabic-word-cell">${words[idx]}</td>${langCells}</tr>`;
+                        wordTableHTML = `<table class="word-table" style="margin-top:18px;"><thead><tr><th>Arabic Word</th>${headersHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
                     }
-                    const headersHTML = selectedWbwLangs.map(lk => `<th>${getTranslationConfig(lk).label}</th>`).join('');
-                    wordTableHTML = `<table class="word-table" style="margin-top:18px;"><thead><tr><th>Arabic Word</th>${headersHTML}</tr></thead><tbody>${rowsHTML}</tbody></table>`;
                 }
 
                 const imageContainer = document.createElement('div');
@@ -14292,6 +15064,19 @@
         }
 
         function getDynamicLanguageData(entry, langKey) {
+            const wbwCode = mapTranslationKeyToWbwCode(langKey);
+            const wbwMeta = getWbwLanguageMeta(wbwCode);
+            const wordId = entry && entry.word_id ? parseInt(entry.word_id, 10) : NaN;
+            if (!isNaN(wordId) && wbwMemoryCache.has(wbwCode)) {
+                const meaningText = getWbwWordMeaningSync(wbwCode, wordId, entry);
+                if (meaningText) {
+                    return {
+                        meaningText,
+                        meaningFont: getWbwFontForLang(wbwCode),
+                        meaningLangDir: wbwMeta ? wbwMeta.dir : 'ltr'
+                    };
+                }
+            }
             const config = getTranslationConfig(langKey);
             if (!entry || !config) return { meaningText: null, meaningFont: 'var(--font-general)', meaningLangDir: 'ltr' };
             let meaningText = entry.en_meaning || entry.ur_meaning || entry.pashto_text || null;
@@ -14321,6 +15106,8 @@
                 wordWhizQuestions = [];
                 const selectedWordIds = new Set();
                 const selectedLangKey = document.getElementById('translation-select').value;
+                const gameWbwCode = mapTranslationKeyToWbwCode(selectedLangKey);
+                await ensureWbwPack(gameWbwCode, true);
                 const targetCount = Math.min(8, allWordMetadata.length);
                 for (let i = 0; i < targetCount; i++) {
                     let attempt = 0;
@@ -14493,6 +15280,8 @@
             const allTrans = await getAllData(STORE_WORD_TRANSLATIONS);
             const transMap = new Map(allTrans.map(t => [t.word_id, t]));
             const langKey = document.getElementById('translation-select').value;
+            const gameWbwCode = mapTranslationKeyToWbwCode(langKey);
+            await ensureWbwPack(gameWbwCode, true);
             flashcardQuestions = [];
             const chosenMeta = [];
             const usedIds = new Set();
@@ -17087,6 +17876,75 @@
                 const total = await loadLocalAmCorpus(true, false);
                 await loadAyah(currentSurah, currentAyah);
                 setStatusMessage('offline-cache-status', `Loaded local .AM offline corpus (${total} Ayah records indexed).`, false);
+            });
+            document.getElementById('openWbwLanguagesBtn')?.addEventListener('click', openWbwLanguagesModal);
+            document.getElementById('manageWbwLangsBtn')?.addEventListener('click', openWbwLanguagesModal);
+            document.getElementById('wbwLangSearchInput')?.addEventListener('input', (e) => {
+                wbwSearchTerm = e.target.value || '';
+                renderWbwLanguagesModal();
+            });
+            document.getElementById('wbwFilterChips')?.addEventListener('click', (e) => {
+                const chip = e.target.closest('.wbw-chip');
+                if (!chip) return;
+                wbwActiveFilter = chip.dataset.wbwFilter || 'all';
+                refreshWbwChipsUI();
+                renderWbwLanguagesModal();
+            });
+            document.getElementById('wbwResetDefaultsBtn')?.addEventListener('click', async () => {
+                wbwSelectedLangs = [...WBW_DEFAULT_LANGS];
+                saveWbwSelectedLangs();
+                renderWbwLanguagesModal();
+                await hydrateWbwSelectedIntoMemory(true);
+                showToast('Reset word-by-word languages to English, Urdu, and Pashto.', 'info');
+            });
+            document.getElementById('wbwDownloadSelectedBtn')?.addEventListener('click', () => {
+                downloadWbwBatch([WBW_TRANSLIT_KEY, ...wbwSelectedLangs]);
+            });
+            document.getElementById('wbwDownloadAllBtn')?.addEventListener('click', async () => {
+                const allCodes = [WBW_TRANSLIT_KEY, ...getWbwLanguageList().map(l => l.code)];
+                const totalMb = formatWbwBytes(wbwManifest?.totalGzBytes || 13079184);
+                const ok = await showAppConfirm(`Download all ${getWbwLanguageList().length} word-by-word languages plus transliteration (~${totalMb} compressed) into IndexedDB for offline use?`, 'Download All WBW Packs');
+                if (ok) downloadWbwBatch(allCodes);
+            });
+            document.getElementById('wbwClearCacheBtn')?.addEventListener('click', clearAllWbwPacks);
+            document.getElementById('wbwLangGrid')?.addEventListener('change', async (e) => {
+                const cb = e.target.closest('.wbw-lang-toggle');
+                if (!cb) return;
+                const code = cb.value;
+                if (cb.checked) {
+                    if (!wbwSelectedLangs.includes(code)) wbwSelectedLangs.push(code);
+                    saveWbwSelectedLangs();
+                    renderWbwLanguagesModal();
+                    const statusNode = document.getElementById('wbwModalStatus');
+                    if (statusNode) statusNode.textContent = `Loading ${getWbwLanguageMeta(code)?.label || code}...`;
+                    const loaded = await ensureWbwPack(code, true);
+                    if (statusNode) statusNode.textContent = loaded ? `${getWbwLanguageMeta(code)?.label || code} ready offline.` : `Could not fetch ${code} right now.`;
+                    renderWbwLanguagesModal();
+                } else {
+                    if (wbwSelectedLangs.length <= 1) {
+                        cb.checked = true;
+                        showToast('Keep at least one word-by-word language selected.', 'info');
+                        return;
+                    }
+                    wbwSelectedLangs = wbwSelectedLangs.filter(c => c !== code);
+                    saveWbwSelectedLangs();
+                    renderWbwLanguagesModal();
+                }
+            });
+            document.getElementById('wbwLangGrid')?.addEventListener('click', async (e) => {
+                const fetchBtn = e.target.closest('.wbw-fetch-pack-btn');
+                if (fetchBtn) {
+                    const code = fetchBtn.dataset.code;
+                    fetchBtn.disabled = true;
+                    fetchBtn.textContent = '...';
+                    await ensureWbwPack(code, true);
+                    renderWbwLanguagesModal();
+                    return;
+                }
+                const removeBtn = e.target.closest('.wbw-remove-pack-btn');
+                if (removeBtn) {
+                    await removeWbwPack(removeBtn.dataset.code);
+                }
             });
 
             // Header Quick Buttons
