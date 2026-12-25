@@ -4,37 +4,37 @@
     "nur-al-quran-studio-core-corpus": {
       "slug": "yasinullah/nur-al-quran-studio-core-corpus",
       "title": "Nur Al-Quran Studio Core Quran Corpus",
-      "fingerprint": "3f7d00af37b8cfbdbc0a8aedbb1e1c457c811909cead24218a64c18c2da77cd6",
+      "fingerprint": "fae033f6abbcb812532787800540f6b53b78e797cb5888927c3494002c433533",
       "data_files": 38,
       "total_bytes": 104947871,
       "staged_files": 43,
       "created": true,
-      "last_synced_utc": "2026-12-23T07:54:08Z",
-      "commit": "cda700b",
+      "last_synced_utc": "2026-12-25T07:18:04Z",
+      "commit": "31c73f8",
       "action": "versioned"
     },
     "maktaba-jibreel-quran-tafsirs-translations": {
       "slug": "yasinullah/maktaba-jibreel-quran-tafsirs-translations",
       "title": "Maktaba Jibreel Quran Tafsirs & Translations",
-      "fingerprint": "bbf9d554e48621d90390a5933385e7c3450d8e864d542cc36ea5385f9d309017",
+      "fingerprint": "fed7dfacb2535ee4b035764b5c8271838cd0502f60707fd07250dbd0dc31b188",
       "data_files": 673,
       "total_bytes": 423468198,
       "staged_files": 678,
       "created": true,
-      "last_synced_utc": "2026-12-23T07:54:47Z",
-      "commit": "cda700b",
+      "last_synced_utc": "2026-12-25T07:18:43Z",
+      "commit": "31c73f8",
       "action": "versioned"
     },
     "nur-al-quran-studio-databases-tajweed": {
       "slug": "yasinullah/nur-al-quran-studio-databases-tajweed",
       "title": "Nur Al-Quran Studio Databases & Tajweed Pack",
-      "fingerprint": "7941079374a3ec2b9cbf008674907d524d0fa8a058e81b6712c8ff53eefad67e",
+      "fingerprint": "08e5022c2a0274635f19b2a5e73c31309f7196bc14f3cd1401a1a1f7702a835a",
       "data_files": 6221,
       "total_bytes": 129098128,
       "staged_files": 6226,
       "created": true,
-      "last_synced_utc": "2026-12-23T07:55:04Z",
-      "commit": "cda700b",
+      "last_synced_utc": "2026-12-25T07:19:00Z",
+      "commit": "31c73f8",
       "action": "versioned"
     }
   }
