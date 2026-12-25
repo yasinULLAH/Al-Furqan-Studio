@@ -6,19 +6,19 @@
 > **Live Deployment:** `https://yasinullah.github.io/Al-Furqan-Studio/`  
 > **License:** MIT (`LICENSE`)  
 > **Author:** Yasin Ullah  
-> **Snapshot Date:** 2026-12-22 (Git HEAD: `fad4187`)
+> **Snapshot Date:** 2026-12-25 (Git HEAD: `438a8a2`)
 
 ---
 
 ## 1. Executive Summary
 
-**Nur Al-Quran Studio (Al-Furqan Studio)** is an **offline-first, zero-backend, single-file HTML/CSS/JavaScript PWA** (`index.html`, ~998 KB, 17,610 lines) for Quranic reading, research, Tafsir authoring, memorization (Hifz), Arabic root analysis, audio recitation comparison, Khatam planning, curated Duas & Adhkar, learning games, and serverless multi-device CRDT synchronization.
+**Nur Al-Quran Studio (Al-Furqan Studio)** is an **offline-first, zero-backend, single-file HTML/CSS/JavaScript PWA** (`index.html`, ~1,067 KB, 19,476 lines) for Quranic reading, research, Tafsir authoring, memorization (Hifz), Arabic root analysis, audio recitation comparison, Khatam planning, curated Duas & Adhkar, learning games, and serverless multi-device CRDT synchronization.
 
 ### Two Historical Eras in This Repository
 1. **Active Edition (Serverless PWA — Root Directory)**
    - Entry point: `index.html` + `sw.js` + `manifest.json` + `pwa-register.js`
-   - Storage: Browser **IndexedDB** (`NurAlQuranStudioDBz`, version **9**, 14 object stores) + `localStorage` (38 keys)
-   - Primary corpora: 6 bundled `.AM` files + `info.csv` in root, plus Maktaba Jibreel packs under `data/maktaba/`
+   - Storage: Browser **IndexedDB** (`NurAlQuranStudioDBz`, version **10**, 15 object stores) + `localStorage` (40 keys)
+   - Primary corpora: 6 bundled `.AM` files + `info.csv` in root, 40-language word-by-word packs under `data/wbw/`, plus Maktaba Jibreel packs under `data/maktaba/`
    - Native wrappers: Android WebView APK (`builds/android/`) and Windows Portable Electron EXE (`builds/electron/`)
    - **No backend server or database is required** to run the active app (only a local HTTP server so `fetch()`, Service Worker, and IndexedDB work properly instead of `file://`).
 2. **Legacy Editions (Archived — `archive/` + `data/databases/` + Live MySQL)**
@@ -32,10 +32,10 @@
 
 ```text
 Al-Furqan-Studio-new/
-├── index.html                        # Complete active single-file SPA (17,610 lines, ~998 KB)
+├── index.html                        # Complete active single-file SPA (19,476 lines, ~1,067 KB)
 ├── manifest.json                     # PWA manifest (icons, shortcuts #quran/#tafsir/#hifz/#search)
-├── sw.js                             # Service Worker (CACHE_NAME = 'nur-ul-quran-cache-v24')
-├── pwa-register.js                   # Registers './sw.js?v23' on window load
+├── sw.js                             # Service Worker (CACHE_NAME = 'nur-ul-quran-cache-v34')
+├── pwa-register.js                   # Registers './sw.js?v34' on window load
 ├── info.csv                          # Corpus manifest mapping 6 root .AM files
 ├── data new.AM                       # Primary Arabic + Urdu corpus (6,236 lines, 2.75 MB)
 ├── dataENG.AM                        # Arabic + English translation (6,236 lines, 2.40 MB)
@@ -43,6 +43,7 @@ Al-Furqan-Studio-new/
 ├── dataPS.AM                         # Arabic + Pashto translation (6,236 lines, 2.62 MB)
 ├── data5 new.AM                      # Word-by-word meanings: id, arabic, ur, en, ps (77,430 lines, 5.08 MB)
 ├── word2.AM                          # Word position map: word_id, surah, ayah, word_position (77,430 lines, 1.16 MB)
+├── word_by_word_full.csv             # Source 40-language word-by-word + transliteration CSV (77,429 rows, 52.37 MB)
 ├── favicon.png                       # App favicon (63 KB)
 ├── icon-192.png                      # PWA & Android launcher icon (28 KB)
 ├── icon-512.png                      # PWA & Electron icon (90 KB)
@@ -60,6 +61,10 @@ Al-Furqan-Studio-new/
 │   │   │   └── chunks/               # 671 JSON chunk files (001_01.json .. 114_01.json, ~402.94 MB total)
 │   │   └── duas/
 │   │       └── duas.json             # Masnoon Adhkar (76 entries) + Hisn al-Hasin (256 TOC / 359 pages, 925 KB)
+│   ├── wbw/                          # 42 files, 56.54 MB raw (~12.47 MB gz) — 40-language WBW packs
+│   │   ├── manifest.json             # Language catalog, BCP 47 tags, dir, raw/gz sizes, defaultLangs
+│   │   ├── trlit.json                # 77,429 corpus word transliterations (738 KB raw / 198 KB gz)
+│   │   └── <code>.json               # 40 flat JSON arrays indexed by word_id - 1 (lazy-loaded into IDB)
 │   ├── tajweed_data/                 # 6,200 HTML files across 114 surah folders (~3.52 MB, Quran.com tajweed scrape)
 │   ├── databases/                    # 17 legacy SQLite / DB Browser files (~70.03 MB)
 │   ├── datasets/                     # 31 raw/intermediate .AM, .csv, .xlsx, .xml, .js, .txt datasets (~85.08 MB)
@@ -77,6 +82,7 @@ Al-Furqan-Studio-new/
 │   ├── scripts/
 │   │   ├── build_maktaba_tafsir_data.py   # Builds data/maktaba/quran/ from external Maktaba Jibreel JSONL
 │   │   ├── build_maktaba_duas_data.py     # Builds data/maktaba/duas/duas.json from external Maktaba Jibreel JSONL
+│   │   ├── build_wbw_data.py              # Builds data/wbw/ (40 languages + trlit + manifest) from word_by_word_full.csv
 │   │   ├── makeitoffline.py               # Scrapes/localizes remote URLs for offline backup
 │   │   ├── tajweed_scrap.py               # Scrapes api.quran.com uthmani_tajweed into tajweed_data/
 │   │   └── db thing for index.php.php     # Legacy PHP DB helper script
@@ -93,6 +99,9 @@ Al-Furqan-Studio-new/
 ```
 
 ### Recent Git History
+- `438a8a2` — Add 40-language word-by-word translations and transliteration packs (`data/wbw/`, `build_wbw_data.py`, `wbw_langs` IDB v10, searchable picker modal, tooltip/image/games integration)
+- `e57cda1` — `chore(release): v1.0.34 [skip ci]`
+- `3fedda7` — docs: add future plan with dataset research and production roadmap
 - `fad4187` — Enhance Tafsir Hub typography, reading controls, reload persistence, sidebar M3 polish, and layout overflow fixes
 - `e25c9ec` — Include Maktaba tafsir chunks for GitHub Pages and redesign unified collapsible sidebar & smart bottom nav
 - `50a26a1` — Add du'a for acceptance (2:127) to README
@@ -148,9 +157,9 @@ Around lines `9172` and `14395–14632`, `launchExamSystemInIframe()` launches a
 ### PWA & Service Worker
 - `manifest.json`: `start_url: "./index.html"`, `display: "standalone"`, `theme_color: "#0d9488"`, 4 shortcuts (`#quran`, `#tafsir`, `#hifz`, `#search`).
 - `sw.js`:
-  - `CACHE_NAME = 'nur-ul-quran-cache-v24'`
+  - `CACHE_NAME = 'nur-ul-quran-cache-v34'`
   - Precaches: `./`, `./index.html`, `./favicon.png`, `./icon-192.png`, `./icon-512.png`, `./manifest.json`, `./info.csv`, `./pwa-register.js`
-  - **Crucial bypass rule:** Any request whose URL path contains `/data/maktaba/` is **skipped** by the Service Worker so Maktaba chunks are NOT double-stored (they are cached in IndexedDB `mj_quran` / `mj_duas`).
+  - **Crucial bypass rule:** Any request whose URL path contains `/data/maktaba/` or `/data/wbw/` is **skipped** by the Service Worker so Maktaba chunks and WBW language packs are NOT double-stored (they are cached in IndexedDB `mj_quran` / `mj_duas` / `wbw_langs`).
   - Navigation requests use network-first with `./index.html` offline fallback; other HTTP requests use cache-first + dynamic cache put.
 
 ---
@@ -162,7 +171,7 @@ Sidebar groups: *Study & Read*, *Practice & Track*, *Tools & Sync*.
 
 | Section ID | Nav Title | Purpose & Key Features |
 | :--- | :--- | :--- |
-| `quran` | Quran Viewer | Single-ayah & continuous-surah modes, 4 bundled `.AM` translations + parallel 4-translation mode + 25 Maktaba translations selectable, Latin transliteration, client-side Tajweed colors + legend/guide, trilingual word-by-word inspector (`en`/`ur`/`ps` + Find Root), 20 quick bookmarks strip, persistent audio bar + mobile mini bar, fullscreen 604-page Mushaf reader |
+| `quran` | Quran Viewer | Single-ayah & continuous-surah modes, 4 bundled `.AM` translations + parallel 4-translation mode + 25 Maktaba translations selectable, Latin transliteration, client-side Tajweed colors + legend/guide, **40-language word-by-word inspector & tooltip** (with corpus transliteration, searchable `#wbwLanguagesModal` picker, per-pack offline caching, RTL/LTR handling & Find Root), 20 quick bookmarks strip, persistent audio bar + mobile mini bar, fullscreen 604-page Mushaf reader |
 | `maktaba` | Tafsir Hub | Parallel viewer for **30 classical/modern tafsirs + 25 translations** across 6,348 ayah records (`data/maktaba/quran/`). Single-source mode, Compare mode, All-Tafsirs expanded mode, surah-wide full-text search with highlights, language filter bar, pinned sources, tafsir bookmarks, reading history, quote-to-personal-tafsir, print/share/copy, `⬇ Save Surah` offline caching, font size / line height / focused width controls |
 | `tafsir` | Personal Tafsir | Verse-by-verse notes with debounced auto-save, annotation tag chips (`#Tadabbur`, `#Fiqh`, `#Dua`, `#Grammar`, `#ActionItem`), Arabic quote prepend, searchable notebook + tag filter bar, export to `.docx` / `.md` / PDF |
 | `themes` | Thematic Linker | Hierarchical parent/child themes, duplicate guards, inline edit, linked-verse counts, 40 curated starter themes (`staticQuranicThemes`), interactive `vis.js` Theme Graph (`#theme-graph-view`), printable/PDF Theme Synthesis modal |
@@ -172,7 +181,7 @@ Sidebar groups: *Study & Read*, *Practice & Track*, *Tools & Sync*.
 | `recitation` | Recitation Log | Side-by-side Qari comparison (`Qari A` vs `Qari B`), one-click prefill into recitation logs, monthly & daily chart sections, direct jump links |
 | `goals` | My Goals | Interactive Khatam-ul-Quran planner (`3–365 days`, daily quota & Wird auto-advance) + **11 goal types**: `read_surah`, `listen_surah`, `read_quran`, `listen_quran`, `read_ayahs_daily`, `listen_ayahs_daily`, `memorize_surah`, `tafsir_juz`, `link_theme`, `recurring_surah_daily`, `recurring_surah_weekly` |
 | `reporting` | Reporting | Summary KPI cards, Hifz breakdown chart, Monthly & 7-day Daily activity bar charts, filters (type, Surah, quick period, timezone-safe date range, keyword), fullscreen report view |
-| `data` | Data Management | Offline `.AM` corpus importer/status pill, Maktaba Jibreel cache stats & clear button, full JSON Backup/Restore (overwrite or relational-safe Smart Merge), mobile display safe-area override (`Auto`/`+36px`/`+44px`/`0px`), app bundle export (zipped/unzipped) |
+| `data` | Data Management | Offline `.AM` corpus importer/status pill, **40-language Word-by-Word pack stats & manager (`#wbwStatsBadge`, `#manageWbwLangsBtn`)**, Maktaba Jibreel cache stats & clear button, full JSON Backup/Restore (overwrite or relational-safe Smart Merge), mobile display safe-area override (`Auto`/`+36px`/`+44px`/`0px`), app bundle export (zipped/unzipped) |
 
 ### Key Modals & Overlays
 - `#fullScreenReaderOverlay` — 604-page Taj Company Mushaf reader (Paged vs Continuous Scroll, 6 Arabic fonts, configurable lines/page, Tajweed, transliteration, audio source Arabic/EN/UR, auto-scroll, Surah/Juz/Theme index, spot bookmark)
@@ -181,7 +190,7 @@ Sidebar groups: *Study & Read*, *Practice & Track*, *Tools & Sync*.
 - `#connectSyncModal` — Multi-tier CRDT sync hub, room code, QR render/scan, BLE/Serial pairing, Base64 Sync Code copy/paste, activity log
 - `#commandPalette` — Quick jump & action palette (`Ctrl+K`)
 - `#tafsirQuickModal`, `#themeQuickModal`, `#recitationQuickModal`, `#hifzQuickModal` — In-context editors from any ayah
-- `#themeSynthesisModal`, `#themeAyahsModal`, `#rootOccurrencesModal`, `#goalDetailsModal`, `#ayahImageModal`, `#uxShortcutsModal`, `#appDialogModal`
+- `#themeSynthesisModal`, `#themeAyahsModal`, `#rootOccurrencesModal`, `#goalDetailsModal`, `#ayahImageModal`, `#wbwLanguagesModal`, `#uxShortcutsModal`, `#appDialogModal`
 
 ### Keyboard Shortcuts
 `Ctrl+K` (Command Palette) · `Alt+S` (Sync Hub) · `Alt+N` (Quick Tafsir Note) · `Alt+H` (Cycle Hifz Status) · `Alt+Left/Right` (Prev/Next Ayah) · `Alt+P` (Play/Pause Audio) · `Esc` (Close modal / exit fullscreen reader)
@@ -217,8 +226,8 @@ Sidebar groups: *Study & Read*, *Practice & Track*, *Tools & Sync*.
 
 ### IndexedDB
 - **Database Name:** `NurAlQuranStudioDBz` *(note the trailing `z`)*
-- **Version:** `9`
-- **Object Stores (14 total):**
+- **Version:** `10`
+- **Object Stores (15 total):**
 
 | Store Constant / Name | KeyPath | AutoIncrement | Indexes | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
@@ -236,11 +245,13 @@ Sidebar groups: *Study & Read*, *Practice & Track*, *Tools & Sync*.
 | `'goals'` *(literal name)* | `'id'` | Yes | `type`, `isComplete` | User study & Khatam goals *(CRDT synced)* |
 | `STORE_MJ_QURAN` (`mj_quran`) | `'id'` | No | `surah` (`'s'`) | Cached Maktaba Jibreel tafsir/translation JSON chunks (e.g., `'001_01'`) |
 | `STORE_MJ_DUAS` (`mj_duas`) | `'id'` | No | — | Cached `duas.json` collections (`adhkar` & `hisn`) |
+| `STORE_WBW_LANGS` (`wbw_langs`) | `'code'` | No | — | Cached columnar 40-language word-by-word arrays + `trlit` (`{ code, data[77429], version, bytes, updatedAt }`) |
 
 > Note: Both `exportData()`/`importData()` and `MultiTierSyncEngine` operate on the **8 user stores**: `tafsir`, `themes`, `theme_ayahs`, `roots`, `root_ayahs`, `recitations`, `hifz`, `goals`.
 
-### `localStorage` Keys (38 total)
+### `localStorage` Keys (40 total)
 - **Viewer / Layout / Theme / Prefs:** `lastActiveSection`, `lastViewedPosition`, `selectedTranslation`, `viewerTogglePrefs`, `viewerCustomFontSizeRem`, `sidebarCollapsedDesktop`, `safeAreaTopOverride`, `pashtoNoticeShown`, `lastUpdateCheck`
+- **Word-by-Word 40-Language Packs:** `wbwSelectedLangs`, `wbwManifestCache`
 - **Mushaf Fullscreen Reader:** `fsReaderSettingsEnhanced`, `fsReaderLastPosEnhanced`
 - **Tafsir & Duas:** `tafsirNotebookTagFilter`, `tafsirNotesFontSizeRem`, `duasCategoryFilter`, `duasSearchInput`
 - **Maktaba Jibreel Hub:** `mjLastPosition`, `mjSelectedSource`, `mjShowAll`, `mjSearchScope`, `mjLangFilter`, `mjCompareMode`, `mjCompareSource`, `mjTafsirFontSizeRem`, `mjTafsirLineHeight`, `mjReadingWidth`, `mjDuaFontSizeRem`, `mjPinnedSources`, `mjTafsirBookmarks`, `mjReadingHistory`, `mjDuasTab`, `mjDuasSection`, `mjHisnChapter`
@@ -396,6 +407,18 @@ Generated by `tools/scripts/build_maktaba_duas_data.py` (~925 KB, single JSON fi
 | Tanzil Metadata & Translations | `quran-data.xml`, `quran-data.js`, `ur.kanzuliman.txt` (`surah|ayah|text`), `ur.qadri.txt` (`surah|ayah|text`) | Standard Tanzil metadata & Kanzul Iman / Tahir-ul-Qadri Urdu translations |
 | Linguistic Morphology | `quranic-corpus-morphology-0.4.txt` (6.02 MB) | Quranic Arabic Corpus v0.4 morphology file |
 
+### 7.6 40-Language Word-by-Word Packs (`data/wbw/`)
+Generated by `tools/scripts/build_wbw_data.py` from root source CSV **`word_by_word_full.csv`** (52.37 MB, 77,429 rows × 46 columns, RFC-4180 parsed to preserve embedded commas and quotes such as `ru_meaning` and `bn_meaning`):
+- Verified **0 diffs** against `word2.AM` (`word_id`, `surah`, `ayah`, `word_position`, contiguous `1..77429`) and `data5 new.AM` (`quran_text`, `ur_meaning`, `en_meaning`, `pashto_text`).
+- **42 files total** (**56.54 MB raw / ~12.47 MB gzipped**, largest single file ~2.80 MB):
+  - `manifest.json` — `version`, `generatedAt`, `wordCount` (`77429`), `defaultLangs` (`["en","ur","ps"]`), `translit`, `totalBytes`, `totalGzBytes`, and 40 language descriptors (`code`, `lang`, `label`, `nativeLabel`, `dir`, `file`, `bytes`, `gzBytes`, `default`, `popular`).
+  - `trlit.json` — 77,429 corpus word-by-word transliterations (`738 KB` raw / `198 KB` gz).
+  - **40 language files (`<code>.json`)** — flat JSON arrays of 77,429 UTF-8 strings indexed directly by `word_id - 1` (O(1) lookup, 0 empty entries):
+    - **Default (3):** `en` (English), `ur` (Urdu, RTL), `ps` (Pashto, RTL)
+    - **Popular (9):** `ps-bannu` (Pashto Bannu, RTL), `id`, `bn`, `tr`, `hi`, `fa` (RTL), `ms`, `fr`, `es`
+    - **Additional (28):** `de`, `ru`, `zh`, `pt`, `ja`, `ko`, `it`, `nl`, `ta`, `ml`, `pa`, `sd` (RTL), `ku` (RTL), `bs`, `uz`, `az`, `kk`, `sw`, `ha`, `so`, `sq`, `pl`, `sv`, `th`, `vi`, `tl`, `uk`, `am`
+- Integrated in `index.html` across: Word-by-Word Inspector (`#word-translation-area` + `#wbwLanguagesModal`), Continuous hover tooltip (`#word-tooltip`, up to 6 langs), Ayah Image Generator (`#ayahImageModal` searchable 40-language table), Quranic Games (`Word Whiz` & `Flashcards`), and Data Management (`#wbwStatsBadge`).
+
 ---
 
 ## 8. Connected Databases — Full Schemas
@@ -472,12 +495,10 @@ and the three download artifacts described in `docs/DOWNLOAD_AND_INSTALL.md`:
      woff2 files into `.cache_libs/gfonts/`
    - Rewrites CDN URLs and Google Fonts links in a copied `index.html` to local `libs/*.js`, `fonts/*`, and
      `fonts/google-fonts.css`
-   - Copies the 6 root `.AM` files, `info.csv`, `manifest.json`, `sw.js`, `pwa-register.js`, PNG icons, **and
-     the entire `data/maktaba/` pack (671 chunks + duas.json)** into
+   - Copies the 6 root `.AM` files, `info.csv`, `manifest.json`, `sw.js`, `pwa-register.js`, PNG icons, **the entire `data/maktaba/` pack (671 chunks + duas.json)**, **and the full `data/wbw/` pack (42 files: manifest + transliteration + 40 languages)** into
      `builds/android/app/src/bundled/assets/` (the `bundled` flavor source set only) and/or
      `builds/electron/app/`
-   - Verifies that every required file and all Maktaba chunk references in `manifest.json` exist in the
-     destination, aborting the build otherwise
+   - Verifies that every required file, all Maktaba chunk references in `manifest.json`, and all WBW files referenced in `data/wbw/manifest.json` exist in the destination, aborting the build otherwise
    - Updates `ic_launcher.png` (Android) and `icon.png` (Electron). Note: the PNG icons in the repo root must
      be **real PNGs** - AAPT2 rejects a JPEG file with a `.png` extension.
 2. **Android APK (`builds/android/`) - one Gradle project, two product flavors:**
@@ -516,6 +537,7 @@ and the three download artifacts described in `docs/DOWNLOAD_AND_INSTALL.md`:
 - **Arabic Search Normalization (`normalizeArabicForSearch`, L8077):** Strips diacritics/tatweel and unifies alef/ya/taa-marbuta forms for diacritic-insensitive matching across viewer, root analyzer, and 7-scope search.
 - **Word-to-Metadata Alignment (`alignWordsToMetadata`, L8151):** Aligns Arabic tokens in rendered ayahs (including Tajweed `<span>` tags) with 0-indexed `word_metadata` (`word2.AM`) and `word_translations` (`data5 new.AM`).
 - **Maktaba Chunk Loader:** Fetches `data/maktaba/quran/manifest.json` once, resolves `(surah, ayah)` → chunk ID (`001_01` etc.), checks in-memory LRU cache (`MJ_MEMORY_LIMIT = 14`), then IndexedDB `mj_quran`, then `fetch()`.
+- **WBW Columnar Lazy Loader (`initWbwEngine`, `ensureWbwPack`, `getWbwWordMeaningSync`, `getWbwTranslitSync`):** Loads `data/wbw/manifest.json`, checks IndexedDB `wbw_langs` key cache (`getAllKeys()`), hydrates `trlit` + `wbwSelectedLangs` lazily in idle time with in-flight deduplication and `AbortSignal.timeout`, keeps loaded arrays in `wbwMemoryCache` (`Map`) for O(1) `arr[wordId - 1]` lookups, escapes all strings with `escapeHtml()`, and falls back to legacy `word_translations` (`en`/`ur`/`ps`) when offline before caching.
 - **Hifz SRS (`calculateNextReview`, L11649):** Computes `nextReviewDate` from review count & status so the Review Due queue surfaces verses automatically.
 - **Khatam Planner (`getAbsoluteAyahIndex` / `getSurahAyahFromAbsoluteIndex`, L15062–L15122):** Maps `(surah, ayah)` ↔ absolute ayah index `1..6236` using `surahAyahCounts` (verified length 115, index 1–114 sum = **6,236**, Surah 95 = **8**).
 - **Backup & Smart Merge (`exportData`, `importData`, `mergeDataFromFile`):** Exports/imports all 8 user stores as JSON; Smart Merge deduplicates themes, sub-themes, links, roots, logs, and goals non-destructively.
@@ -527,10 +549,10 @@ and the three download artifacts described in `docs/DOWNLOAD_AND_INSTALL.md`:
 
 1. **`data/maktaba/quran/chunks/` IS committed to Git (671 files, ~403 MB):**
    - `README.md` and `docs/manuals/MAKTABA_TAFSIR_HUB.md` still state that `chunks/` is git-ignored, but `.gitignore` does **not** ignore it, and commit `e25c9ec` committed all 671 chunk files for GitHub Pages. *(Remember: if committing/pushing large files >100 MB, handle carefully — e.g., commit locally and let user push via GitHub Desktop if needed.)*
-2. **Service Worker Version Label Mismatch:**
-   - `sw.js` defines `CACHE_NAME = 'nur-ul-quran-cache-v24'`, while `pwa-register.js` registers `'./sw.js?v23'`, and `README.md` references both `v23` and `v24`. Bump both consistently when releasing cache updates.
+2. **Service Worker Version Sync:**
+   - Both `sw.js` (`CACHE_NAME = 'nur-ul-quran-cache-v34'`) and `pwa-register.js` (`'./sw.js?v34'`) are currently synced via `builds/build-scripts/stamp-release.js`. Always keep both bumped together on manual cache changes.
 3. **Native Builds Bundle the Full Offline Dataset (`prepare-app.js`):**
-   - Both the Android APK and Electron EXE now include `data/maktaba/` (quran manifest + 671 chunks + `duas/duas.json`), the 6 root `.AM` files, `info.csv`, `manifest.json`, local libraries, onlinewebfonts, and locally bundled Google Fonts. `prepare-app.js` verifies every required file/chunk exists and fails the build if anything is missing.
+   - Both the Android APK and Electron EXE now include `data/maktaba/` (quran manifest + 671 chunks + `duas/duas.json`), `data/wbw/` (manifest + transliteration + 40 language packs, 42 files), the 6 root `.AM` files, `info.csv`, `manifest.json`, local libraries, onlinewebfonts, and locally bundled Google Fonts. `prepare-app.js` verifies every required file/chunk/pack exists and fails the build if anything is missing.
 4. **Bengali Corpus Encoding Artifact (`dataBNG.AM`):**
    - Line 2 (`Al-Fatihah 1:2`) contains mojibake (`তাâ€™আলার` instead of `তা'আলার`); check similarly in `holy_quran_dataset.csv`.
 5. **Sindhi Tarjuma Language Tag (`t2757`):**
@@ -542,7 +564,9 @@ and the three download artifacts described in `docs/DOWNLOAD_AND_INSTALL.md`:
 8. **Single-File Maintenance Considerations:**
    - Always syntax-check the inline JS of `index.html` after editing (`node --check` on extracted `<script>` body).
    - Keep `DB_VERSION` upgrades additive (`if (oldVersion < N)`) so users do not lose IndexedDB study data.
-   - Keep `/data/maktaba/` excluded from `sw.js` Cache Storage to avoid duplicating ~403 MB on client devices.
+   - Keep `/data/maktaba/` and `/data/wbw/` excluded from `sw.js` Cache Storage to avoid duplicating ~403 MB (Maktaba) + ~57 MB (WBW) on client devices.
+9. **Large Source CSV (`word_by_word_full.csv`, 52.37 MB):**
+   - Committed locally in `438a8a2` (~110 MB total uncompressed with `data/wbw/`). Triggers GitHub's >50 MB warning (under the 100 MB per-file limit); push large commits via GitHub Desktop so upload progress can be tracked.
 
 ---
 
@@ -557,6 +581,9 @@ python -m http.server 8080
 python tools/scripts/build_maktaba_tafsir_data.py
 python tools/scripts/build_maktaba_tafsir_data.py --max-chars 300000
 python tools/scripts/build_maktaba_duas_data.py
+
+# Regenerate 40-language word-by-word packs from word_by_word_full.csv
+python tools/scripts/build_wbw_data.py
 
 # Prepare offline assets for native wrappers
 node builds/build-scripts/prepare-app.js android
@@ -573,7 +600,7 @@ mysql -u root -proot -D nur_ul_quran_studio_db -e "SHOW TABLES;"
 
 When attaching this file alongside code edits:
 1. Remember the **active app is 100% client-side inside `index.html`** — do not introduce PHP/MySQL dependencies unless explicitly asked to work on `archive/php-versions/`.
-2. Respect the **IndexedDB schema** (`NurAlQuranStudioDBz`, v9, 14 stores) and **CRDT enrichment** (`enrichRecordWithCRDT`) for any mutation to the 8 synced user stores.
-3. Preserve **all 3 themes** (Serene Mosque light, Manuscript warm, Holo Dark), RTL/LTR handling (`dir="rtl"` for Arabic/Urdu/Pashto), and **mobile safe-area / bottom-nav** layouts.
+2. Respect the **IndexedDB schema** (`NurAlQuranStudioDBz`, v10, 15 stores including `wbw_langs`) and **CRDT enrichment** (`enrichRecordWithCRDT`) for any mutation to the 8 synced user stores.
+3. Preserve **all 3 themes** (Serene Mosque light, Manuscript warm, Holo Dark), RTL/LTR handling (`dir="rtl"` for Arabic/Urdu/Pashto/Persian/Kurdish/Sindhi), and **mobile safe-area / bottom-nav** layouts.
 4. When changing `index.html`, remember **not** to break `prepare-app.js` URL replacement rules if touching CDN `<script src>` URLs or onlinewebfonts URLs.
 5. Bump both `sw.js` `CACHE_NAME` and `pwa-register.js` query string together when shipping offline shell changes.

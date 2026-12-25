@@ -163,8 +163,6 @@
         :root {
             --color-bg-primary: #f1f5f3;
             --color-bg-secondary: #ffffff;
-            --color-bg-Secondary-rgb: 255, 255, 255;
-            --color-bg-secondary-rgb: 255, 255, 255;
             --color-bg-secondary-rgb: 255, 255, 255;
             --color-surface-elevated: #ffffff;
             --color-surface-muted: #f8faf9;
@@ -6115,73 +6113,169 @@
             font-weight: 600;
         }
 
-        /* Mobile-first React-Native-like Material 3 Polish */
+        /* ==========================================================================
+           GOOGLE MATERIAL 3 ADAPTIVE LAYOUT SYSTEM (MOBILE <=640px + TABLET 641-1024px)
+           ========================================================================== */
         @media (max-width: 1024px) {
-            /* Prevent iOS Safari zoom on input focus */
+            /* Zero horizontal overflow guarantee across all mobile & tablet screens */
+            html,
+            body,
+            .container,
+            .main-content,
+            .section {
+                max-width: 100vw;
+                overflow-x: clip;
+            }
+
+            /* Prevent iOS Safari zoom on text inputs ONLY (never blow up compact <select> dropdowns!) */
             input[type="text"],
             input[type="number"],
             input[type="date"],
             input[type="search"],
-            select,
             textarea {
-                font-size: max(16px, 0.95rem);
+                font-size: 16px;
             }
 
-            /* Material 3 Active Pill Indicator in Bottom Navigation */
+            /* Authentic Google Material 3 Modal Navigation Drawer (.sidebar) */
             .sidebar {
-                backdrop-filter: saturate(180%) blur(18px);
-                -webkit-backdrop-filter: saturate(180%) blur(18px);
-                background-color: rgba(var(--color-bg-secondary-rgb, 255, 255, 255), 0.94) !important;
-                border-top: 1px solid var(--color-border);
-                box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.10);
+                background-color: var(--color-bg-secondary) !important;
+                border-top: none !important;
+                border-right: 1px solid var(--color-border) !important;
+                box-shadow: 0 16px 48px rgba(15, 23, 42, 0.26) !important;
+                padding: calc(16px + var(--safe-top)) 14px calc(24px + var(--safe-bottom)) 14px !important;
             }
             body.theme-holo .sidebar {
-                background-color: rgba(15, 23, 42, 0.94) !important;
+                background-color: #0f172a !important;
+                border-right-color: rgba(148, 163, 184, 0.22) !important;
             }
             body.theme-manuscript .sidebar {
-                background-color: rgba(254, 252, 246, 0.95) !important;
+                background-color: #fefcf6 !important;
             }
             .sidebar nav {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
                 scrollbar-width: none;
             }
             .sidebar nav::-webkit-scrollbar {
                 display: none;
             }
             .sidebar nav a {
-                min-width: 68px;
-                min-height: 54px;
-                padding: 6px 10px 5px;
-                border-radius: 14px;
+                width: 100%;
+                min-width: 0;
+                min-height: 48px;
+                padding: 10px 16px;
+                border-radius: 999px;
+                font-size: 0.92rem;
+                font-weight: 600;
+                gap: 12px;
                 transition: transform 0.14s var(--m3-spring), color 0.16s ease, background-color 0.16s ease;
             }
-            .sidebar nav a .nav-icon {
-                border-radius: 999px;
-                padding: 4px 12px;
-                transition: background-color 0.2s var(--m3-spring), transform 0.18s var(--m3-spring);
+            .sidebar nav a:active {
+                transform: scale(0.98);
             }
             .sidebar nav a.active {
-                background: transparent !important;
+                background: rgba(13, 148, 136, 0.14) !important;
                 color: var(--color-accent-dark) !important;
-                font-weight: 800;
+                font-weight: 700;
             }
             body.theme-holo .sidebar nav a.active {
-                color: #22d3ee !important;
+                background: rgba(34, 211, 238, 0.18) !important;
+                color: #67e8f9 !important;
             }
-            .sidebar nav a.active .nav-icon {
-                background: rgba(13, 148, 136, 0.16);
-                color: var(--color-accent-dark);
-                transform: translateY(-1px);
-            }
-            body.theme-holo .sidebar nav a.active .nav-icon {
-                background: rgba(6, 182, 212, 0.22);
-                color: #67e8f9;
-            }
-            body.theme-manuscript .sidebar nav a.active .nav-icon {
-                background: rgba(217, 119, 6, 0.18);
-                color: #92400e;
+            body.theme-manuscript .sidebar nav a.active {
+                background: rgba(217, 119, 6, 0.16) !important;
+                color: #92400e !important;
             }
 
-            /* Crisp cards & touch targets */
+            /* Authentic Google Material 3 Navigation Bar (.mobile-bottom-nav + .mobile-tab-btn) */
+            .mobile-bottom-nav {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-around;
+                height: calc(var(--bottom-nav-height, 64px) + var(--safe-bottom, 0px));
+                padding: 4px max(8px, var(--safe-right)) calc(4px + var(--safe-bottom, 0px)) max(8px, var(--safe-left));
+                background-color: rgba(var(--color-bg-secondary-rgb, 255, 255, 255), 0.95) !important;
+                backdrop-filter: saturate(180%) blur(18px);
+                -webkit-backdrop-filter: saturate(180%) blur(18px);
+                border-top: 1px solid var(--color-border);
+                box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+            }
+            body.theme-holo .mobile-bottom-nav {
+                background-color: rgba(15, 23, 42, 0.95) !important;
+                border-top-color: rgba(148, 163, 184, 0.2);
+                box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+            }
+            body.theme-manuscript .mobile-bottom-nav {
+                background-color: rgba(254, 252, 246, 0.96) !important;
+            }
+            .mobile-tab-btn {
+                flex: 1 1 0;
+                min-width: 0;
+                max-width: 116px;
+                min-height: 52px;
+                padding: 4px 2px;
+                border-radius: 14px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                font-size: 0.72rem;
+                font-weight: 600;
+                color: var(--color-text-secondary);
+                transition: transform 0.14s var(--m3-spring), color 0.16s ease;
+            }
+            .mobile-tab-btn .tab-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 52px;
+                height: 28px;
+                border-radius: 999px;
+                font-size: 1.15rem;
+                line-height: 1;
+                transition: background-color 0.2s var(--m3-spring), transform 0.18s var(--m3-spring);
+            }
+            .mobile-tab-btn.active {
+                color: var(--color-accent-dark) !important;
+                font-weight: 700;
+            }
+            .mobile-tab-btn.active .tab-icon {
+                background-color: rgba(13, 148, 136, 0.16) !important;
+                color: var(--color-accent-dark) !important;
+                transform: scale(1.03);
+            }
+            body.theme-holo .mobile-tab-btn.active {
+                color: #67e8f9 !important;
+            }
+            body.theme-holo .mobile-tab-btn.active .tab-icon {
+                background-color: rgba(34, 211, 238, 0.22) !important;
+                color: #67e8f9 !important;
+            }
+            body.theme-manuscript .mobile-tab-btn.active {
+                color: #92400e !important;
+            }
+            body.theme-manuscript .mobile-tab-btn.active .tab-icon {
+                background-color: rgba(217, 119, 6, 0.18) !important;
+                color: #92400e !important;
+            }
+
+            /* Crisp cards, single-row bookmarks rail & tactile buttons */
+            .bookmarks-strip {
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding: 4px 2px 6px !important;
+                gap: 6px;
+            }
+            .bookmarks-strip::-webkit-scrollbar {
+                display: none;
+            }
+            .bookmarks-strip > * {
+                flex-shrink: 0;
+            }
             .compact-pill-btn {
                 min-height: 36px;
                 border-radius: var(--m3-radius-pill);
@@ -6190,10 +6284,261 @@
             .compact-pill-btn:active {
                 transform: scale(0.95);
             }
+
+            /* Consistent Material 3 Modal Close Button */
+            .modal .close-button {
+                width: 36px;
+                height: 36px;
+                min-height: 36px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                background: var(--color-surface-muted);
+                border: 1px solid var(--color-border);
+                color: var(--color-text-primary);
+                font-size: 1.2rem;
+                line-height: 1;
+                top: 14px;
+                right: 14px;
+                z-index: 10;
+            }
         }
 
-        /* React-Native / Material 3 Bottom Sheet presentation for modals on mobile */
+        /* ==========================================================================
+           TABLET ADAPTIVE MATERIAL 3 LAYOUT (641px – 1024px: iPad & Android Tablets)
+           ========================================================================== */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            :root {
+                --bottom-nav-height: 66px;
+            }
+            .main-content {
+                max-width: 960px;
+                margin: 0 auto;
+                width: 100%;
+                padding: 16px 24px calc(var(--bottom-nav-height) + 36px + var(--safe-bottom)) !important;
+            }
+            header.app-header {
+                height: calc(60px + var(--safe-top));
+                padding: var(--safe-top) max(20px, var(--safe-right)) 0 max(20px, var(--safe-left));
+            }
+            #theme-switcher {
+                font-size: 0.84rem !important;
+                min-height: 40px;
+                padding: 4px 12px;
+                border-radius: 12px;
+            }
+            .mobile-bottom-nav {
+                justify-content: center !important;
+                gap: 16px;
+            }
+            .quran-controls-grid {
+                display: grid !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+                width: 100%;
+            }
+            .quran-controls-grid select {
+                font-size: 0.86rem !important;
+                min-height: 40px;
+                padding: 6px 10px;
+                border-radius: 11px;
+                width: 100%;
+            }
+            .quran-subtoolbar {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 12px;
+            }
+            /* Tablet Audio Bar: clean 4-column select row */
+            .quran-audio-bar {
+                padding: 12px 16px !important;
+                border-radius: 18px !important;
+                gap: 10px !important;
+            }
+            .quran-audio-bar > .flex-group:first-child {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .quran-audio-bar > .flex-group:nth-of-type(2) {
+                width: 100%;
+                display: grid !important;
+                grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 0.85fr) minmax(0, 1fr) !important;
+                gap: 8px !important;
+            }
+            .quran-audio-bar select {
+                width: 100% !important;
+                min-width: 0 !important;
+                font-size: 0.82rem !important;
+                min-height: 38px;
+                padding: 4px 8px;
+                border-radius: 10px;
+            }
+            /* Multi-column Tablet Bento Grids (never waste tablet width on 1-column lists) */
+            #reportingContent,
+            .data-bento-grid,
+            .themes-workspace-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 14px !important;
+            }
+            .data-clear-danger-card {
+                grid-column: 1 / -1;
+            }
+            /* Tablet Material 3 Centered Elevated Dialogs */
+            .modal {
+                align-items: center !important;
+                justify-content: center !important;
+                padding: 24px !important;
+            }
+            .modal .modal-content {
+                width: min(680px, 92vw) !important;
+                max-width: 760px !important;
+                border-radius: 24px !important;
+                padding: 24px !important;
+                max-height: 86dvh !important;
+                box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24) !important;
+            }
+            .surah-progress-strip {
+                padding: 10px 16px;
+                border-radius: 16px;
+            }
+        }
+
+        /* ==========================================================================
+           MOBILE PHONE MATERIAL 3 / REACT NATIVE LAYOUT (<= 640px)
+           ========================================================================== */
         @media (max-width: 640px) {
+            :root {
+                --bottom-nav-height: 60px;
+            }
+            header.app-header {
+                height: calc(52px + var(--safe-top));
+                padding: var(--safe-top) max(10px, var(--safe-right)) 0 max(10px, var(--safe-left));
+                gap: 6px;
+            }
+            #theme-switcher {
+                font-size: 0.78rem !important;
+                min-height: 38px;
+                height: 38px;
+                padding: 2px 8px;
+                max-width: 106px;
+                border-radius: 11px;
+            }
+            .main-content {
+                padding: 10px 12px calc(var(--bottom-nav-height) + 32px + var(--safe-bottom)) !important;
+            }
+
+            /* Compact 2x2 Quran controls grid with zero clipped select text */
+            .quran-toolbar-card {
+                padding: 10px 12px !important;
+                gap: 8px !important;
+                margin-bottom: 8px !important;
+                border-radius: 16px !important;
+            }
+            .quran-controls-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px 8px !important;
+                width: 100%;
+                min-width: 0;
+            }
+            .quran-controls-grid select {
+                width: 100% !important;
+                min-width: 0 !important;
+                font-size: 0.82rem !important;
+                min-height: 38px !important;
+                padding: 4px 8px !important;
+                border-radius: 10px !important;
+            }
+
+            /* Fixed Mobile Audio Bar: clean 2x2 grid for all 4 selects + slim seek row */
+            .quran-audio-bar {
+                padding: 10px 12px !important;
+                gap: 8px !important;
+                margin-bottom: 8px !important;
+                border-radius: 16px !important;
+            }
+            .quran-audio-bar > .flex-group:first-child {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                flex-wrap: nowrap !important;
+                gap: 6px;
+            }
+            .quran-audio-bar > .flex-group:first-child button {
+                flex-shrink: 0;
+                min-height: 36px;
+                padding: 4px 10px;
+                font-size: 0.78rem;
+            }
+            .quran-audio-bar > .flex-group:nth-of-type(2) {
+                width: 100%;
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }
+            .quran-audio-bar select,
+            #mainQariSelect,
+            #mainAudioRepeatSelect,
+            #mainAudioSpeedSelect,
+            #mainAudioSleepTimerSelect {
+                width: 100% !important;
+                min-width: 0 !important;
+                min-height: 36px !important;
+                padding: 4px 8px !important;
+                border-radius: 10px !important;
+                font-size: 0.78rem !important;
+            }
+            .audio-seek-row {
+                margin-top: 2px;
+                padding-top: 6px;
+                gap: 8px;
+            }
+
+            /* Compact 1-to-2 line Surah Progress Strip on mobile */
+            .surah-progress-strip {
+                padding: 8px 10px !important;
+                gap: 6px 8px !important;
+                margin-bottom: 8px !important;
+                border-radius: 14px !important;
+            }
+            .surah-progress-meta {
+                gap: 5px;
+            }
+            .surah-meta-pill {
+                font-size: 0.7rem;
+                padding: 2px 7px;
+            }
+            #jumpDailyAyahBtn {
+                min-height: 30px;
+                padding: 3px 9px;
+                font-size: 0.74rem;
+            }
+
+            /* Unobstructed Mobile Reading Card */
+            .ayah {
+                padding: 14px 13px !important;
+                border-radius: 16px !important;
+            }
+            .ayah .arabic-text {
+                line-height: 2.25;
+            }
+
+            /* Word Inspector Mobile Sheet: clean 2-col breakdown */
+            #word-translation-area .word-breakdown-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .word-sheet-close-btn {
+                width: 38px !important;
+                height: 38px !important;
+                min-height: 38px !important;
+            }
+
+            /* True Material 3 Bottom Sheet presentation for modals on mobile */
             .modal {
                 align-items: flex-end !important;
                 padding: 0 !important;
@@ -6204,7 +6549,10 @@
                 margin: 0 !important;
                 border-radius: 24px 24px 0 0 !important;
                 max-height: 90dvh !important;
-                padding: 16px 16px calc(18px + var(--safe-bottom, 0px)) 16px !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                overscroll-behavior: contain;
+                padding: 14px 16px calc(20px + var(--safe-bottom, 0px)) 16px !important;
                 box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.28) !important;
                 animation: m3BottomSheetUp 0.24s var(--m3-spring);
             }
@@ -6212,30 +6560,347 @@
                 content: '';
                 display: block;
                 flex-shrink: 0;
-                width: 40px;
+                width: 38px;
                 height: 4px;
                 border-radius: 999px;
                 background: var(--color-border);
-                margin: 0 auto 12px;
+                margin: 0 auto 14px;
                 opacity: 0.9;
             }
             @keyframes m3BottomSheetUp {
                 from { transform: translateY(36px); opacity: 0.85; }
                 to { transform: translateY(0); opacity: 1; }
             }
-            .app-header {
-                padding-left: max(10px, var(--safe-left, 0px));
-                padding-right: max(10px, var(--safe-right, 0px));
-            }
-            .quran-toolbar-card,
-            .quran-audio-bar,
             .viewer-toggles-bar,
             .hifz-summary-banner,
             .qari-compare-card {
                 border-radius: 16px;
             }
+            .mobile-tab-btn {
+                min-height: 48px;
+                font-size: 0.67rem;
+                gap: 2px;
+            }
+            .mobile-tab-btn .tab-icon {
+                min-width: 46px;
+                height: 26px;
+                font-size: 1.08rem;
+            }
+            /* Prevent Back-to-Top button from overlapping Mini Audio Bar */
+            body:has(.mini-audio-bar.visible) .mobile-back-to-top-btn,
+            body.mini-audio-active .mobile-back-to-top-btn {
+                bottom: calc(var(--bottom-nav-height, 60px) + var(--safe-bottom, 0px) + 74px);
+            }
         }
 
+
+        /* ==========================================================================
+           ADDITIVE V35 POLISH: MOBILE-FIRST NATIVE UX, HIFZ CARDS, AUDIO SEEK,
+           SURAH PROGRESS STRIP, SEARCH CHIPS, TASBIH RING & BACK-TO-TOP
+           ========================================================================== */
+        .hifz-ayah-card {
+            background: var(--color-surface-elevated, var(--color-bg-secondary));
+            border: 1px solid var(--color-border);
+            border-left: 4px solid var(--color-accent);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .hifz-ayah-card:hover {
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+            border-color: var(--color-accent);
+        }
+        .hifz-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--color-border);
+            font-size: 0.9rem;
+            color: var(--color-text-primary);
+        }
+        .hifz-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            background: rgba(13, 148, 136, 0.14);
+            color: var(--color-accent-dark);
+            border: 1px solid rgba(13, 148, 136, 0.3);
+        }
+        body.theme-holo .hifz-status-badge {
+            background: rgba(45, 212, 191, 0.16);
+            color: #5eead4;
+            border-color: rgba(45, 212, 191, 0.35);
+        }
+        .hifz-ayah-card .hifz-arabic-preview {
+            font-family: var(--font-arabic, 'Scheherazade New', serif);
+            font-size: 1.55rem;
+            line-height: 2.15;
+            text-align: right;
+            color: var(--color-text-primary);
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: var(--color-surface-muted);
+            border-radius: 10px;
+        }
+
+        /* Interactive Audio Seek Progress Row */
+        .audio-seek-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--color-border);
+        }
+        .audio-seek-range {
+            flex: 1;
+            min-width: 120px;
+            height: 6px;
+            accent-color: var(--color-accent);
+            cursor: pointer;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+        }
+        .audio-time-label {
+            font-size: 0.74rem;
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: var(--color-text-secondary);
+            white-space: nowrap;
+            min-width: 74px;
+            text-align: right;
+        }
+
+        /* Compact Surah Progress & Daily Ayah Ribbon */
+        .surah-progress-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            padding: 9px 14px;
+            margin-bottom: 10px;
+            background: var(--color-surface-elevated, var(--color-bg-secondary));
+            border: 1px solid var(--color-border);
+            border-radius: 14px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+        .surah-progress-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+        }
+        .surah-meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            background: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-primary);
+        }
+        .surah-progress-track-wrap {
+            flex: 1;
+            min-width: 120px;
+            max-width: 280px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .surah-progress-track {
+            flex: 1;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--color-surface-muted);
+            border: 1px solid var(--color-border);
+            overflow: hidden;
+        }
+        .surah-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--color-accent) 0%, #14b8a6 100%);
+            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .surah-progress-pct {
+            font-size: 0.74rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--color-accent-dark);
+            min-width: 34px;
+            text-align: right;
+        }
+        body.theme-holo .surah-progress-pct {
+            color: #5eead4;
+        }
+
+        /* Search History Chips */
+        .search-history-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            margin-bottom: 6px;
+        }
+        .search-history-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface-muted);
+            color: var(--color-text-primary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .search-history-chip:hover {
+            border-color: var(--color-accent);
+            background: rgba(13, 148, 136, 0.1);
+        }
+
+        /* Enhanced Digital Tasbih Custom Controls & Ring */
+        .tasbih-orb-ring-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px 0;
+        }
+        .tasbih-progress-svg {
+            position: absolute;
+            width: 176px;
+            height: 176px;
+            transform: rotate(-90deg);
+            pointer-events: none;
+        }
+        .tasbih-ring-bg {
+            fill: none;
+            stroke: var(--color-border);
+            stroke-width: 6;
+            opacity: 0.55;
+        }
+        .tasbih-ring-fg {
+            fill: none;
+            stroke: var(--color-accent);
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-dasharray: 515.22;
+            stroke-dashoffset: 515.22;
+            transition: stroke-dashoffset 0.2s ease;
+        }
+        .tasbih-custom-bar {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--color-border);
+        }
+        .tasbih-custom-bar input {
+            margin: 0;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            min-height: 36px;
+            border-radius: 10px;
+        }
+
+        /* Floating Back-to-Top Button (never blocks right-side Word Inspector or open sheets) */
+        .mobile-back-to-top-btn {
+            position: fixed;
+            right: 14px;
+            bottom: calc(var(--bottom-nav-height, 64px) + var(--safe-bottom, 0px) + 16px);
+            z-index: 820;
+            width: 40px;
+            height: 40px;
+            min-height: 40px;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: rgba(13, 148, 136, 0.9);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(13, 148, 136, 0.28);
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(14px) scale(0.9);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background-color 0.15s ease;
+            padding: 0;
+        }
+        .mobile-back-to-top-btn.visible {
+            opacity: 0.92;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+        .mobile-back-to-top-btn:hover {
+            opacity: 1;
+            background: var(--color-accent-dark);
+        }
+        .mobile-back-to-top-btn:active {
+            transform: scale(0.92);
+        }
+        body.sidebar-open .mobile-back-to-top-btn,
+        body.word-sheet-open .mobile-back-to-top-btn,
+        body.fs-reader-active .mobile-back-to-top-btn {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        @media (min-width: 1025px) {
+            .mobile-back-to-top-btn {
+                left: calc(var(--sidebar-width, 252px) + 18px);
+                right: auto;
+                bottom: 22px;
+            }
+        }
+
+        /* Native React-Native / Material 3 Tactile Polish & Contrast Hardening */
+        button:focus-visible,
+        select:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+        .compact-pill-btn:active,
+        .mobile-tab-btn:active,
+        .bookmark-chip:active {
+            transform: scale(0.96);
+        }
     </style>
 </head>
 
@@ -6442,6 +7107,10 @@
                             <option value="60">⏱ 60 min</option>
                         </select>
                     </div>
+                    <div class="audio-seek-row" id="mainAudioSeekRow" aria-label="Audio Playback Progress">
+                        <input type="range" id="mainAudioSeekRange" class="audio-seek-range" min="0" max="100" value="0" step="0.1" aria-label="Seek Audio Position" disabled>
+                        <span id="mainAudioTimeLabel" class="audio-time-label">0:00 / 0:00</span>
+                    </div>
                 </div>
 
                 <!-- Study Display Toggles -->
@@ -6469,6 +7138,24 @@
                 </div>
 
                 <!-- Saved Bookmarks Strip -->
+                <!-- Compact Surah Progress & Ayah of the Day Ribbon -->
+                <div class="surah-progress-strip" id="surahProgressStrip" aria-label="Surah Reading Progress">
+                    <div class="surah-progress-meta">
+                        <span id="surahRevTypePill" class="surah-meta-pill">🕋 Meccan</span>
+                        <span id="surahAyahCountPill" class="surah-meta-pill">Ayah 1 / 7</span>
+                        <span id="surahJuzPill" class="surah-meta-pill">Juz 1</span>
+                    </div>
+                    <div class="surah-progress-track-wrap">
+                        <div class="surah-progress-track" role="progressbar" aria-label="Surah Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14" id="surahProgressBarRole">
+                            <div class="surah-progress-fill" id="surahProgressFill" style="width:14%;"></div>
+                        </div>
+                        <span class="surah-progress-pct" id="surahProgressPct">14%</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <button type="button" id="jumpDailyAyahBtn" class="compact-pill-btn btn-secondary" title="Jump to Today's Curated Ayah of the Day">✨ Daily Ayah</button>
+                    </div>
+                </div>
+
                 <div class="bookmarks-strip" id="bookmarksStripContainer" aria-label="Saved Bookmarks"></div>
 
                 <div class="quran-workspace-grid">
@@ -7069,9 +7756,10 @@
                 <div class="search-form mb-20">
                     <div class="flex-group responsive-stack mb-10">
                         <label for="search-input" class="sr-only">Search Term</label>
-                        <input type="text" id="search-input" placeholder="Enter Arabic or translation search term..." style="margin:0;">
+                        <input type="text" id="search-input" placeholder="Enter Arabic or translation search term (press Enter)..." style="margin:0;">
                         <button type="button" id="perform-search-btn" style="flex-shrink:0;">Search</button>
                     </div>
+                    <div id="searchHistoryChipsRow" class="search-history-row" style="display:none;" aria-label="Recent Searches"></div>
                     <div class="search-options" role="group" aria-label="Search Scope">
                         <label><input type="checkbox" class="search-scope" value="quran-arabic" checked> Quran Arabic</label>
                         <label><input type="checkbox" class="search-scope" value="quran-translation" checked> Quran Translation</label>
@@ -7187,6 +7875,7 @@
                 </div>
                 </div>
             </section>
+            <button type="button" id="mobileBackToTopBtn" class="mobile-back-to-top-btn" aria-label="Back to Top" title="Back to Top">↑</button>
         </main>
     </div>
 
@@ -7558,13 +8247,27 @@
                     </div>
                     <div id="tasbihArabicPhrase" class="tasbih-arabic-phrase" lang="ar" dir="rtl">سُبْحَانَ اللَّهِ</div>
                     <div id="tasbihMeaningLabel" style="font-size:0.86rem; color:var(--color-text-secondary); font-weight:600;">SubhanAllah (Glory be to Allah)</div>
-                    <button type="button" id="tasbihTapOrbBtn" class="tasbih-tap-orb" aria-label="Tap to increment Tasbih">
-                        <span id="tasbihCountNum" class="tasbih-count-num">0</span>
-                        <span id="tasbihTargetSub" class="tasbih-target-sub">Target: 33</span>
-                    </button>
+                    <div class="tasbih-orb-ring-wrap">
+                        <svg class="tasbih-progress-svg" viewBox="0 0 176 176" aria-hidden="true">
+                            <circle class="tasbih-ring-bg" cx="88" cy="88" r="82"></circle>
+                            <circle id="tasbihRingFg" class="tasbih-ring-fg" cx="88" cy="88" r="82"></circle>
+                        </svg>
+                        <button type="button" id="tasbihTapOrbBtn" class="tasbih-tap-orb" aria-label="Tap to increment Tasbih">
+                            <span id="tasbihCountNum" class="tasbih-count-num">0</span>
+                            <span id="tasbihTargetSub" class="tasbih-target-sub">Target: 33</span>
+                        </button>
+                    </div>
                     <div class="flex-group" style="gap:8px; justify-content:center; flex-wrap:wrap;">
                         <span id="tasbihTodayTotalBadge" class="streak-pill-badge">Today Total: 0</span>
+                        <button type="button" id="tasbihSoundToggleBtn" class="compact-pill-btn btn-secondary" title="Toggle Gentle Bead Click Sound">🔔 Sound: On</button>
                         <button type="button" id="tasbihResetBtn" class="compact-pill-btn btn-secondary">↺ Reset Count</button>
+                    </div>
+                    <div class="tasbih-custom-bar">
+                        <label for="tasbihCustomPhraseInput" class="sr-only">Custom Dhikr Phrase</label>
+                        <input type="text" id="tasbihCustomPhraseInput" placeholder="Custom dhikr (Arabic or text)..." style="flex:1; min-width:160px;">
+                        <label for="tasbihCustomTargetInput" class="sr-only">Custom Target Count</label>
+                        <input type="number" id="tasbihCustomTargetInput" min="1" max="10000" value="33" style="width:82px;" title="Target Count">
+                        <button type="button" id="tasbihApplyCustomBtn" class="compact-pill-btn">Set</button>
                     </div>
                 </div>
             </div>
@@ -7803,6 +8506,36 @@
                 cancelBtn.onclick = () => cleanup(showInput ? null : false);
             });
         }
+
+        async function renderBookmarksStrip() {
+            const strip = document.getElementById('bookmarksStripContainer');
+            if (!strip || !db) return;
+            const saved = await getData(STORE_SETTINGS, 'bookmarks_list').catch(() => null);
+            const list = (saved && Array.isArray(saved.value))
+                ? saved.value
+                : [
+                    { surah: 1, ayah: 1, label: 'Al-Fatihah 1:1' },
+                    { surah: 2, ayah: 255, label: 'Ayat al-Kursi 2:255' },
+                    { surah: 36, ayah: 1, label: 'Yasin 36:1' },
+                    { surah: 67, ayah: 1, label: 'Al-Mulk 67:1' }
+                ];
+            strip.innerHTML = '<span style="font-size:0.75rem; font-weight:700; color:var(--color-text-muted); text-transform:uppercase; margin-right:4px;">Bookmarks:</span>';
+            list.forEach((bm, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'bookmark-chip';
+                const safeLabel = escapeHtml(bm.label || `${bm.surah}:${bm.ayah}`);
+                chip.innerHTML = `<span class="bm-jump">${safeLabel}</span><span class="remove-bm" title="Remove bookmark" role="button" aria-label="Remove bookmark">×</span>`;
+                chip.querySelector('.bm-jump').onclick = () => loadAyah(bm.surah, bm.ayah);
+                chip.querySelector('.remove-bm').onclick = async (e) => {
+                    e.stopPropagation();
+                    list.splice(idx, 1);
+                    await putData(STORE_SETTINGS, { name: 'bookmarks_list', value: list });
+                    renderBookmarksStrip();
+                };
+                strip.appendChild(chip);
+            });
+        }
+        window.showAppConfirm = (msg, title) => showConfirmModal(msg, title);
 
         function showConfirmModal(message, title = 'Please Confirm') {
             return showAppDialog({ title, message, showInput: false, showCancel: true });
@@ -8939,7 +9672,7 @@
         }
 
         async function clearAllWbwPacks() {
-            const confirmed = await showAppConfirm('Remove all cached word-by-word language packs from IndexedDB? You can re-download them anytime.', 'Clear WBW Cache');
+            const confirmed = await showConfirmModal('Remove all cached word-by-word language packs from IndexedDB? You can re-download them anytime.', 'Clear WBW Cache');
             if (!confirmed) return;
             wbwMemoryCache.clear();
             wbwCachedSet.clear();
@@ -12830,8 +13563,11 @@
             });
         }
 
+        let hifzGlobalDueMode = false;
+
         async function loadHifzForSurah(surah) {
             if (!db) return;
+            hifzGlobalDueMode = false;
             const myToken = ++hifzRenderToken;
             isLoadingHifzForSurahGlobalFlag = true;
             safeSetStorage('hifzSelectedSurah', String(surah));
@@ -12984,9 +13720,13 @@
                 await putData(STORE_HIFZ, existing);
                 setStatusMessage('hifz-status', `SRS (${quality.toUpperCase()}) saved for ${surah}:${ayah}. Next review: ${existing.nextReviewDate}`, false);
                 await refreshGlobalHifzDueSummary();
-                const currentSel = parseInt(document.getElementById('hifz-surah-select')?.value, 10);
-                if (currentSel === surah) {
-                    await loadHifzForSurah(surah);
+                if (hifzGlobalDueMode) {
+                    await loadGlobalDueHifzQueue(true);
+                } else {
+                    const currentSel = parseInt(document.getElementById('hifz-surah-select')?.value, 10);
+                    if (currentSel === surah) {
+                        await loadHifzForSurah(surah);
+                    }
                 }
             } catch (error) {
                 setStatusMessage('hifz-status', 'Failed to record SRS review.', true);
@@ -13018,8 +13758,9 @@
             } catch (e) {}
         }
 
-        async function loadGlobalDueHifzQueue() {
+        async function loadGlobalDueHifzQueue(silentRefresh = false) {
             if (!db) return;
+            hifzGlobalDueMode = true;
             const listEl = document.getElementById('hifz-ayahs-list');
             if (!listEl) return;
             ensureHifzListDelegation(listEl);
@@ -13029,6 +13770,8 @@
                 .filter(h => h.status === 'memorized' && h.nextReviewDate && h.nextReviewDate <= todayISO)
                 .sort((a, b) => (a.nextReviewDate || '').localeCompare(b.nextReviewDate || '') || a.surah - b.surah || a.ayah - b.ayah);
             if (!dueList.length) {
+                hifzGlobalDueMode = false;
+                listEl.innerHTML = '<div style="padding:18px; text-align:center; border-radius:12px; background:rgba(13,148,136,0.08); border:1px solid var(--color-border); font-weight:600; color:var(--color-accent-dark);">✅ Masha\'Allah! All Hifz reviews are caught up for today.</div>';
                 showToast('All Hifz reviews are caught up for today!', 'success');
                 return;
             }
@@ -13064,7 +13807,7 @@
                 frag.appendChild(card);
             }
             listEl.appendChild(frag);
-            showToast(`Loaded ${dueList.length} due review${dueList.length === 1 ? '' : 's'} across all Surahs.`, 'info');
+            if (!silentRefresh) showToast(`Loaded ${dueList.length} due review${dueList.length === 1 ? '' : 's'} across all Surahs.`, 'info');
         }
 
         async function handleSetHifzStatus(event) {
@@ -14785,6 +15528,35 @@
             fullScreenReaderAudioPlayer = new Audio(audioSrc);
             const speedVal = parseFloat(document.getElementById('mainAudioSpeedSelect')?.value || '1');
             fullScreenReaderAudioPlayer.playbackRate = speedVal;
+            const seekRange = document.getElementById('mainAudioSeekRange');
+            const timeLabel = document.getElementById('mainAudioTimeLabel');
+            const fmtAudioTime = (sec) => {
+                if (!Number.isFinite(sec) || sec < 0) return '0:00';
+                const m = Math.floor(sec / 60);
+                const s = Math.floor(sec % 60);
+                return `${m}:${String(s).padStart(2, '0')}`;
+            };
+            if (seekRange) { seekRange.value = 0; seekRange.disabled = false; }
+            if (timeLabel) timeLabel.textContent = '0:00 / 0:00';
+            fullScreenReaderAudioPlayer.addEventListener('loadedmetadata', () => {
+                if (timeLabel && fullScreenReaderAudioPlayer) {
+                    timeLabel.textContent = `0:00 / ${fmtAudioTime(fullScreenReaderAudioPlayer.duration)}`;
+                }
+            });
+            fullScreenReaderAudioPlayer.addEventListener('timeupdate', () => {
+                if (!fullScreenReaderAudioPlayer || !Number.isFinite(fullScreenReaderAudioPlayer.duration) || fullScreenReaderAudioPlayer.duration <= 0) return;
+                const pct = (fullScreenReaderAudioPlayer.currentTime / fullScreenReaderAudioPlayer.duration) * 100;
+                if (seekRange && !seekRange.dataset.dragging) seekRange.value = pct.toFixed(1);
+                if (timeLabel) timeLabel.textContent = `${fmtAudioTime(fullScreenReaderAudioPlayer.currentTime)} / ${fmtAudioTime(fullScreenReaderAudioPlayer.duration)}`;
+            });
+            fullScreenReaderAudioPlayer.addEventListener('waiting', () => {
+                const mainStatus = document.getElementById('mainAudioStatusLabel');
+                if (mainStatus) mainStatus.textContent = `Buffering ${sNum}:${aNum}...`;
+            });
+            fullScreenReaderAudioPlayer.addEventListener('playing', () => {
+                const mainStatus = document.getElementById('mainAudioStatusLabel');
+                if (mainStatus) mainStatus.textContent = `Playing ${sNum}:${aNum} (${surahNames[sNum - 1]})`;
+            });
             try {
                 await fullScreenReaderAudioPlayer.play();
                 fullScreenReaderIsPlayingAudio = true;
@@ -17177,7 +17949,7 @@
                 if (!listEl) return;
                 if (countEl) countEl.textContent = this.peers.size;
                 if (this.peers.size === 0) {
-                    listEl.innerHTML = `<li class="sync-peer-item"><span>Listening in room <strong>${this.roomCode || 'Unpaired'}</strong> (Open app on another tab/device with same code)</span></li>`;
+                    listEl.innerHTML = `<li class="sync-peer-item"><span>Listening in room <strong>${escapeHtml(this.roomCode || 'Unpaired')}</strong> (Open app on another tab/device with same code)</span></li>`;
                     return;
                 }
                 listEl.innerHTML = '';
@@ -17185,8 +17957,8 @@
                     const li = document.createElement('li');
                     li.className = 'sync-peer-item';
                     li.innerHTML = `
-                        <span><strong>📱 ${peer.id}</strong> <small style="color:var(--color-accent-dark);">(${peer.transport})</small></span>
-                        <span style="font-size:0.72rem; color:var(--color-text-muted);">${peer.lastSeen}</span>
+                        <span><strong>📱 ${escapeHtml(peer.id)}</strong> <small style="color:var(--color-accent-dark);">(${escapeHtml(peer.transport)})</small></span>
+                        <span style="font-size:0.72rem; color:var(--color-text-muted);">${escapeHtml(peer.lastSeen)}</span>
                     `;
                     listEl.appendChild(li);
                 });
@@ -17706,26 +18478,6 @@
             });
 
             // Persistent Audio Bar & Bookmarks Strip
-            const renderBookmarksStrip = async () => {
-                const strip = document.getElementById('bookmarksStripContainer');
-                if (!strip || !db) return;
-                const saved = await getData(STORE_SETTINGS, 'bookmarks_list').catch(() => null);
-                const list = (saved && Array.isArray(saved.value)) ? saved.value : [{ surah: 1, ayah: 1, label: 'Al-Fatihah 1:1' }, { surah: 2, ayah: 255, label: 'Ayat al-Kursi 2:255' }, { surah: 36, ayah: 1, label: 'Yasin 36:1' }, { surah: 67, ayah: 1, label: 'Al-Mulk 67:1' }];
-                strip.innerHTML = '<span style="font-size:0.75rem; font-weight:700; color:var(--color-text-muted); text-transform:uppercase; margin-right:4px;">Bookmarks:</span>';
-                list.forEach((bm, idx) => {
-                    const chip = document.createElement('span');
-                    chip.className = 'bookmark-chip';
-                    chip.innerHTML = `<span class="bm-jump">${bm.label || (bm.surah + ':' + bm.ayah)}</span><span class="remove-bm" title="Remove bookmark">×</span>`;
-                    chip.querySelector('.bm-jump').onclick = () => loadAyah(bm.surah, bm.ayah);
-                    chip.querySelector('.remove-bm').onclick = async (e) => {
-                        e.stopPropagation();
-                        list.splice(idx, 1);
-                        await putData(STORE_SETTINGS, { name: 'bookmarks_list', value: list });
-                        renderBookmarksStrip();
-                    };
-                    strip.appendChild(chip);
-                });
-            };
             renderBookmarksStrip();
 
             document.getElementById('saveBookmarkQuickBtn')?.addEventListener('click', async () => {
@@ -17903,7 +18655,7 @@
             document.getElementById('wbwDownloadAllBtn')?.addEventListener('click', async () => {
                 const allCodes = [WBW_TRANSLIT_KEY, ...getWbwLanguageList().map(l => l.code)];
                 const totalMb = formatWbwBytes(wbwManifest?.totalGzBytes || 13079184);
-                const ok = await showAppConfirm(`Download all ${getWbwLanguageList().length} word-by-word languages plus transliteration (~${totalMb} compressed) into IndexedDB for offline use?`, 'Download All WBW Packs');
+                const ok = await showConfirmModal(`Download all ${getWbwLanguageList().length} word-by-word languages plus transliteration (~${totalMb} compressed) into IndexedDB for offline use?`, 'Download All WBW Packs');
                 if (ok) downloadWbwBatch(allCodes);
             });
             document.getElementById('wbwClearCacheBtn')?.addEventListener('click', clearAllWbwPacks);
@@ -18224,7 +18976,11 @@
             document.getElementById('perform-search-btn')?.addEventListener('click', performSearch);
             document.getElementById('export-data-btn')?.addEventListener('click', exportData);
             document.getElementById('import-file')?.addEventListener('change', (e) => {
-                document.getElementById('import-data-btn').disabled = !e.target.files[0];
+                const hasFile = !!e.target.files[0];
+                const importBtn = document.getElementById('import-data-btn');
+                const mergeBtn = document.getElementById('merge-data-btn');
+                if (importBtn) importBtn.disabled = !hasFile;
+                if (mergeBtn) mergeBtn.disabled = !hasFile;
             });
             document.getElementById('import-data-btn')?.addEventListener('click', () => {
                 const fileInput = document.getElementById('import-file');
@@ -18895,11 +19651,6 @@
             });
 
             // Smart Merge & Portable Sync Code Controls
-            document.getElementById('import-file')?.addEventListener('change', (e) => {
-                const hasFile = !!e.target.files[0];
-                const mergeBtn = document.getElementById('merge-data-btn');
-                if (mergeBtn) mergeBtn.disabled = !hasFile;
-            });
             document.getElementById('merge-data-btn')?.addEventListener('click', () => {
                 const fileInput = document.getElementById('import-file');
                 if (fileInput?.files.length > 0) mergeDataFromFile(fileInput.files[0]);
@@ -19250,8 +20001,35 @@
             const presetRow = document.getElementById('tasbihPresetRow');
             if (!orb || !countEl) return;
 
+            const ringFg = document.getElementById('tasbihRingFg');
+            const soundBtn = document.getElementById('tasbihSoundToggleBtn');
+            const customPhraseIn = document.getElementById('tasbihCustomPhraseInput');
+            const customTargetIn = document.getElementById('tasbihCustomTargetInput');
+            const applyCustomBtn = document.getElementById('tasbihApplyCustomBtn');
+            const RING_CIRC = 2 * Math.PI * 82;
+            let tasbihAudioCtx = null;
+            const playTasbihClick = (isComplete = false) => {
+                if (state.soundOn === false) return;
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!tasbihAudioCtx) tasbihAudioCtx = new AudioCtx();
+                    if (tasbihAudioCtx.state === 'suspended') tasbihAudioCtx.resume().catch(() => {});
+                    const osc = tasbihAudioCtx.createOscillator();
+                    const gain = tasbihAudioCtx.createGain();
+                    osc.type = isComplete ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(isComplete ? 660 : 420, tasbihAudioCtx.currentTime);
+                    gain.gain.setValueAtTime(isComplete ? 0.14 : 0.06, tasbihAudioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, tasbihAudioCtx.currentTime + (isComplete ? 0.22 : 0.055));
+                    osc.connect(gain);
+                    gain.connect(tasbihAudioCtx.destination);
+                    osc.start();
+                    osc.stop(tasbihAudioCtx.currentTime + (isComplete ? 0.24 : 0.06));
+                } catch (e) {}
+            };
+
             const todayKey = getISODateString(new Date());
-            let state = { count: 0, target: 33, phrase: 'سُبْحَانَ اللَّهِ', meaning: 'SubhanAllah (Glory be to Allah)', todayDate: todayKey, todayTotal: 0 };
+            let state = { count: 0, target: 33, phrase: 'سُبْحَانَ اللَّهِ', meaning: 'SubhanAllah (Glory be to Allah)', todayDate: todayKey, todayTotal: 0, soundOn: true };
             try {
                 const saved = JSON.parse(safeGetStorage('tasbihStateV1', 'null'));
                 if (saved && typeof saved === 'object') {
@@ -19269,16 +20047,45 @@
                 if (phraseEl) phraseEl.textContent = state.phrase;
                 if (meaningEl) meaningEl.textContent = state.meaning;
                 if (totalBadge) totalBadge.textContent = `Today Total: ${state.todayTotal}`;
+                if (soundBtn) soundBtn.textContent = state.soundOn === false ? '🔕 Sound: Off' : '🔔 Sound: On';
+                if (ringFg) {
+                    const ratio = Math.min(1, state.target > 0 ? (state.count / state.target) : 0);
+                    ringFg.style.strokeDasharray = String(RING_CIRC.toFixed(2));
+                    ringFg.style.strokeDashoffset = String((RING_CIRC * (1 - ratio)).toFixed(2));
+                }
                 safeSetStorage('tasbihStateV1', JSON.stringify(state));
             };
+
+            soundBtn?.addEventListener('click', () => {
+                state.soundOn = state.soundOn === false ? true : false;
+                render();
+            });
+
+            applyCustomBtn?.addEventListener('click', () => {
+                const customText = (customPhraseIn?.value || '').trim();
+                const customTgt = parseInt(customTargetIn?.value || '33', 10);
+                if (customText) {
+                    state.phrase = customText;
+                    state.meaning = 'Custom Dhikr';
+                    presetRow?.querySelectorAll('.tasbih-preset-chip').forEach(c => c.classList.remove('active'));
+                }
+                if (Number.isFinite(customTgt) && customTgt >= 1 && customTgt <= 10000) {
+                    state.target = customTgt;
+                }
+                state.count = 0;
+                render();
+                showToast(`Tasbih target set to ${state.target}.`, 'success', 1800);
+            });
 
             orb.addEventListener('click', () => {
                 state.count += 1;
                 state.todayTotal += 1;
+                const hitTarget = state.count === state.target;
+                playTasbihClick(hitTarget);
                 if (navigator.vibrate) {
-                    try { navigator.vibrate(state.count === state.target ? [30, 40, 30] : 12); } catch (e) {}
+                    try { navigator.vibrate(hitTarget ? [30, 40, 30] : 12); } catch (e) {}
                 }
-                if (state.count === state.target) {
+                if (hitTarget) {
                     showToast(`Masha'Allah! Completed ${state.target} × ${state.meaning.split('(')[0].trim()}`, 'success', 2600);
                 }
                 render();
@@ -19452,11 +20259,224 @@
             }
         });
 
+
+        /* ==========================================================================
+           V35 ADDITIVE UX & RELIABILITY MODULE (ZERO REGRESSIONS)
+           ========================================================================== */
+        (function initV35MobileAndUxUpgrades() {
+            const MADINAH_SURAHS = new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
+            const DAILY_AYAH_POOL = [
+                [1, 1], [2, 152], [2, 186], [2, 255], [2, 286], [3, 8], [3, 139], [3, 173],
+                [5, 2], [6, 59], [7, 156], [9, 40], [10, 57], [11, 88], [12, 86], [13, 28],
+                [14, 7], [16, 97], [17, 9], [17, 23], [18, 10], [20, 25], [21, 87], [24, 35],
+                [25, 74], [29, 69], [31, 17], [33, 56], [36, 58], [39, 53], [40, 60], [42, 30],
+                [49, 13], [55, 13], [59, 22], [65, 3], [67, 2], [93, 5], [94, 5], [103, 1]
+            ];
+
+            function getJuzForPosition(surah, ayah) {
+                if (!Array.isArray(juzStartData)) return 1;
+                let juz = 1;
+                for (let i = 0; i < juzStartData.length; i++) {
+                    const j = juzStartData[i];
+                    if (surah > j.startSurah || (surah === j.startSurah && ayah >= j.startAyah)) {
+                        juz = j.juz;
+                    }
+                }
+                return juz;
+            }
+
+            window.updateSurahProgressStrip = function updateSurahProgressStrip(surah = currentSurah, ayah = currentAyah) {
+                const sNum = parseInt(surah, 10) || 1;
+                const aNum = parseInt(ayah, 10) || 1;
+                const total = surahAyahCounts[sNum] || 7;
+                const pct = Math.min(100, Math.max(1, Math.round((aNum / total) * 100)));
+                const revPill = document.getElementById('surahRevTypePill');
+                const cntPill = document.getElementById('surahAyahCountPill');
+                const juzPill = document.getElementById('surahJuzPill');
+                const fillEl = document.getElementById('surahProgressFill');
+                const pctEl = document.getElementById('surahProgressPct');
+                const barRole = document.getElementById('surahProgressBarRole');
+                const isMedinan = MADINAH_SURAHS.has(sNum);
+                if (revPill) revPill.textContent = isMedinan ? '🕌 Medinan' : '🕋 Meccan';
+                if (cntPill) cntPill.textContent = `Ayah ${aNum} / ${total}`;
+                if (juzPill) juzPill.textContent = `Juz ${getJuzForPosition(sNum, aNum)}`;
+                if (fillEl) fillEl.style.width = `${pct}%`;
+                if (pctEl) pctEl.textContent = `${pct}%`;
+                if (barRole) barRole.setAttribute('aria-valuenow', String(pct));
+            };
+
+            // Sync Surah progress strip whenever quick workflow badge or selects update
+            const badgeEl = document.getElementById('uxActiveAyahBadge');
+            if (badgeEl && typeof MutationObserver !== 'undefined') {
+                new MutationObserver(() => window.updateSurahProgressStrip(currentSurah, currentAyah))
+                    .observe(badgeEl, { childList: true, characterData: true, subtree: true });
+            }
+
+            // Ayah of the Day quick jump
+            document.getElementById('jumpDailyAyahBtn')?.addEventListener('click', async () => {
+                const now = new Date();
+                const daySeed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+                const [s, a] = DAILY_AYAH_POOL[daySeed % DAILY_AYAH_POOL.length];
+                await loadAyah(s, a);
+                window.updateSurahProgressStrip(s, a);
+                showToast(`✨ Today's Ayah: Surah ${surahNames[s - 1]} (${s}:${a})`, 'success', 2600);
+            });
+
+            // Audio Seek Scrubber
+            const seekRange = document.getElementById('mainAudioSeekRange');
+            if (seekRange) {
+                seekRange.addEventListener('pointerdown', () => { seekRange.dataset.dragging = '1'; });
+                seekRange.addEventListener('pointerup', () => { delete seekRange.dataset.dragging; });
+                seekRange.addEventListener('input', () => {
+                    if (fullScreenReaderAudioPlayer && Number.isFinite(fullScreenReaderAudioPlayer.duration) && fullScreenReaderAudioPlayer.duration > 0) {
+                        const targetTime = (parseFloat(seekRange.value) / 100) * fullScreenReaderAudioPlayer.duration;
+                        fullScreenReaderAudioPlayer.currentTime = targetTime;
+                    }
+                });
+            }
+            document.getElementById('mainAudioStopBtn')?.addEventListener('click', () => {
+                const sr = document.getElementById('mainAudioSeekRange');
+                const tl = document.getElementById('mainAudioTimeLabel');
+                if (sr) { sr.value = 0; sr.disabled = true; }
+                if (tl) tl.textContent = '0:00 / 0:00';
+            });
+
+            // Enter-to-Search + Recent Search History Chips
+            const SEARCH_HIST_KEY = 'nurQuranSearchHistoryV1';
+            const getSearchHistory = () => {
+                try {
+                    const parsed = JSON.parse(safeGetStorage(SEARCH_HIST_KEY, '[]'));
+                    return Array.isArray(parsed) ? parsed.slice(0, 8) : [];
+                } catch (e) { return []; }
+            };
+            const saveSearchTerm = (term) => {
+                const cleaned = (term || '').trim();
+                if (cleaned.length < 2) return;
+                const list = [cleaned, ...getSearchHistory().filter(t => t.toLowerCase() !== cleaned.toLowerCase())].slice(0, 8);
+                safeSetStorage(SEARCH_HIST_KEY, JSON.stringify(list));
+                renderSearchHistoryChips();
+            };
+            const renderSearchHistoryChips = () => {
+                const row = document.getElementById('searchHistoryChipsRow');
+                if (!row) return;
+                const hist = getSearchHistory();
+                if (!hist.length) {
+                    row.style.display = 'none';
+                    row.innerHTML = '';
+                    return;
+                }
+                row.style.display = 'flex';
+                row.innerHTML = '<span style="font-size:0.74rem; font-weight:700; color:var(--color-text-muted); margin-right:2px;">Recent:</span>';
+                hist.forEach(term => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'search-history-chip';
+                    btn.textContent = term;
+                    btn.addEventListener('click', () => {
+                        const inp = document.getElementById('search-input');
+                        if (inp) inp.value = term;
+                        performSearch();
+                    });
+                    row.appendChild(btn);
+                });
+                const clearBtn = document.createElement('button');
+                clearBtn.type = 'button';
+                clearBtn.className = 'search-history-chip';
+                clearBtn.style.opacity = '0.75';
+                clearBtn.textContent = '✕ Clear';
+                clearBtn.addEventListener('click', () => {
+                    safeSetStorage(SEARCH_HIST_KEY, '[]');
+                    renderSearchHistoryChips();
+                });
+                row.appendChild(clearBtn);
+            };
+            renderSearchHistoryChips();
+
+            document.getElementById('search-input')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveSearchTerm(e.currentTarget.value);
+                    performSearch();
+                }
+            });
+            document.getElementById('perform-search-btn')?.addEventListener('click', () => {
+                saveSearchTerm(document.getElementById('search-input')?.value || '');
+            });
+
+            // Enter-to-Analyze on Arabic Root Input
+            document.getElementById('root-input')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    analyzeRoot();
+                }
+            });
+
+            // Touch Swipe Left/Right for Prev/Next Ayah in Single Ayah View
+            const swipeTargets = [document.getElementById('quran-display')].filter(Boolean);
+            swipeTargets.forEach(el => {
+                let startX = 0, startY = 0, startTime = 0;
+                el.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1) return;
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                    startTime = Date.now();
+                }, { passive: true });
+                el.addEventListener('touchend', (e) => {
+                    const viewMode = document.querySelector('input[name="quran-view-mode"]:checked')?.value || 'single';
+                    if (viewMode !== 'single' || !e.changedTouches.length) return;
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    const dt = Date.now() - startTime;
+                    if (dt < 550 && Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.65) {
+                        if (window.getSelection && window.getSelection().toString().trim().length > 0) return;
+                        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+                        if (dx < 0) {
+                            document.getElementById('nextAyahQuickBtn')?.click();
+                        } else {
+                            document.getElementById('prevAyahQuickBtn')?.click();
+                        }
+                    }
+                }, { passive: true });
+            });
+
+            // Ensure QR Scanner camera cleanly stops whenever Connect & Sync Modal closes
+            const stopSyncQrScannerSafe = () => {
+                if (typeof MultiTierSyncEngine !== 'undefined' && MultiTierSyncEngine.isScanningQr && MultiTierSyncEngine.qrScannerInstance) {
+                    try { MultiTierSyncEngine.qrScannerInstance.stop().catch(() => {}); } catch (e) {}
+                    MultiTierSyncEngine.isScanningQr = false;
+                    const vp = document.getElementById('syncQrReaderViewport');
+                    if (vp) vp.style.display = 'none';
+                }
+            };
+            const syncModalEl = document.getElementById('connectSyncModal');
+            if (syncModalEl) {
+                syncModalEl.querySelector('.close-button')?.addEventListener('click', stopSyncQrScannerSafe);
+                syncModalEl.addEventListener('click', (e) => { if (e.target === syncModalEl) stopSyncQrScannerSafe(); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') stopSyncQrScannerSafe(); });
+            }
+
+            // Floating Back-to-Top Button
+            const backToTopBtn = document.getElementById('mobileBackToTopBtn');
+            if (backToTopBtn) {
+                const toggleTopBtn = () => {
+                    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+                    backToTopBtn.classList.toggle('visible', scrollY > 420);
+                };
+                window.addEventListener('scroll', toggleTopBtn, { passive: true });
+                backToTopBtn.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+
+            // Initial Surah Progress Strip paint
+            setTimeout(() => window.updateSurahProgressStrip(currentSurah, currentAyah), 450);
+        })();
+
         syncPlatformSafeAreas();
         if ('serviceWorker' in navigator) {
             const hadServiceWorkerController = !!navigator.serviceWorker.controller;
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v27').then((reg) => {
+                navigator.serviceWorker.register('./sw.js?v37').then((reg) => {
                     if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
                 }).catch(() => {});
             });
