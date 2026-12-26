@@ -16,13 +16,13 @@
     "maktaba-jibreel-quran-tafsirs-translations": {
       "slug": "yasinullah/maktaba-jibreel-quran-tafsirs-translations",
       "title": "Maktaba Jibreel Quran Tafsirs & Translations",
-      "fingerprint": "52074e93f924e143eae2174c89cde1550e7fdb6eb17d42d48fb66676345002e0",
-      "data_files": 673,
-      "total_bytes": 423468042,
-      "staged_files": 678,
+      "fingerprint": "79b96027852a23319a600753547b0daafae1b91c2b3b650ae813b069b6fc89dd",
+      "data_files": 1345,
+      "total_bytes": 488235079,
+      "staged_files": 1350,
       "created": true,
-      "last_synced_utc": "2026-12-26T05:50:58Z",
-      "commit": "0398181",
+      "last_synced_utc": "2026-12-26T09:57:36Z",
+      "commit": "1dc041a",
       "action": "versioned"
     },
     "nur-al-quran-studio-databases-tajweed": {
