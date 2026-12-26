@@ -64,9 +64,9 @@ Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTAL
 
 ## Overview
 
-**Nur Al-Quran Studio** is an offline-first, single-file HTML/CSS/JS + IndexedDB Quranic study platform designed for students, researchers, teachers, and daily readers. It combines full-text Arabic reading, four parallel translations, a **604-page Tajweed Mushaf reader**, a **Maktaba Jibreel Tafsir Hub (30 classical Tafsirs + 25 translations)**, **40-language word-by-word study packs with transliteration**, personal Tafsir authoring, spaced-repetition memorization (Hifz 2.0 SRS), thematic and Arabic root analysis, Qari comparison, structured Khatam planning, curated Duas (81 Quranic Duas · Masnoon Adhkar · Hisn al-Hasin), an interactive **Digital Tasbih**, interactive learning games and an Exam Studio, and peer-to-peer multi-device CRDT synchronization — all running locally in the browser with no account or backend required.
+**Nur Al-Quran Studio** is an offline-first, single-file HTML/CSS/JS + IndexedDB Quranic study platform designed for students, researchers, teachers, and daily readers. It combines full-text Arabic reading, four parallel translations, a **604-page Tajweed Mushaf reader**, a **Maktaba Jibreel Tafsir Hub (30 classical Tafsirs + 25 translations)**, **41-language word-by-word study packs with transliteration**, personal Tafsir authoring, spaced-repetition memorization (Hifz 2.0 SRS), thematic and Arabic root analysis, Qari comparison, structured Khatam planning, curated Duas (81 Quranic Duas · Masnoon Adhkar · Hisn al-Hasin), an interactive **Digital Tasbih**, interactive learning games and an Exam Studio, and peer-to-peer multi-device CRDT synchronization — all running locally in the browser with no account or backend required.
 
-> **Latest version:** `v1.0.40` (PWA cache `v39`). Recent additions: the **40-language Word-by-Word packs**, **Surah Progress & Daily Ayah ribbon**, **audio seek scrubber**, **recent search history chips**, **Tasbih 2.0 (progress ring, click sound, custom dhikr/target)**, **touch swipe Ayah navigation**, a **floating Back-to-Top button**, and a full **Material 3 tablet/mobile layout refresh**. See [`AUDIT_AND_CHANGELOG.md`](AUDIT_AND_CHANGELOG.md) for details.
+> **Latest version:** `v1.0.42` (PWA cache `v42`). Recent additions: the **41-language Word-by-Word packs** (now including **Roman Urdu**), **Surah Progress & Daily Ayah ribbon**, **audio seek scrubber**, **recent search history chips**, **Tasbih 2.0 (progress ring, click sound, custom dhikr/target)**, **touch swipe Ayah navigation**, a **floating Back-to-Top button**, and a full **Material 3 tablet/mobile layout refresh**. See [`AUDIT_AND_CHANGELOG.md`](AUDIT_AND_CHANGELOG.md) for details.
 
 ---
 
@@ -157,7 +157,7 @@ Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTAL
 - **Complete Quran Corpus**: Full Arabic text with **Urdu**, **English**, **Bengali**, and **Pashto** translations sourced from bundled `.AM` corpus files.
 - **Parallel 4-Translation Mode**: Compare all four translations side-by-side underneath each verse in both Single-Ayah and Continuous-Surah reading modes.
 - **Latin Transliteration**: Toggleable inline transliteration in both the main viewer and fullscreen Mushaf reader (preferences persisted locally).
-- **40-Language Word-by-Word Inspector**: Click or tap any Arabic word (including Tajweed-colored tokens) to view word meanings in **40 languages** plus **corpus transliteration**, along with a one-click **Find Root** shortcut. Open the searchable language picker (`#wbwLanguagesModal`) to choose languages, and cache any language pack into IndexedDB for offline use (RTL/LTR handled per language).
+- **41-Language Word-by-Word Inspector**: Click or tap any Arabic word (including Tajweed-colored tokens) to view word meanings in **41 languages** plus **corpus transliteration**, along with a one-click **Find Root** shortcut. Open the searchable language picker (`#wbwLanguagesModal`) to choose languages, and cache any language pack into IndexedDB for offline use (RTL/LTR handled per language).
 - **Client-Side Tajweed Engine**: Rule highlighting (Laam Shamsiyyah, Qalqalah, Ghunnah, Iqlab, Idgham, Ikhfa, Madd) plus an interactive rules guide with playable audio examples.
 - **Persistent Audio Player**: Choose from six Qaris (`Alafasy`, `Husary`, `Abdul Basit`, `Minshawi`, `Sudais`, `Ghamdi`), adjust playback speed (`0.75x`–`1.5x`), toggle repeat-one Hifz loops, **Repeat 3× / Repeat 5×**, or a **Sleep Timer** (`5m / 15m / 30m / 60m`), or play continuously across Ayahs and Surahs. A built-in **seek scrubber with elapsed / total time labels** (`#mainAudioSeekRange`, `#mainAudioTimeLabel`) shows buffering and playing status.
 - **Surah Progress & Daily Ayah Ribbon**: A compact progress strip under the toolbar shows the Surah revelation type (🕋 Meccan / 🕌 Medinan), current Ayah / total count pill, Juz pill, and a live percentage progress bar. The **✨ Daily Ayah** button jumps to a date-seeded curated Ayah from a 40-verse pool, consistent for the same day.
@@ -165,8 +165,8 @@ Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTAL
 - **Quick Bookmarks Strip**: Save up to 20 verses in a horizontal quick-jump strip with one-click navigation.
 - **Floating Back-to-Top Button**: A compact button (`#mobileBackToTopBtn`) appears after scrolling past 420 px; it hides automatically when the sidebar, word sheet, or fullscreen reader is open.
 
-### 40-Language Word-by-Word Packs (`data/wbw/`)
-- **40 Languages + Transliteration**: English, Urdu, Pashto (defaults), popular packs (Pashto Bannu, Indonesian, Bengali, Turkish, Hindi, Persian, Malay, French, Spanish), and additional packs (German, Russian, Chinese, Portuguese, Japanese, Korean, Italian, Dutch, Tamil, Malayalam, Punjabi, Sindhi, Kurdish, Bosnian, Uzbek, Azerbaijani, Kazakh, Swahili, Hausa, Somali, Albanian, Polish, Swedish, Thai, Vietnamese, Tagalog, Ukrainian, Amharic).
+### 41-Language Word-by-Word Packs (`data/wbw/`)
+- **41 Languages + Transliteration**: English, Urdu, Pashto and **Roman Urdu** (defaults), popular packs (Pashto Bannu, Indonesian, Bengali, Turkish, Hindi, Persian, Malay, French, Spanish), and additional packs (German, Russian, Chinese, Portuguese, Japanese, Korean, Italian, Dutch, Tamil, Malayalam, Punjabi, Sindhi, Kurdish, Bosnian, Uzbek, Azerbaijani, Kazakh, Swahili, Hausa, Somali, Albanian, Polish, Swedish, Thai, Vietnamese, Tagalog, Ukrainian, Amharic).
 - **Fast Indexed Lookup**: each language pack is a flat JSON array indexed by `word_id - 1` (77,429 words), loaded lazily into IndexedDB store `wbw_langs` and cached in memory for instant switching.
 - **Integrated Everywhere**: used by the Word-by-Word Inspector, Continuous-mode hover tooltip (up to 6 languages at once), the **Ayah Image Generator** searchable language table, **Word Whiz / Flashcard games**, and the **Data Management** language pack stats & manager.
 - **Offline Controls**: per-language download, **Download All** packs, cached-pack stats badge, and one-click cache clearing.
@@ -342,11 +342,12 @@ Al-Furqan-Studio/
 ├── dataPS.AM                   Pashto translation corpus
 ├── data5 new.AM                Word-level corpus & semantic metadata
 ├── word2.AM                    Word-by-word meanings & linguistic metadata
-├── word_by_word_full.csv       Source 40-language word-by-word + transliteration CSV (77,429 rows)
+├── word_by_word_full.csv       Source 41-language word-by-word + transliteration CSV (77,429 rows)
+├── urdu_tarjuma_mufti_taqi_usmani.csv  Complete ayah-level Asan Tarjuma + Tafsir (Mufti Taqi Usmani) with juz/page/ruku/sajda metadata
 ├── data/
 │   ├── maktaba/quran/          Generated Tafsir Hub pack (manifest.json + 671 chunk files)
 │   ├── maktaba/duas/           Generated Hisn al-Hasin + Masnoon Adhkar pack (duas.json)
-│   └── wbw/                    40-language word-by-word packs (manifest + trlit + 40 language files)
+│   └── wbw/                    41-language word-by-word packs (manifest + trlit + 41 language files)
 ├── docs/                       Screenshots, manuals, sample exports, dataset docs, and social preview
 ├── builds/
 │   ├── android/                Gradle Android WebView wrapper project (bundled + live flavors)
@@ -375,7 +376,7 @@ python tools/scripts/build_maktaba_tafsir_data.py --max-chars 300000   # smaller
 # Hisn al-Hasin chaptered book + 76 structured masnoon adhkar (~0.9 MB, one file)
 python tools/scripts/build_maktaba_duas_data.py
 
-# 40-language word-by-word packs + transliteration (42 files, ~57 MB raw / ~12.5 MB gzipped)
+# 41-language word-by-word packs + transliteration (43 files, ~59 MB raw / ~13 MB gzipped)
 python tools/scripts/build_wbw_data.py
 ```
 
