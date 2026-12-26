@@ -49,6 +49,7 @@ LANGUAGE_SPECS = [
     ('tl_meaning', 'tl', 'tl', 'Filipino', 'Tagalog', 'ltr', False, False),
     ('uk_meaning', 'uk', 'uk', 'Ukrainian', 'Українська', 'ltr', False, False),
     ('am_meaning', 'am', 'am', 'Amharic', 'አማርኛ', 'ltr', False, False),
+    ('roman_urdu_meaning', 'ur-roman', 'ur-Latn', 'Roman Urdu', 'اردو (رومن)', 'ltr', True, True),
 ]
 
 
@@ -124,7 +125,7 @@ def build():
         'version': 1,
         'generatedAt': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'wordCount': word_count,
-        'defaultLangs': ['en', 'ur', 'ps'],
+        'defaultLangs': ['en', 'ur', 'ps', 'ur-roman'],
         'translit': {
             'code': 'trlit',
             'file': 'trlit.json',
