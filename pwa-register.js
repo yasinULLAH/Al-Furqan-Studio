@@ -1,4 +1,4 @@
-﻿if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js?v47').then(reg => {
