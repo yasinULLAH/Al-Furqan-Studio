@@ -1,5 +1,17 @@
 # Al-Furqan Studio (Nur-Ul-Quran Offline) — Production Audit & Changelog (v40)
 
+## 0.5 Tafsir Hub Multilingual Extension Pack (Mufti Taqi Usmani dataset)
+
+1. **New pack `data/maktaba/quran_ext/`** (27 sources, 671 chunks, ~65 MB) built by `tools/scripts/build_maktaba_ext_data.py` from `quran_mufti_taqi_usmani_multilingual_all_csvs/00_MASTER_…csv`.
+   - **12 tafsirs**: Mukhtasar Tafsir in English, Pashto, Hindi, French, Turkish, Indonesian, Bengali, Persian, Spanish, Russian, Chinese + Asan Quran tafsir in Roman Urdu.
+   - **15 translations**: Roman Urdu (Taqi Usmani), Arabic transliteration, Pashto, Hindi, French, Turkish, Indonesian, Malay, Persian, German, Spanish, Russian, Chinese, Punjabi (Gurmukhi), Kashmiri.
+   - **Skipped on purpose**: Urdu tarjuma/tafsir (identical to `t3048`/`f3048`), English translation (near-duplicate of `t3025`), English Ma'arif al-Quran (already `f3022`), Bengali tarjuma (identical to `dataBNG.AM`), Sindhi (same text as `t2757`), and the machine-romanised Hindi/Punjabi/Bengali/Sindhi/Pashto/Kashmiri columns.
+2. **Hub runtime**: extension chunks reuse the base chunk ids and are merged on load (`mjMergeChunk`), cached separately in `mj_quran` as `x<chunkId>`; the hub works unchanged if the pack is absent. `Save Surah` caches both. New language filter chips are generated from the manifest, sources carry an explicit `dir`, and Bengali/Pashto get script-appropriate fonts.
+3. **Totals** are now 42 tafsirs + 40 translations (UI badges, meta tags and the Quran Viewer translation group are updated; the viewer group label counts dynamically).
+4. **Build tooling**: `prepare-app.js` verifies the extension chunks when the pack exists and `publish_datasets.py` stages `data/maktaba/quran_ext`.
+
+---
+
 ## 0.4 v39 / v1.0.40 — Mobile UX Refresh, Surah Progress Strip, Audio Seek, Search History & Tasbih 2.0
 
 1. **Material 3 adaptive layouts (new)**

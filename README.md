@@ -213,12 +213,13 @@ Detailed notes, update semantics and troubleshooting: [`docs/DOWNLOAD_AND_INSTAL
 - **Filter, Search & Listen**: Filter by collection (`40 Rabbana Duas`, `Prophetic & Rabbi Duas`) or category (`Forgiveness`, `Guidance`, `Family`, `Relief`, `Protection`, `Gratitude`, `Hereafter`), search in Arabic/English/Urdu/`Surah:Ayah`, copy formatted text, listen to audio recitation, or jump directly to the verse.
 - **📿 Digital Tasbih 2.0**: Tactile tap orb with an animated **SVG progress ring**, Adhkar presets (33 / 34 / 100), **gentle WebAudio bead click sound with On / Off toggle**, haptic vibration feedback, daily total persistence, and a **custom dhikr phrase + custom target count (1–10000)**.
 
-### Maktaba Jibreel Tafsir Hub (30 Tafsirs · 25 Translations)
+### Maktaba Jibreel Tafsir Hub (42 Tafsirs · 40 Translations)
 - **Parallel tafsir library**: Every one of the **6,348 ayah records** is aligned to **30 classical and modern tafsirs** — Ibn Kathir, Ma'arif al-Quran (Urdu + English), Bayan al-Quran, Tafsir Uthmani, Asan Quran (Taqi Usmani), Ashraf al-Tafasir, Qurtubi, Baghawi, Mazhari, Jalalayn, Madarik al-Tanzil, Dar Manthur, Ahkam al-Quran (Jassas), Mufradat al-Quran (Raghib), Ma'alim al-Irfan, Dhakhirat al-Jinan, Fawaid al-Quran, Siraj al-Bayan, Asrar al-Tanzil, Nukat al-Quran, Tafsir Mahmud, Mukhtasar Atiq, Tafsirat Ahmadiyya, Tafsir Ibn Abbas, Ma'arif al-Quran (Idris Kandhlawi) and more.
-- **25 translations**: 20 Urdu tarjumas (Jalandhari, Lahori, Shah Abdul Qadir, Nazr Ahmed literal, Majidi, Haqqani, Jawahir al-Quran, …) plus 4 English (Pickthall, Muhammad Ali, Daryabadi, Taqi Usmani, Ma'arif al-Quran) and a Sindhi tarjuma.
+- **40 translations**: 25 from Maktaba Jibreel (20 Urdu tarjumas — Jalandhari, Lahori, Shah Abdul Qadir, Nazr Ahmed literal, Majidi, Haqqani, Jawahir al-Quran, … — plus English and a Sindhi tarjuma) and 15 from the Mufti Taqi Usmani multilingual set: Roman Urdu (Asan Tarjuma), Arabic transliteration, Pashto, Hindi, French, Turkish, Indonesian, Malay, Persian, German, Spanish, Russian, Chinese, Punjabi (Gurmukhi) and Kashmiri.
+- **12 extra tafsirs (`data/maktaba/quran_ext/`)**: the concise Mukhtasar Tafsir in English, Pashto, Hindi, French, Turkish, Indonesian, Bengali, Persian, Spanish, Russian and Chinese, plus the Asan Quran tafsir in Roman Urdu. The extension pack is merged into the base chunks at runtime and cached separately in IndexedDB.
 - **On-demand chunk loading**: the corpus is split into **671 size-bounded chunk files**; the app fetches only the ayah range you are reading, then stores it in IndexedDB (`mj_quran`) so it keeps working offline.
 - **Single-source reader, All-Tafsirs mode, and surah-wide search**: read one tafsir at a time, expand every tafsir/translation for the ayah at once, or search the whole surah's tafsir text with highlighted matches and one-click jumps.
-- **Everywhere access**: open the hub from the sidebar, the Quran Viewer header, the command palette (`Ctrl + K`), or the 📚 button on any ayah. The 25 Maktaba translations are also selectable as the main viewer translation.
+- **Everywhere access**: open the hub from the sidebar, the Quran Viewer header, the command palette (`Ctrl + K`), or the 📚 button on any ayah. The 40 Maktaba translations are also selectable as the main viewer translation.
 - **Offline tools**: `⬇ Save Surah` caches a full surah, and **Data Management → Maktaba Jibreel Library Cache** shows cached ranges and can clear them.
 
 ### Hisn al-Hasin & Masnoon Adhkar Collections
@@ -346,6 +347,7 @@ Al-Furqan-Studio/
 ├── urdu_tarjuma_mufti_taqi_usmani.csv  Complete ayah-level Asan Tarjuma + Tafsir (Mufti Taqi Usmani) with juz/page/ruku/sajda metadata
 ├── data/
 │   ├── maktaba/quran/          Generated Tafsir Hub pack (manifest.json + 671 chunk files)
+│   ├── maktaba/quran_ext/      Multilingual extension pack (27 sources, manifest.json + 671 chunk files, ~65 MB)
 │   ├── maktaba/duas/           Generated Hisn al-Hasin + Masnoon Adhkar pack (duas.json)
 │   └── wbw/                    41-language word-by-word packs (manifest + trlit + 41 language files)
 ├── docs/                       Screenshots, manuals, sample exports, dataset docs, and social preview
@@ -372,6 +374,9 @@ The Tafsir Hub and Dua Collections read generated files under `data/maktaba/`. T
 # 30 tafsirs + 25 translations, ayah-aligned, split into size-bounded chunks (~422 MB / 671 files)
 python tools/scripts/build_maktaba_tafsir_data.py
 python tools/scripts/build_maktaba_tafsir_data.py --max-chars 300000   # smaller chunks
+
+# Multilingual extension pack from quran_mufti_taqi_usmani_multilingual_all_csvs/ (re-run after the base pack changes)
+python tools/scripts/build_maktaba_ext_data.py
 
 # Hisn al-Hasin chaptered book + 76 structured masnoon adhkar (~0.9 MB, one file)
 python tools/scripts/build_maktaba_duas_data.py

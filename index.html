@@ -87,15 +87,15 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://yasinullah.github.io/Al-Furqan-Studio/">
     <meta name="description"
-        content="Offline-first Quran study suite: 604-page Tajweed Mushaf, 30 Tafsirs, 25 translations, 41-language word-by-word packs, personal Tafsir, Hifz SRS, Duas, Tasbih, games and P2P sync.">
+        content="Offline-first Quran study suite: 604-page Tajweed Mushaf, 42 Tafsirs, 40 translations, 41-language word-by-word packs, personal Tafsir, Hifz SRS, Duas, Tasbih, games and P2P sync.">
     <meta name="keywords"
-        content="Al-Furqan Studio, Nur-Ul-Quran, offline Quran, Quran study app, PWA Quran, Tajweed Quran, 604-page Mushaf, Quran translation Urdu English Bengali Pashto, 41 language word-by-word Quran, Maktaba Jibreel, 30 Tafsirs, Hisn al-Hasin, Masnoon Adhkar, Daily Ayah, Digital Tasbih, personal Tafsir, thematic linker, Arabic root word analyzer, Hifz SRS tracker, Khatam planner, Quranic games, Qari recitation comparison, P2P sync, Android APK, Windows portable EXE, IndexedDB, Yasin Ullah">
+        content="Al-Furqan Studio, Nur-Ul-Quran, offline Quran, Quran study app, PWA Quran, Tajweed Quran, 604-page Mushaf, Quran translation Urdu English Bengali Pashto, 41 language word-by-word Quran, Maktaba Jibreel, 42 Tafsirs, 40 Translations, Hisn al-Hasin, Masnoon Adhkar, Daily Ayah, Digital Tasbih, personal Tafsir, thematic linker, Arabic root word analyzer, Hifz SRS tracker, Khatam planner, Quranic games, Qari recitation comparison, P2P sync, Android APK, Windows portable EXE, IndexedDB, Yasin Ullah">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://yasinullah.github.io/Al-Furqan-Studio/">
     <meta property="og:site_name" content="Al-Furqan Studio — Nur-Ul-Quran">
     <meta property="og:title" content="Nur-Ul-Quran Offline — Al-Furqan Studio Quranic Study Suite">
     <meta property="og:description"
-        content="Offline-first Quran study suite: 604-page Tajweed Mushaf, 30 Tafsirs, 25 translations, 41-language word-by-word packs, personal Tafsir, Hifz SRS, Duas, Tasbih, games and P2P sync.">
+        content="Offline-first Quran study suite: 604-page Tajweed Mushaf, 42 Tafsirs, 40 translations, 41-language word-by-word packs, personal Tafsir, Hifz SRS, Duas, Tasbih, games and P2P sync.">
     <meta property="og:image" content="https://raw.githubusercontent.com/yasinULLAH/Al-Furqan-Studio/main/docs/media/social-preview.png">
     <meta property="og:image:secure_url" content="https://raw.githubusercontent.com/yasinULLAH/Al-Furqan-Studio/main/docs/media/social-preview.png">
     <meta property="og:image:type" content="image/png">
@@ -106,7 +106,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Nur-Ul-Quran Offline — Al-Furqan Studio Quranic Study Suite">
     <meta name="twitter:description"
-        content="Offline-first Quran study suite: 604-page Tajweed Mushaf, 30 Tafsirs, 25 translations, 41-language word-by-word packs, personal Tafsir, Hifz SRS, Duas, Tasbih, games and P2P sync.">
+        content="Offline-first Quran study suite: 604-page Tajweed Mushaf, 42 Tafsirs, 40 translations, 41-language word-by-word packs, personal Tafsir, Hifz SRS, Duas, Tasbih, games and P2P sync.">
     <meta name="twitter:image" content="https://raw.githubusercontent.com/yasinULLAH/Al-Furqan-Studio/main/docs/media/social-preview.png">
     <meta name="twitter:image:alt" content="Nur Al-Quran Studio (Al-Furqan Studio) — Offline-first Quran study suite">
     <script type="application/ld+json">
@@ -116,7 +116,7 @@
         "name": "Nur-Ul-Quran Offline",
         "alternateName": "Al-Furqan Studio",
         "url": "https://yasinullah.github.io/Al-Furqan-Studio/",
-        "description": "Offline-first Quran study suite: 604-page Tajweed Mushaf, 30 Tafsirs, 25 translations, 41-language word-by-word packs, personal Tafsir, Hifz SRS, Duas, Tasbih, games and P2P sync.",
+        "description": "Offline-first Quran study suite: 604-page Tajweed Mushaf, 42 Tafsirs, 40 translations, 41-language word-by-word packs, personal Tafsir, Hifz SRS, Duas, Tasbih, games and P2P sync.",
         "applicationCategory": "EducationalApplication",
         "applicationSubCategory": "Quran Study & Tafsir",
         "softwareVersion": "1.0.40",
@@ -4671,6 +4671,16 @@
             margin-bottom: 10px;
         }
 
+        .mj-reader-body[dir="rtl"][lang="ps"],
+        .mj-source-body[dir="rtl"][lang="ps"] {
+            font-family: var(--font-pashto);
+        }
+
+        .mj-reader-body[lang="bn"],
+        .mj-source-body[lang="bn"] {
+            font-family: var(--font-Bangali);
+        }
+
         .mj-lang-chips .mj-chip {
             margin-top: 0;
         }
@@ -7036,7 +7046,7 @@
                 <h2 id="quran-heading">
                     <span id="quranHeadingText">Quran Viewer</span>
                     <div id="quranHeadingDownloadButtons">
-                        <button type="button" id="openMaktabaHubBtn" class="compact-pill-btn btn-secondary" title="30 Tafsirs &amp; 25 Translations (Maktaba Jibreel)">📚 Tafsir Hub</button>
+                        <button type="button" id="openMaktabaHubBtn" class="compact-pill-btn btn-secondary" title="42 Tafsirs &amp; 40 Translations (Maktaba Jibreel)">📚 Tafsir Hub</button>
                         <button type="button" id="openDuasModalBtn" class="compact-pill-btn btn-secondary" title="40 Rabbana &amp; Quranic Duas">🤲 Duas</button>
                         <button type="button" id="toggleTajweedLegendBtn" class="compact-pill-btn btn-secondary" title="Interactive Tajweed Rules Guide">🎨 Tajweed Guide</button>
                         <button type="button" id="mobileReaderOptionsToggleBtn" class="compact-pill-btn btn-secondary mobile-options-toggle-btn" aria-expanded="false" aria-controls="quranViewerTogglesBar">🎛️ Display</button>
@@ -7201,7 +7211,7 @@
                 <h2 id="maktaba-heading">
                     <span>Tafsir Hub — Maktaba Jibreel</span>
                     <div id="maktabaHeadingButtons">
-                        <span id="mjBannerBadge" class="ayah-number" style="font-size:0.75rem;">30 Tafsirs · 25 Translations</span>
+                        <span id="mjBannerBadge" class="ayah-number" style="font-size:0.75rem;">42 Tafsirs · 40 Translations</span>
                         <button type="button" id="mjAllTafsirsBtn" class="compact-pill-btn btn-secondary" title="Show every tafsir for this Ayah">🧾 All Tafsirs</button>
                         <button type="button" id="mjDownloadSurahBtn" class="compact-pill-btn btn-secondary" title="Cache this whole Surah for offline reading">⬇ Save Surah</button>
                         <button type="button" id="mjClearCacheBtn" class="compact-pill-btn btn-secondary mobile-secondary-tool-btn" title="Clear the Maktaba offline cache">🧹 Clear Cache</button>
@@ -7209,10 +7219,11 @@
                 </h2>
                 <p class="mj-intro">
                     A complete parallel tafsir library extracted from the <strong>Maktaba Jibreel</strong> archive:
-                    30 ayah-aligned tafsirs (Ibn Kathir, Ma'arif al-Quran, Bayan al-Quran, Tafsir Uthmani, Asan Quran,
-                    Qurtubi, Baghawi, Mazhari, Jalalayn, Dar Manthur, Ahkam al-Quran, Mufradat al-Quran and more) plus
-                    25 translations in Urdu, English and Sindhi. Ayah ranges download on demand and are cached in IndexedDB,
-                    so everything you open stays available offline.
+                    42 ayah-aligned tafsirs (Ibn Kathir, Ma'arif al-Quran, Bayan al-Quran, Tafsir Uthmani, Asan Quran,
+                    Qurtubi, Baghawi, Mazhari, Jalalayn, Dar Manthur, Ahkam al-Quran, Mufradat al-Quran, the concise Mukhtasar Tafsir
+                    in 11 languages and more) plus 40 translations in Urdu, Roman Urdu, English, Hindi, Pashto, Persian, Turkish,
+                    Indonesian, Malay, French, German, Spanish, Russian, Chinese, Punjabi, Kashmiri and Sindhi.
+                    Ayah ranges download on demand and are cached in IndexedDB, so everything you open stays available offline.
                 </p>
 
                 <div class="quran-toolbar-card mj-toolbar">
@@ -9210,12 +9221,13 @@
                 const id = key.slice(3);
                 const info = typeof mjSourceInfo === 'function' ? mjSourceInfo(id) : null;
                 const lang = info ? info.language : 'ur';
+                const dir = info && info.dir ? info.dir : (/^(en|tr|id|ms)$/i.test(lang || '') ? 'ltr' : 'rtl');
                 return {
                     key,
                     lang,
-                    dir: /^(en|tr|id|ms)$/i.test(lang || '') ? 'ltr' : 'rtl',
+                    dir,
                     label: info ? info.label : 'Maktaba Translation',
-                    font: lang === 'en' ? 'var(--font-english)' : 'var(--font-urdu)'
+                    font: mjFontForLang(lang, dir)
                 };
             }
             const config = window.appManifest.find(item => item.key === key && item.file_type === 'quran_translation');
@@ -9977,7 +9989,7 @@
             return `
                 <button type="button" class="ayah-actions-toggle" aria-label="Toggle Ayah Actions">⚙️</button>
                 <div class="ayah-quick-actions">
-                    <button type="button" class="action-icon" data-action="maktaba" title="Maktaba Tafsir Hub (30 tafsirs)">📚</button>
+                    <button type="button" class="action-icon" data-action="maktaba" title="Maktaba Tafsir Hub (42 tafsirs)">📚</button>
                     <button type="button" class="action-icon" data-action="tafsir" title="Add/Edit Tafsir">📝</button>
                     <button type="button" class="action-icon" data-action="theme" title="Link to Theme">🔗</button>
                     <button type="button" class="action-icon" data-action="recitation" title="Log Recitation">🎧</button>
@@ -10747,6 +10759,7 @@
            -------------------------------------------------------------------------- */
         const MJ_BASE = 'data/maktaba/';
         const MJ_QURAN_BASE = MJ_BASE + 'quran/';
+        const MJ_EXT_BASE = MJ_BASE + 'quran_ext/';
         const MJ_DUAS_URL = MJ_BASE + 'duas/duas.json';
         const MJ_MEMORY_LIMIT = 14;
 
@@ -11239,16 +11252,21 @@
         async function loadMjManifest(force = false) {
             if (!force && mjState.manifest) return mjState.manifest;
             if (!force && mjState.manifestLoading) return mjState.manifestLoading;
+            const extManifestPromise = fetch(`${MJ_EXT_BASE}manifest.json`)
+                .then(res => (res.ok ? res.json() : null))
+                .catch(() => null);
             mjState.manifestLoading = fetch(`${MJ_QURAN_BASE}manifest.json`)
                 .then(res => {
                     if (!res.ok) throw new Error(`Tafsir manifest HTTP ${res.status}`);
                     return res.json();
                 })
-                .then(manifest => {
+                .then(async manifest => {
+                    mjMergeExtManifest(manifest, await extManifestPromise);
                     mjState.manifest = manifest;
                     mjState.manifestError = '';
                     mjState.manifestLoading = null;
                     mjUpdateBannerBadge();
+                    mjRenderLangChips();
                     mjFillSourceSelect();
                     mjFillCompareSelect();
                     mjRenderPinnedBar();
@@ -11292,8 +11310,54 @@
 
         function mjSourceDir(id) {
             const info = mjSourceInfo(id);
+            if (info && info.dir) return info.dir;
             if (info && info.language && /^(en|tr|id|ms)$/i.test(info.language)) return 'ltr';
             return 'rtl';
+        }
+
+        function mjFontForLang(lang, dir) {
+            const base = String(lang || '').toLowerCase().split('-')[0];
+            if (dir === 'rtl') return base === 'ps' ? 'var(--font-pashto)' : 'var(--font-urdu)';
+            if (base === 'bn') return 'var(--font-Bangali)';
+            return 'var(--font-english)';
+        }
+
+        const MJ_LANG_NAMES = {
+            ur: 'Urdu', en: 'English', ar: 'Arabic', sd: 'Sindhi', ps: 'Pashto', hi: 'Hindi', bn: 'Bengali',
+            fa: 'Persian', tr: 'Turkish', id: 'Indonesian', ms: 'Malay', fr: 'French', de: 'German',
+            es: 'Spanish', ru: 'Russian', zh: 'Chinese', pa: 'Punjabi', ks: 'Kashmiri'
+        };
+
+        function mjRenderLangChips() {
+            const bar = document.getElementById('mjLangFilterBar');
+            if (!bar || !mjState.manifest) return;
+            const present = new Set((mjState.manifest.sources || []).map(s => String(s.language || '').toLowerCase().split('-')[0]));
+            Object.keys(MJ_LANG_NAMES).forEach(code => {
+                if (!present.has(code) || bar.querySelector(`[data-mj-lang="${code}"]`)) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mj-chip';
+                btn.dataset.mjLang = code;
+                btn.textContent = MJ_LANG_NAMES[code];
+                bar.appendChild(btn);
+            });
+            bar.querySelectorAll('[data-mj-lang]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mjLang === mjState.langFilter);
+            });
+        }
+
+        function mjMergeExtManifest(manifest, ext) {
+            if (!ext || !Array.isArray(ext.sources) || !ext.sources.length) return manifest;
+            const known = new Set((manifest.sources || []).map(s => s.id));
+            const added = ext.sources.filter(s => !known.has(s.id));
+            if (!added.length) return manifest;
+            const merged = (manifest.sources || []).concat(added);
+            merged.sort((a, b) => ((a.kind !== 'translation') - (b.kind !== 'translation'))
+                || ((typeof a.order === 'number' ? a.order : 900) - (typeof b.order === 'number' ? b.order : 900))
+                || String(a.label).localeCompare(String(b.label)));
+            manifest.sources = merged;
+            manifest.ext = { generatedAt: ext.generatedAt || '', ids: added.map(s => s.id) };
+            return manifest;
         }
 
         function mjChunkRowFor(surah, ayah) {
@@ -11303,18 +11367,48 @@
             return rows.find(row => ayah >= row[0] && ayah <= row[1]) || null;
         }
 
-        async function mjGetChunk(chunkId) {
-            if (mjChunkMemory.has(chunkId)) return mjChunkMemory.get(chunkId);
+        const mjExtMissing = new Set();
+
+        async function mjLoadChunkRecord(recordId, url) {
             let record = null;
             try {
-                record = await getData(STORE_MJ_QURAN, chunkId);
+                record = await getData(STORE_MJ_QURAN, recordId);
             } catch (err) { /* store may not exist yet */ }
             if (!record) {
-                const res = await fetch(`${MJ_QURAN_BASE}chunks/${chunkId}.json`);
-                if (!res.ok) throw new Error(`Ayah range ${chunkId} is unavailable (HTTP ${res.status})`);
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`Ayah range ${recordId} is unavailable (HTTP ${res.status})`);
                 record = await res.json();
+                record.id = recordId;
                 record.cachedAt = Date.now();
                 try { await rawPutData(STORE_MJ_QURAN, record); } catch (err) { console.warn('Maktaba cache write failed', err); }
+            }
+            return record;
+        }
+
+        function mjMergeChunk(base, ext) {
+            if (!ext || !ext.ay) return base;
+            const ay = Object.assign({}, base.ay);
+            Object.keys(ext.ay).forEach(key => {
+                const baseEntry = ay[key] || {};
+                const extEntry = ext.ay[key] || {};
+                ay[key] = Object.assign({}, baseEntry, {
+                    t: Object.assign({}, baseEntry.t, extEntry.t),
+                    f: Object.assign({}, baseEntry.f, extEntry.f)
+                });
+            });
+            return Object.assign({}, base, { ay });
+        }
+
+        async function mjGetChunk(chunkId) {
+            if (mjChunkMemory.has(chunkId)) return mjChunkMemory.get(chunkId);
+            let record = await mjLoadChunkRecord(chunkId, `${MJ_QURAN_BASE}chunks/${chunkId}.json`);
+            if (mjState.manifest && mjState.manifest.ext && !mjExtMissing.has(chunkId)) {
+                try {
+                    const extRecord = await mjLoadChunkRecord('x' + chunkId, `${MJ_EXT_BASE}chunks/${chunkId}.json`);
+                    record = mjMergeChunk(record, extRecord);
+                } catch (err) {
+                    mjExtMissing.add(chunkId);
+                }
             }
             if (mjChunkMemory.size >= MJ_MEMORY_LIMIT) {
                 mjChunkMemory.delete(mjChunkMemory.keys().next().value);
@@ -11446,7 +11540,7 @@
             const items = (mjState.manifest.sources || []).filter(s => s.kind === 'translation');
             if (!items.length) return;
             const optgroup = document.createElement('optgroup');
-            optgroup.label = 'Maktaba Jibreel — 25 Translations';
+            optgroup.label = `Maktaba Jibreel — ${items.length} Translations`;
             optgroup.dataset.mj = '1';
             items.forEach(src => {
                 const opt = document.createElement('option');
@@ -11677,7 +11771,7 @@
                         const text = item.kind === 'tafsir' ? tafsirs[item.id] : translations[item.id];
                         return `<details class="mj-source-block" ${item.id === activeSourceId ? 'open' : ''}>
                             <summary>${mjEsc(src.label)} <span class="mj-reader-meta">· ${item.kind === 'tafsir' ? 'Tafsir' : 'Translation'}${src.author ? ' · ' + mjEsc(src.author) : ''}</span></summary>
-                            <div class="mj-source-body" dir="${mjSourceDir(item.id)}">${renderBodyWithHighlight(text)}</div>
+                            <div class="mj-source-body" dir="${mjSourceDir(item.id)}" lang="${mjEsc(src.language || 'ur')}">${renderBodyWithHighlight(text)}</div>
                         </details>`;
                     }).join('');
                 pane.innerHTML = `
@@ -11947,17 +12041,22 @@
                 done++;
                 mjSetProgress(Math.round((done / rows.length) * 100),
                     `Caching ${surahNames[surah - 1]} — ayah range ${row[0]}–${row[1]} (${done}/${rows.length})`);
-                const cached = await getData(STORE_MJ_QURAN, row[2]).catch(() => null);
-                if (cached) continue;
-                try {
-                    const res = await fetch(`${MJ_QURAN_BASE}chunks/${row[2]}.json`);
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const json = await res.json();
-                    json.cachedAt = Date.now();
-                    await rawPutData(STORE_MJ_QURAN, json);
-                    fetched++;
-                } catch (err) {
-                    console.warn('Maktaba chunk download failed', row[2], err);
+                const targets = [{ id: row[2], url: `${MJ_QURAN_BASE}chunks/${row[2]}.json` }];
+                if (manifest.ext) targets.push({ id: 'x' + row[2], url: `${MJ_EXT_BASE}chunks/${row[2]}.json` });
+                for (const target of targets) {
+                    const cached = await getData(STORE_MJ_QURAN, target.id).catch(() => null);
+                    if (cached) continue;
+                    try {
+                        const res = await fetch(target.url);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const json = await res.json();
+                        json.id = target.id;
+                        json.cachedAt = Date.now();
+                        await rawPutData(STORE_MJ_QURAN, json);
+                        fetched++;
+                    } catch (err) {
+                        console.warn('Maktaba chunk download failed', target.id, err);
+                    }
                 }
             }
             mjSetProgress(100, `Saved ${surahNames[surah - 1]} offline (${fetched} new range${fetched === 1 ? '' : 's'} cached).`);
@@ -11969,7 +12068,7 @@
         async function mjCacheStats() {
             if (!db) return { chunks: 0, surahs: 0 };
             try {
-                const all = await getAllData(STORE_MJ_QURAN);
+                const all = (await getAllData(STORE_MJ_QURAN)).filter(r => !String(r.id).startsWith('x'));
                 return { chunks: all.length, surahs: new Set(all.map(r => r.s)).size };
             } catch (err) {
                 return { chunks: 0, surahs: 0 };

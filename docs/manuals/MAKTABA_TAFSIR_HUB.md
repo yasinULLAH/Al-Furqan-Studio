@@ -5,7 +5,7 @@ Two new research modules were added to **Nur Al-Quran Studio**, both fed by the
 
 | Module | What it adds | Source dataset | Generated pack |
 | :--- | :--- | :--- | :--- |
-| **Tafsir Hub** | 30 ayah-aligned tafsirs + 25 translations, surah-wide tafsir search, offline caching | `quran_dataset/quran_parallel.jsonl` | `data/maktaba/quran/` |
+| **Tafsir Hub** | 42 ayah-aligned tafsirs + 40 translations, surah-wide tafsir search, offline caching | `quran_dataset/quran_parallel.jsonl` | `data/maktaba/quran/` |
 | **Dua Collections** | Hisn al-Hasin chaptered book (256 chapters / 359 pages) + 76 structured masnoon adhkar | `duas_dataset/duas_books.jsonl` (books 3959, 5199) | `data/maktaba/duas/duas.json` |
 
 ---
@@ -54,7 +54,7 @@ internet at all. Install/update/troubleshooting notes: [`../DOWNLOAD_AND_INSTALL
 
 ### Using Maktaba translations as the main translation
 Open the Quran Viewer's **Translation** dropdown — the last group is
-**Maktaba Jibreel — 25 Translations**. Pick any of them and the normal single/continuous
+**Maktaba Jibreel — 40 Translations**. Pick any of them and the normal single/continuous
 viewer, copies, exports and games use that text. Your choice is saved.
 
 ---
@@ -70,6 +70,7 @@ data/maktaba/quran/
 ```
 
 - 671 chunk files, ~403 MB, each ≤ ~450 k characters of ayah payload.
+- `data/maktaba/quran_ext/` is an extension pack with the same 671 chunk ids (~65 MB) and its own `manifest.json`. It carries 27 extra sources (ids `tx_*` translations, `fx_*` tafsirs) built from `quran_mufti_taqi_usmani_multilingual_all_csvs/00_MASTER_…csv`. At runtime the app merges each extension chunk into the matching base chunk and caches it in `mj_quran` under the id `x<chunkId>`. If the extension pack is missing the hub simply shows the base sources.
 - `t*` ids are translations, `f*` ids are tafsirs (same book id can exist as both).
 - `ay["0"]` is the basmala record for surahs that have one.
 - The app loads only the chunk containing the current ayah, keeps ~14 chunks in memory,
@@ -100,6 +101,9 @@ project (`../Maktaba Jibreel Andriod Version With Books and info`). Use `--sourc
 # Tafsir Hub (30 tafsirs + 25 translations)
 python tools/scripts/build_maktaba_tafsir_data.py
 python tools/scripts/build_maktaba_tafsir_data.py --max-chars 300000   # smaller chunks
+
+# Multilingual extension pack (12 tafsirs + 15 translations); re-run after every base rebuild
+python tools/scripts/build_maktaba_ext_data.py
 
 # Duas (Hisn al-Hasin + masnoon adhkar)
 python tools/scripts/build_maktaba_duas_data.py

@@ -229,6 +229,14 @@ function verifyDestination(destDir, bundledFonts) {
         throw new Error(`Prepared build is missing ${missingChunks.length} Maktaba chunk(s): ${missingChunks.slice(0, 10).join(', ')}`);
     }
 
+    const extManifestPath = path.join(destDir, 'data', 'maktaba', 'quran_ext', 'manifest.json');
+    if (fs.existsSync(extManifestPath)) {
+        const missingExtChunks = [...chunkIds].filter((id) => !fs.existsSync(path.join(destDir, 'data', 'maktaba', 'quran_ext', 'chunks', `${id}.json`)));
+        if (missingExtChunks.length) {
+            throw new Error(`Prepared build is missing ${missingExtChunks.length} Maktaba extension chunk(s): ${missingExtChunks.slice(0, 10).join(', ')}`);
+        }
+    }
+
     const wbwManifestPath = path.join(destDir, 'data', 'wbw', 'manifest.json');
     const wbwManifest = JSON.parse(fs.readFileSync(wbwManifestPath, 'utf8'));
     const wbwFiles = (wbwManifest.languages || []).map((l) => l.file).filter(Boolean);

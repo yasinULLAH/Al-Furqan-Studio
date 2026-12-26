@@ -310,6 +310,7 @@ DATASETS = [
         "includes": [
             ("data/maktaba/quran/manifest.json", "data/maktaba/quran/manifest.json"),
             ("data/maktaba/quran/chunks", "data/maktaba/quran/chunks"),
+            ("data/maktaba/quran_ext", "data/maktaba/quran_ext"),
             ("data/maktaba/duas/duas.json", "data/maktaba/duas/duas.json"),
         ],
     },
