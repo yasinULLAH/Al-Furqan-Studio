@@ -28,13 +28,13 @@
     "nur-al-quran-studio-databases-tajweed": {
       "slug": "yasinullah/nur-al-quran-studio-databases-tajweed",
       "title": "Nur Al-Quran Studio Databases & Tajweed Pack",
-      "fingerprint": "08e5022c2a0274635f19b2a5e73c31309f7196bc14f3cd1401a1a1f7702a835a",
+      "fingerprint": "258f37d7b41047d160c3315fd966fac78247803a957bcf67e8b7372a22e50616",
       "data_files": 6221,
-      "total_bytes": 129098128,
+      "total_bytes": 133222800,
       "staged_files": 6226,
       "created": true,
-      "last_synced_utc": "2026-12-25T07:19:00Z",
-      "commit": "31c73f8",
+      "last_synced_utc": "2026-12-26T05:31:01Z",
+      "commit": "2a3f8ee",
       "action": "versioned"
     }
   }
