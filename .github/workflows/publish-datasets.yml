@@ -1,16 +1,6 @@
 name: Publish Datasets to Kaggle & Google Drive
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "info.csv"
-      - "*.AM"
-      - "data/**"
-      - "docs/datasets/**"
-      - "scripts/publish_datasets.py"
-      - ".github/workflows/publish-datasets.yml"
   workflow_dispatch:
     inputs:
       target:
@@ -29,7 +19,6 @@ on:
         description: "Force a new Kaggle dataset version even when fingerprints are unchanged"
         type: boolean
         default: false
-
 concurrency:
   group: publish-datasets
   cancel-in-progress: false
