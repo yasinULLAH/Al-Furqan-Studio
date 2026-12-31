@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nur-ul-quran-cache-v49';
+const CACHE_NAME = 'nur-ul-quran-cache-v50';
 const APP_SHELL_FILES = [
     './',
     './index.html',
@@ -79,15 +79,21 @@ self.addEventListener('fetch', event => {
     // Network-first for HTML navigations so reloads always pick up fresh releases when online
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request)
-                .then(networkResponse => {
-                    if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
-                        const clone = networkResponse.clone();
-                        caches.open(CACHE_NAME).then(cache => cache.put('./index.html', clone)).catch(() => {});
-                    }
-                    return networkResponse;
-                })
-                .catch(() => caches.match('./index.html'))
+            caches.match('./index.html').then(cachedResponse => {
+                const refresh = fetch(request)
+                    .then(networkResponse => {
+                        if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+                            const clone = networkResponse.clone();
+                            caches.open(CACHE_NAME).then(cache => cache.put('./index.html', clone)).catch(() => {});
+                        }
+                        return networkResponse;
+                    })
+                    .catch(() => null);
+                if (cachedResponse) return cachedResponse;
+                return refresh.then(networkResponse => {
+                    return (networkResponse && networkResponse.ok) ? networkResponse : caches.match('./index.html');
+                });
+            })
         );
         return;
     }
