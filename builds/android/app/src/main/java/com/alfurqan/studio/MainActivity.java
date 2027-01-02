@@ -12,10 +12,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
@@ -86,6 +91,8 @@ public class MainActivity extends Activity {
     private boolean loadedAppOnce = false;
     private boolean errorPageVisible = false;
     private boolean rendererRecovered = false;
+    private int coldStartRetries = 0;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private String lastErrorMessage = "";
 
     // ---------------------------------------------------------------------
@@ -147,6 +154,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        applyCacheModeForNetwork();
         hideSystemBars();
         try {
             if (webView != null) {
@@ -170,6 +178,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        uiHandler.removeCallbacksAndMessages(null);
         try {
             if (webView != null) {
                 webView.setWebChromeClient(null);
@@ -278,8 +287,15 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (!errorPageVisible) {
+                if (!errorPageVisible && url != null && !url.startsWith("data:") && !url.startsWith("about:")) {
                     loadedAppOnce = true;
+                    coldStartRetries = 0;
+                    if (isLive() && isNetworkAvailable()) {
+                        try {
+                            view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                        } catch (Throwable ignored) {
+                        }
+                    }
                 }
                 try {
                     CookieManager.getInstance().flush();
@@ -293,10 +309,30 @@ public class MainActivity extends Activity {
                 if (request == null || !request.isForMainFrame()) {
                     return;
                 }
+                int code = -1;
                 String description = "";
                 try {
-                    description = String.valueOf(error.getDescription()) + " (" + error.getErrorCode() + ")";
+                    code = error.getErrorCode();
+                    description = String.valueOf(error.getDescription()) + " (" + code + ")";
                 } catch (Throwable ignored) {
+                }
+                if (isLive() && coldStartRetries < 2 && isRecoverableNetworkError(code)) {
+                    coldStartRetries++;
+                    try {
+                        view.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+                    } catch (Throwable ignored) {
+                    }
+                    long delay = coldStartRetries == 1 ? 350L : 900L;
+                    uiHandler.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (webView != null) {
+                                errorPageVisible = false;
+                                webView.loadUrl(getStartUrl());
+                            }
+                        }
+                    }, delay);
+                    return;
                 }
                 lastErrorMessage = "URL: " + request.getUrl() + "\nReason: " + description;
                 if (!loadedAppOnce) {
@@ -389,11 +425,43 @@ public class MainActivity extends Activity {
         return BuildConfig.START_URL;
     }
 
+    private boolean isNetworkAvailable() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network network = cm.getActiveNetwork();
+            if (network == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    private void applyCacheModeForNetwork() {
+        try {
+            if (webView == null || !isLive()) return;
+            webView.getSettings().setCacheMode(isNetworkAvailable()
+                    ? WebSettings.LOAD_DEFAULT
+                    : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean isRecoverableNetworkError(int code) {
+        return code == WebViewClient.ERROR_HOST_LOOKUP
+                || code == WebViewClient.ERROR_CONNECT
+                || code == WebViewClient.ERROR_IO
+                || code == WebViewClient.ERROR_TIMEOUT;
+    }
+
     private void loadStartUrl() {
         if (webView == null) {
             return;
         }
         errorPageVisible = false;
+        coldStartRetries = 0;
+        applyCacheModeForNetwork();
         try {
             webView.loadUrl(getStartUrl());
         } catch (Throwable t) {
